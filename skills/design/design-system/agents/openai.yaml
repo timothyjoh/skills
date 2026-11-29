@@ -1,0 +1,5 @@
+interface:
+  display_name: "Design System"
+  short_description: "Build a brand's DESIGN.md from its site or mixed Refero references"
+policy:
+  allow_implicit_invocation: false

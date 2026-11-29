@@ -32,7 +32,8 @@ One style makes one film. Two or more make one film per style plus a side-by-sid
 Check before scaffolding, and report what is missing with the step it blocks:
 
 - `node --version` 20 or newer, `npm`, `ffmpeg -version` and `ffprobe -version`.
-- Each project's `npm install` takes about 1.5 GB while you work; step 10 offers to delete it when the film is done. The first render downloads Remotion's headless Chrome. The first narration downloads the Kokoro voice (about 90 MB, into `~/.cache/explainer-video/models`, override `EXPLAINER_MODEL_DIR`) and builds whisper.cpp with its `base.en` model (about 220 MB, into `~/.cache/explainer-video/whisper`, override `EXPLAINER_WHISPER_DIR`, model `EXPLAINER_WHISPER_MODEL`); both caches are shared by later projects. Building whisper needs a C compiler (Xcode Command Line Tools on macOS); without it narration still works, with estimated word times.
+- Each project's `npm install` takes about 1 GB while you work (including Remotion's headless Chrome, which the first render downloads); step 10 offers to delete it when the film is done.
+- Narration uses the **narrate** skill installed beside this one (`../narrate/scripts/narrate.mjs`; `new-project.mjs` records its path in the project, and `EXPLAINER_NARRATE` overrides it). Its first run installs its packages and the Kokoro voice and builds whisper.cpp with the `base.en` model, about 700 MB in all, into `~/.cache/narrate` (`NARRATE_HOME` overrides), shared by every project. Building whisper needs a C compiler (Xcode Command Line Tools on macOS); without it narration still works, with estimated word times. Every film needs the narrate skill, `--silent` ones too (they take their beat times from it), but a `--silent` run downloads nothing.
 
 ## 3. Scaffold
 

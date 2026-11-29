@@ -1,8 +1,9 @@
 Skills are organized into bucket folders under `skills/`:
 
 - `knowledge/`: turning sources (YouTube channels, playlists, transcripts) into knowledge an agent can work with
-- `writing/`: explaining things, to a lost reader or with a picture
-- `media/`: producing audio, images, narrated walkthroughs and videos: local image generation, TTS engines, multi-voice stories, browser tours, side-by-side video builds
+- `writing/`: explaining things, to a lost reader or with a picture, and coaching writing that has to tell a story
+- `design/`: brand design systems (`DESIGN.md`) and the pages built on them: design systems from references, landing pages
+- `media/`: producing audio, images, narrated walkthroughs and videos: local image generation, routing to paid image and video services, TTS engines and timed narration, multi-voice stories, browser tours, social images, product demos, side-by-side video builds
 - `development/`: delegating coding work and collecting results from project agents, and explaining and reviewing code changes, and explaining and reviewing code changes
 
 Every bucket is promoted: every skill must have a reference in the top-level `README.md` and an entry in `.claude-plugin/plugin.json`'s `skills` array (the Claude Code plugin ships the whole set). If a beta or retired bucket is ever needed, add it here and exclude it from both.
@@ -29,7 +30,7 @@ A skill written by someone else carries an `origin` block under `metadata` in it
 
 Vendored third-party skills carry an `ORIGIN.md` naming the upstream commit and license, and are kept byte-identical to upstream: never edit them in place, re-vendor instead. They are exempt from the em-dash rule below.
 
-Skills that depend on a sibling skill's script (storytime and browser-tour on tts-voice) resolve it relative to their own folder (`../<skill>/scripts/`), so the dependency holds wherever the bucket is installed as a set; each such `SKILL.md` names the dependency under Prerequisites and offers an environment-variable override. Secrets never go in a file: a script that needs a credential reads it from an environment variable and fails with the variable's name when it is missing.
+Skills that depend on a sibling skill's script (storytime and browser-tour on tts-voice, explainer-video on narrate, product-demo on explainer-video) resolve it relative to their own folder (`../<skill>/scripts/`), so the dependency holds wherever the bucket is installed as a set; each such `SKILL.md` names the dependency under Prerequisites and offers an environment-variable override. Secrets never go in a file: a script that needs a credential reads it from an environment variable and fails with the variable's name when it is missing.
 
 No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, changesets, code comments). Where a sentence reaches for one, rewrite it with a comma, colon, period, parentheses, or a conjunction.
 

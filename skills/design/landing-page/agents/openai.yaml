@@ -1,0 +1,5 @@
+interface:
+  display_name: "Landing Page"
+  short_description: "Build a landing page from DESIGN.md, references and competitor copy, in variations"
+policy:
+  allow_implicit_invocation: false

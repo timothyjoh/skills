@@ -1,0 +1,5 @@
+interface:
+  display_name: "Product Demo"
+  short_description: "Make a storyboarded product demo video from rebuilt app screens or real product photos"
+policy:
+  allow_implicit_invocation: false

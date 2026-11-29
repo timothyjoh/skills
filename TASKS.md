@@ -17,7 +17,7 @@ Decisions (2026-11-20): Remotion + three.js only; no image/video models, no Seed
 - [x] agents/openai.yaml, bucket README, top README, plugin.json, docs page, changeset
 - [x] Validate: plugin validate (same pre-existing failures as HEAD), em-dash check, link-skills.sh
 - [x] Step 10: after every finished render, ask to delete node_modules (recommended); reinstall before changes
-- [ ] Commit, PR (waiting for Tim)
+- [x] Committed to main and pushed (98339be), no PR
 - [x] Behavioural eval: two subagents built cut-paper-collage and flat-vector-science from their style files (tire explainer); both passed still checks
 
 # Tire-change explainer (2026-11-20)
@@ -31,3 +31,75 @@ Project: ~/wrk/explainers/change-a-tire, 9:16, medium (~45 s), styles cut-paper-
 - [x] Build cut-paper-collage scene + score (subagent), stills checked
 - [x] Build flat-vector-science scene + score (subagent), stills checked
 - [x] Render films + compare, ffprobe checks, report
+
+# Design skill from Ben AI video (2026-11-29)
+
+Source: https://www.youtube.com/watch?v=6JkQlMufzGE ("Claude Design 2.0 is Unbelievably Good", Ben AI). Transcript + description in scratchpad.
+
+- [x] Transcript (youtube-transcript-api; yt-dlp subs got 429) and description
+- [x] Survey 11 linked sites (subagent); Refero checked by hand
+- [x] Review links with Tim one by one (decisions below)
+- [x] Scope: 4 separate skills (design system, landing page, product demo, social images); no motion/video-edit skill
+- [x] Names, buckets, invocation: design-system + landing-page in new design/ bucket; social-images + product-demo in media/; all four user-invoked. Shared routing as gen-media (model-invoked, media/)
+- [x] Extract narrate into media/narrate (model-invoked); explainer-video tools/narrate.mjs is now an adapter; template drops kokoro-js and install-whisper-cpp
+  - tested: narrate setup + whisper run (35 s cold, 5 s warm), --silent, --estimate, bad voice; explainer-video scaffold, adapter narrate, tsc, stills, full render (aac, -20.2 LUFS)
+  - found: loading transformers via require gave the CJS build, so env.cacheDir missed kokoro's ESM instance; loader now picks the ESM entry
+- [ ] Test: Claude in Chrome gets past Cloudflare on Lapa Ninja and Product Hunt, and Refero search works in the browser (no browser tool in this session)
+
+Link decisions (2026-11-29):
+- Refero Styles: main reference source for design systems (shortlist 3-5, user picks, mix, write DESIGN.md)
+- Fontshare: primary font source via api.fontshare.com/v2 (fonts + css); ban AI default fonts unless the brand uses them. ITF license text not read (JS page)
+- Fontjoy: human link in docs only
+- Lapa Ninja: agent uses it through a real browser (Cloudflare blocks curl)
+- 21st.dev: Tim has a free account, logged in on Brave or Chrome; agent browses .md pages, copies code in the browser (2/day free)
+- Impeccable: Tim installs the plugin; our skills write its DESIGN.md format and call its audit/critique
+- Product Hunt: browser only (no MCP)
+- Product Video Examples: browser, if Tim is signed in
+- Meta Ad Library: human link in docs only
+- Whisper: via the extracted narrate skill
+- HyperFrames vs Remotion: user picks per run in product-demo
+- Higgsfield: not used. Free first (moss-image) unless the user asks; then kie.ai (official skill, KIE_API_KEY) > poyo.ai (MCP api.poyo.ai/mcp, POYO_API_KEY) > fal.ai (MCP + fal-ai-community/skills). No spend guard
+- [x] Write SKILL.md + references for design-system, landing-page, social-images, product-demo, gen-media, narrate
+  - scripts tested: fontshare.mjs (list/css/embed; API serves one family per request), social.mjs (render exact sizes with Chrome, picker)
+  - DESIGN.md skeleton lints clean with @google/design.md@0.4.0 (one expected orphaned-token warning)
+- [x] agents/openai.yaml, design/README.md, media README, top README, plugin.json, CLAUDE.md bucket list, 6 docs pages, 2 changesets
+- [x] Validate: plugin validate (only pre-existing DS_Store, icon, root CLAUDE.md findings), em-dash check, relative links, link-skills.sh
+- [ ] Behavioural evals of the four user-invoked skills (not run)
+- [ ] Commit / PR (not asked yet)
+
+# story-coach skill from David Perell video (2026-11-29)
+
+Source: https://www.youtube.com/watch?v=DqloN2XSs_g ("How To Become a Disgustingly Good Storyteller", Sweat Equity with David Perell). Transcript in scratchpad (youtube-transcript-api; yt-dlp subs got 429).
+
+Decisions: model-invoked, writing bucket; coach mode before a draft, editor mode on a draft; uses: exec-team topic intros and blog posts.
+
+- [x] Transcript and distillation (19 techniques), talked through with Tim
+- [x] SKILL.md + references/techniques.md
+- [x] agents/openai.yaml, bucket README, top README, plugin.json, docs page, changeset
+- [x] Validate: plugin validate, em-dash check, link-skills.sh
+  - plugin validate --strict: same failures as HEAD (.DS_Store files, 1 manifest warning)
+- [x] Behavioural check: coach and editor runs on a sample exec memo
+  - Sonnet editor run on a flat 251-word memo: 7 findings, quoted passages, no inventions. Haiku coach run on a topic: point first, 3 questions, no prose.
+- [ ] Commit (waiting for Tim)
+
+# brave-browser skill (2026-11-29)
+
+- [x] SKILL.md, agents/openai.yaml, docs page, READMEs, plugin.json, changeset, eval case
+- [x] plugin validate (non-strict passes; strict fails only on pre-existing .DS_Store, root CLAUDE.md, icon), link-skills.sh
+- [ ] Live check: "test in Brave" in a fresh session, after the Brave extension is named "Brave"
+
+# inworld-tts v2 (2026-11-29)
+
+Decisions: move the skill from `~/.agents/skills/inworld-tts` (plain folder, not in git) into `skills/media/inworld-tts`; default model `inworld-tts-2` (1.5 models are deprecated); key from `INWORLD_API_KEY`, never in a file.
+
+- [x] Read TTS-2 request fields (deliveryMode, audioConfig, synthesisContext) and voice list paging
+- [x] Copy skill into the repo; drop the hard-coded key
+- [x] Rewrite script: env key, TTS-2 default, 2,000-char chunking that carries steering tags, `--refresh-voices` full cache, offline `--list-voices` filters
+- [x] Refresh `references/inworld-voices.json` from the live API (411 voices)
+- [x] Rewrite SKILL.md (Key Voices from live tags, steering, pricing, no dead skill links), EVAL.md, agents/openai.yaml
+- [x] Bucket README, top README, plugin.json, docs page, changeset
+- [x] Live test: short line, long text (chunked), wav, steering tag, missing key, bad voice
+  - found: `--refresh-voices` stopped on the old list-format cache; it now reads the old file directly
+  - checked: 2,096-char text in 2 chunks, 183 s MP3; whisper heard the last sentence and no tags
+- [x] Validate: plugin validate, em-dash check; replace the old folder with a symlink via link-skills.sh
+- [ ] Tim: put `INWORLD_API_KEY` in the shell environment (Keychain line suggested)

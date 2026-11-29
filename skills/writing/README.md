@@ -1,6 +1,6 @@
 # Writing
 
-Skills for explaining things: to a reader who is lost, or to one who needs a picture.
+Skills for explaining things: to a reader who is lost, to one who needs a picture, or to one who needs a reason to care.
 
 ## Model-invoked
 
@@ -10,3 +10,4 @@ Model- or user-reachable (rich trigger phrasing so the model can reach for them)
 - **[asd-ste100](./asd-ste100/SKILL.md)**: Rewrite English so a reader who cannot ask a clarifying question cannot misread it, on the principles of the ASD-STE100 controlled-language standard. Vendored from [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill) (MIT); `wat` depends on it.
 - **[wat](./wat/SKILL.md)**: Re-explain the previous answer with one picture and plain words. Fires on a bare "wat", on "ELI5", or when the reader says they are lost. Same conclusions, half the length, no metaphors.
 - **[jira-writing](./jira-writing/SKILL.md)**: Write or rewrite a Jira card body for a bug, story or task under a per-section word budget: one visual, path-and-symbol code references, a typed Contract block when a shape changes, and QA steps a tester can run alone. Depends on `show-me` and `asd-ste100`.
+- **[story-coach](./story-coach/SKILL.md)**: Coach a piece that has to make a reader care (an executive-team topic introduction, a blog post, a talk) before the draft exists, then edit the draft against ten ordered storytelling checks. Never invents the anecdotes; techniques distilled from David Perell on the Sweat Equity podcast.

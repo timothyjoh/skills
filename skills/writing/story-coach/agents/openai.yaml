@@ -1,0 +1,3 @@
+interface:
+  display_name: "Story Coach"
+  short_description: "Coach a story-driven piece before the draft, then edit it against storytelling checks"
