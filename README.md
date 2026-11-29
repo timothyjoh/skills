@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/timothyjoh/skills)](https://skills.sh/timothyjoh/skills)
 
-Agent skills I use to turn what I watch and read into something an agent can *work with*: a YouTube channel into a skill that decides the way the creator decides, playlists into a transcript pipeline, transcripts into a cross-linked knowledge base. Plus a few for explaining things with a picture and plain words, and one for writing Jira cards a developer and a tester can both act on.
+Agent skills I use to turn what I watch and read into something an agent can *work with*: a YouTube channel into a skill that decides the way the creator decides, playlists into a transcript pipeline, transcripts into a cross-linked knowledge base. Plus a few for explaining things with a picture and plain words, one for writing Jira cards a developer and a tester can both act on, and one that coaches and edits writing that has to tell a story.
 
 ## Installation
 
@@ -57,7 +57,8 @@ The skills shell out to a few tools; each `SKILL.md` names what it needs under P
 
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) on `PATH` (`brew install yt-dlp`). No YouTube API key.
 - Node 18 or newer for most bundled scripts; `t3-handoff` needs Node 24 or newer and a running T3 Code installation (0.0.45 or 0.0.46 and later); `explain-pr` needs Node 24 or newer, `git` and `gh`.
-- `ffmpeg` and `python3` for the media skills. `tts-voice` needs a local Chatterbox install; `narrate-doc` needs a Python 3.12 environment with Kokoro (its `requirements.txt`); `browser-tour` needs the Claude-in-Chrome extension; `cook` needs Node 18 or newer and `ffmpeg` for its side-by-side script; `threejs-3d-styles` needs Chromium or Chrome and `ffmpeg` only to render MP4s; `explainer-video` needs Node 20 or newer, `npm` and `ffmpeg` (each project installs about 1.5 GB of packages; a C compiler lets it build whisper.cpp for exact word timings); `moss-image` needs an Apple Silicon Mac and about 15 GB of free disk for its install; `video-lineup` needs Node 24 or newer, `git`, `npm`, `uv`, Google Chrome, a running T3 Code and `t3-handoff`.
+- `ffmpeg` and `python3` for the media skills. `tts-voice` needs a local Chatterbox install; `inworld-tts` needs an Inworld API key in `INWORLD_API_KEY`; `narrate-doc` needs a Python 3.12 environment with Kokoro (its `requirements.txt`); `browser-tour` needs the Claude-in-Chrome extension; `cook` needs Node 18 or newer and `ffmpeg` for its side-by-side script; `threejs-3d-styles` needs Chromium or Chrome and `ffmpeg` only to render MP4s; `explainer-video` needs Node 20 or newer, `npm`, `ffmpeg` and the `narrate` skill (each project installs about 1 GB of packages); `narrate` needs Node 20 or newer, `npm` and `ffmpeg` and keeps about 700 MB in `~/.cache/narrate` (a C compiler lets it build whisper.cpp for exact word timings); `moss-image` needs an Apple Silicon Mac and about 15 GB of free disk for its install; `video-lineup` needs Node 24 or newer, `git`, `npm`, `uv`, Google Chrome, a running T3 Code and `t3-handoff`; `social-images` needs Node 18 or newer and a local Chrome, Brave, Chromium or Edge; `product-demo` needs HyperFrames or `explainer-video` to render; `gen-media` uses `moss-image` for free images and, for paid media, a kie.ai, poyo.ai or fal.ai account you set up.
+- Node 18 or newer and the Claude-in-Chrome extension for the design skills (`design-system`, `landing-page`); the optional [Impeccable](https://github.com/pbakaus/impeccable) plugin adds their audit and critique.
 
 ## Reference
 
@@ -75,7 +76,7 @@ Turning sources into knowledge an agent can work with.
 
 ### Writing
 
-Explaining things: to a reader who is lost, or to one who needs a picture.
+Explaining things: to a reader who is lost, to one who needs a picture, or to one who needs a reason to care.
 
 **Model-invoked**
 
@@ -83,6 +84,16 @@ Explaining things: to a reader who is lost, or to one who needs a picture.
 - **[asd-ste100](./skills/writing/asd-ste100/SKILL.md)**: Rewrite English so a reader who cannot ask a clarifying question cannot misread it, on the principles of the ASD-STE100 standard. Vendored (MIT) from [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill); `wat` depends on it. Docs: [asd-ste100](./docs/writing/asd-ste100.md).
 - **[wat](./skills/writing/wat/SKILL.md)**: Re-explain the previous answer with one picture and plain words. Fires on a bare "wat", on "ELI5", or when the reader says they are lost. Docs: [wat](./docs/writing/wat.md).
 - **[jira-writing](./skills/writing/jira-writing/SKILL.md)**: Write or rewrite a Jira card body for a bug, story or task under a per-section word budget: one visual, path-and-symbol references, a typed Contract block when a shape changes, and QA steps a tester can run alone. Depends on `show-me` and `asd-ste100`. Docs: [jira-writing](./docs/writing/jira-writing.md).
+- **[story-coach](./skills/writing/story-coach/SKILL.md)**: Coach a piece that has to make a reader care (an executive-team topic introduction, a blog post, a talk) before the draft exists, then edit the draft against ten ordered storytelling checks. Never invents the anecdotes; techniques distilled from David Perell on the Sweat Equity podcast. Docs: [story-coach](./docs/writing/story-coach.md).
+
+### Design
+
+Brand systems and the pages built on them. Based on Ben AI's video [Claude Design 2.0 is Unbelievably Good](https://www.youtube.com/watch?v=6JkQlMufzGE).
+
+**User-invoked**
+
+- **[design-system](./skills/design/design-system/SKILL.md)**: Build a brand's `DESIGN.md` (the open DESIGN.md format, which Impeccable and other tools read) from its own site, or from [Refero](https://styles.refero.design) design systems mixed together, with distinctive [Fontshare](https://www.fontshare.com) fonts, a preview page to approve and a lint pass. Docs: [design-system](./docs/design/design-system.md).
+- **[landing-page](./skills/design/landing-page/SKILL.md)**: Build a landing page from `DESIGN.md`, [Lapa Ninja](https://www.lapa.ninja) page-structure references, [21st.dev](https://21st.dev) sections and copy modelled on the top competitors, as two or three variations; audit it with Impeccable, add images through `gen-media`, and optionally a storyboarded scroll story. Docs: [landing-page](./docs/design/landing-page.md).
 
 ### Media
 
@@ -91,9 +102,13 @@ Producing audio, images, narrated walkthroughs and videos.
 **User-invoked**
 
 - **[video-lineup](./skills/media/video-lineup/SKILL.md)**: Build one video brief with several video skills at once, each in its own T3 Code session, then measure every output the same way and compare them on one local page. Builders: [huashu-motion](https://github.com/alchaincyf/huashu-motion) (Huashu), [take-one](https://github.com/talsiach/take-one) (talsiach), [explainroo](https://github.com/vincentsch/explainroo) (vincentsch), [video-director](https://github.com/win4r/video-director) (win4r), [argo](https://github.com/shreyaskarnik/argo) (shreyaskarnik) and [earshot](https://github.com/Leonxlnx/earshot) (Leonxlnx), all MIT, fetched at their latest security-checked commits on every run, plus a no-skill baseline. Docs: [video-lineup](./docs/media/video-lineup.md).
+- **[social-images](./skills/media/social-images/SKILL.md)**: Make thumbnails, carousels, infographics, posts and ads in the brand's style as many variations at once (often 20 to 50 thumbnails), drawn in code or generated through `gen-media` when they must look photoreal, then pick from a numbered page and refine. Based on Ben AI's video [Claude Design 2.0 is Unbelievably Good](https://www.youtube.com/watch?v=6JkQlMufzGE). Docs: [social-images](./docs/media/social-images.md).
+- **[product-demo](./skills/media/product-demo/SKILL.md)**: Make a product demo video: software screens captured and rebuilt in code so every part can move, or real product photos for physical products; storyboard first, `narrate` voiceover with word timings, rendered in [HyperFrames](https://github.com/heygen-com/hyperframes) or Remotion (through `explainer-video`). Based on Ben AI's video [Claude Design 2.0 is Unbelievably Good](https://www.youtube.com/watch?v=6JkQlMufzGE). Docs: [product-demo](./docs/media/product-demo.md).
 
 **Model-invoked**
 
+- **[narrate](./skills/media/narrate/SKILL.md)**: Turn a script into a voiceover WAV with exact word timings, beats and caption pages: local Kokoro voice, whisper.cpp alignment. Used by `explainer-video` and `product-demo`. Docs: [narrate](./docs/media/narrate.md).
+- **[gen-media](./skills/media/gen-media/SKILL.md)**: Route a request for a generated image, product shot, video clip, voice or music to an engine: free local first (`moss-image`, `narrate`), then paid in a fixed order, [kie.ai](https://kie.ai), [poyo.ai](https://poyo.ai), [fal.ai](https://fal.ai). Saves every file with a record of how it was made. Docs: [gen-media](./docs/media/gen-media.md).
 - **[narrate-doc](./skills/media/narrate-doc/SKILL.md)**: Turn a document (Markdown, HTML or a Notion export, Word, PDF) into a page that reads itself aloud with local Kokoro TTS, highlights the paragraph being read, reads the document's comments in other voices, and lets you pause and add your own comments, exported as Markdown. Docs: [narrate-doc](./docs/media/narrate-doc.md).
 - **[storytime](./skills/media/storytime/SKILL.md)**: Render a story as a multi-voice MP3: tag the prose by speaker, cast a local voice per character, stitch with ffmpeg. Docs: [storytime](./docs/media/storytime.md).
 - **[browser-tour](./skills/media/browser-tour/SKILL.md)**: Drive Claude-in-Chrome through a narrated, pausing tour: research, product wizard, plan narration, or post-implementation demo. Docs: [browser-tour](./docs/media/browser-tour.md).
@@ -101,17 +116,19 @@ Producing audio, images, narrated walkthroughs and videos.
 - **[explainer-video](./skills/media/explainer-video/SKILL.md)**: Make a narrated, captioned explainer drawn entirely in code with Remotion and three.js, in one or more of 21 styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi and more), any aspect ratio. Several styles render from one script and play side by side. Local Kokoro narration, word-synced captions, synthesised music. Looks adapted from AI Samson's Claude Video Prompt Library. Docs: [explainer-video](./docs/media/explainer-video.md).
 - **[threejs-3d-styles](./skills/media/threejs-3d-styles/SKILL.md)**: Make a short 3D motion-graphic video in three.js, built entirely in code, in one of 37 ready-made styles from [Futurepedia's 3D Style Atlas](https://www.futurepedia.io/resources/3d-style-atlas/view) (Futurepedia; not covered by this repo's MIT license). Storyboard first, then a self-contained HTML player and an optional MP4. Docs: [threejs-3d-styles](./docs/media/threejs-3d-styles.md).
 - **[moss-image](./skills/media/moss-image/SKILL.md)**: Make images locally on an Apple Silicon Mac with MOSS-Image: legible text, text and objects placed in boxes, transparent cutouts, inpainting and restyling. Drives [moss-image-mac](https://github.com/abhishekaryan23/moss-image-mac) by abhishekaryan23 (MIT), from [vitaliyhan's fork](https://github.com/vitaliyhan/moss-image-mac) at a pinned commit, installed only with your agreement, and checks every image for misspellings and stray text. Docs: [moss-image](./docs/media/moss-image.md).
+- **[inworld-tts](./skills/media/inworld-tts/SKILL.md)**: Paid cloud text-to-speech through [Inworld](https://inworld.ai) (Realtime TTS-2) with 400+ voices in 37 locales, a local catalog searchable by tags, gender, age and accent, free preview clips, and inline steering such as `[whisper]` or `[laugh]`. Long text is chunked with the steering carried across. Needs an `INWORLD_API_KEY`. Docs: [inworld-tts](./docs/media/inworld-tts.md).
 - **[tts-voice](./skills/media/tts-voice/SKILL.md)**: Free local text-to-speech with voice cloning, Chatterbox under the hood. Needs a local Chatterbox install. Docs: [tts-voice](./docs/media/tts-voice.md).
 
 ### Development
 
-Delegating work to project agents and collecting their results, and explaining and reviewing code changes.
+Delegating work to project agents and collecting their results, explaining and reviewing code changes, and testing in the Brave browser.
 
 **Model-invoked**
 
 - **[t3-handoff](./skills/development/t3-handoff/SKILL.md)**: Hand off a task to a T3 Code session in a registered project, follow its progress reports, and collect its result. Names each session `👋 <task>`, works with T3's protocol 1 and 2, and can post progress into a parent T3 conversation. Docs: [t3-handoff](./docs/development/t3-handoff.md).
 - **[t3-report](./skills/development/t3-report/SKILL.md)**: Used by the delegated agent: send short progress reports to the coordinator at agreed points, following the coordinator's reporting brief. Docs: [t3-report](./docs/development/t3-report.md).
 - **[explain-pr](./skills/development/explain-pr/SKILL.md)**: Explain a PR or commit range as a staff-engineer brief: changes grouped by purpose, one design diagram, and code links, peeks and call stacks checked against the pinned commits. Renders an HTML page or a GitHub PR comment. Prompts adapted from [devdotfast/whiteboard](https://github.com/devdotfast/whiteboard) (MIT). Docs: [explain-pr](./docs/development/explain-pr.md).
+- **[brave-browser](./skills/development/brave-browser/SKILL.md)**: When you name Brave ("test in Brave"), select Brave among the browsers connected to Claude in Chrome, confirm it is Brave, and do the task there. Needs the Claude in Chrome extension in Brave. Docs: [brave-browser](./docs/development/brave-browser.md).
 
 ## Developing
 

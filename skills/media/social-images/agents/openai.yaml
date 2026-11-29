@@ -1,0 +1,5 @@
+interface:
+  display_name: "Social Images"
+  short_description: "Make thumbnails, carousels, infographics and ads in many variations, then pick"
+policy:
+  allow_implicit_invocation: false

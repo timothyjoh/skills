@@ -1,0 +1,6 @@
+interface:
+  display_name: "Brave Browser"
+  short_description: "Do browser work in Brave through Claude in Chrome"
+  default_prompt: "Use $brave-browser to do this in the Brave browser."
+policy:
+  allow_implicit_invocation: true

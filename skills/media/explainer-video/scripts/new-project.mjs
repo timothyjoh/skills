@@ -92,6 +92,12 @@ if (opt("fps")) proj.fps = Number(opt("fps"));
 if (opt("title")) proj.title = opt("title");
 if (flag("no-narration")) proj.narration = false;
 if (flag("no-captions")) proj.captions = false;
+// tools/narrate.mjs runs the narrate skill, a sibling of this skill, unless EXPLAINER_NARRATE is set.
+{
+  const narrate = process.env.EXPLAINER_NARRATE ?? path.resolve(skillDir, "../narrate/scripts/narrate.mjs");
+  if (fs.existsSync(narrate)) proj.narrateScript = fs.realpathSync(narrate);
+  else console.warn(`note: narrate skill not found at ${narrate}; install it beside this skill or set EXPLAINER_NARRATE before narrating`);
+}
 if (requested) proj.styles = [...new Set([...(exists ? proj.styles : []), ...requested])];
 fs.writeFileSync(projPath, JSON.stringify(proj, null, 2) + "\n");
 

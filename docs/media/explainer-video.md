@@ -12,7 +12,7 @@ For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks,
 
 ## Prerequisites
 
-Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`. Each project installs about 1.5 GB of packages. After each finished render the agent offers to delete them (recommended) and reinstalls them with `npm install` when you ask for a change. The first narration downloads the Kokoro voice (about 90 MB) and builds whisper.cpp with a small model (about 220 MB) into a shared cache under `~/.cache/explainer-video`; building whisper needs a C compiler, and without one the word timings are estimated instead.
+Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`, and the [narrate](./narrate.md) skill installed beside this one, which makes the voice and word timings. Each project installs about 1 GB of packages. After each finished render the agent offers to delete them (recommended) and reinstalls them with `npm install` when you ask for a change. The first narration sets up narrate's shared cache under `~/.cache/narrate` (about 700 MB: its packages, the Kokoro voice, and whisper.cpp with a small model); building whisper needs a C compiler, and without one the word timings are estimated instead.
 
 ## The styles
 

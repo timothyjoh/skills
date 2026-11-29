@@ -1,0 +1,3 @@
+interface:
+  display_name: "Narrate"
+  short_description: "Voiceover WAV with word timings and captions, local Kokoro and whisper.cpp"

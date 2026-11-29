@@ -119,4 +119,4 @@ import { ThreeCanvas } from "@remotion/three";
 
 - `@react-three/postprocessing`'s `EffectComposer` rendered black frames under Remotion in testing (2026-11-20). Use `FilmPass`.
 - `THREE.Clock` deprecation warnings in the render log are harmless.
-- `npm install` may warn that install scripts were skipped (onnxruntime-node, sharp, protobufjs). Narration still worked in testing; if `narrate.mjs` fails to load the voice model, run `npm install-scripts approve onnxruntime-node` in the project and install again.
+- `npm install` may warn that install scripts were skipped (esbuild and others). Rendering still worked in testing (2026-11-29). If the narrate skill fails to load the voice model, run `npm install-scripts approve onnxruntime-node` in `~/.cache/narrate/runtime` and run its `setup` again.

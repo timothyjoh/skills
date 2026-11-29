@@ -1,0 +1,10 @@
+{
+  "name": "narrate-runtime",
+  "private": true,
+  "description": "Packages for the narrate skill, installed once into $NARRATE_HOME/runtime by narrate.mjs setup.",
+  "type": "module",
+  "dependencies": {
+    "@remotion/install-whisper-cpp": "4.0.540",
+    "kokoro-js": "1.2.1"
+  }
+}
