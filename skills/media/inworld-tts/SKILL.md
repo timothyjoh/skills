@@ -84,7 +84,7 @@ Inworld removed Elizabeth (professional, calm narrator) and Julia (quirky, high-
 | Piper | en-US, f | bright, playful, conversational | Comic relief (option), young characters |
 | Pixie | en-US, f | cartoonish, high-pitched, squeaky | Cartoon characters |
 
-Other English accents Tim likes; reach for these when a cast needs an Irish, Scottish or Australian voice, or simply variety beyond US and British:
+Tim's shortlist: voices he likes. Reach for these when a cast needs an Irish, Scottish or Australian voice, a wistful or anime-style character, or simply variety beyond the table above:
 
 | Voice | Locale | Tags | Good for |
 |---|---|---|---|
@@ -92,6 +92,7 @@ Other English accents Tim likes; reach for these when a cast needs an Irish, Sco
 | Niamh | en-IE, f, young | breathy, lilting, gentle | Soft Irish narrator, audiobooks, meditation |
 | Rebecca | en-Scottish, f | breathy, light, measured | Scottish narrator, tutorials |
 | Sienna | en-AU, f, young | breathy, playful, airy | Romantic or sensual female lead, intimate scenes |
+| Yuki | en-US, f, young | soft, melancholic, anime-style | Anime and game characters, wistful storytelling |
 
 ## Steering and sounds (TTS-2 only)
 
