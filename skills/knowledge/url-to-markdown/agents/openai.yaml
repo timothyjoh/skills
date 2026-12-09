@@ -1,0 +1,5 @@
+interface:
+  display_name: "URL To Markdown"
+  short_description: "Render a web page with Playwright and save it as Markdown"
+policy:
+  allow_implicit_invocation: false

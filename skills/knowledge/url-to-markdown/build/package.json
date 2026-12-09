@@ -1,0 +1,21 @@
+{
+  "name": "url-to-markdown-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds scripts/url-to-markdown.cjs, the one-file bundle the url-to-markdown skill runs.",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "smoke": "node ../scripts/url-to-markdown.cjs --version"
+  },
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "29.0.3",
+    "@rollup/plugin-node-resolve": "16.0.3",
+    "rollup": "4.68.8"
+  }
+}

@@ -16,6 +16,9 @@
     "transcripts",
     "channel-to-skill",
     "playlist-to-skill",
+    "url-to-markdown",
+    "markdown",
+    "playwright",
     "writing",
     "jira",
     "storytelling",
@@ -63,6 +66,7 @@
   "skills": [
     "./skills/knowledge/channel-to-skill",
     "./skills/knowledge/playlist-to-skill",
+    "./skills/knowledge/url-to-markdown",
     "./skills/writing/show-me",
     "./skills/writing/wat",
     "./skills/writing/asd-ste100",

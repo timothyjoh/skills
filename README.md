@@ -56,6 +56,7 @@ It writes the skills into your repo as ordinary files you own and can edit. Pull
 The skills shell out to a few tools; each `SKILL.md` names what it needs under Prerequisites. Across the set:
 
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) on `PATH` (`brew install yt-dlp`). No YouTube API key.
+- The [Playwright CLI](https://playwright.dev/docs/browsers) and its Chromium for `url-to-markdown` (`npm install -g playwright`, then `playwright install chromium`), with Node 20 or newer.
 - Node 18 or newer for most bundled scripts; `t3-handoff` needs Node 24 or newer and a running T3 Code installation (0.0.45 or 0.0.46 and later); `explain-pr` needs Node 24 or newer, `git` and `gh`.
 - `ffmpeg` and `python3` for the media skills. `tts-voice` needs a local Chatterbox install; `inworld-tts` needs an Inworld API key in `INWORLD_API_KEY`; `narrate-doc` needs a Python 3.12 environment with Kokoro (its `requirements.txt`); `browser-tour` needs the Claude-in-Chrome extension; `cook` needs Node 18 or newer and `ffmpeg` for its side-by-side script; `threejs-3d-styles` needs Chromium or Chrome and `ffmpeg` only to render MP4s; `explainer-video` needs Node 20 or newer, `npm`, `ffmpeg` and the `narrate` skill (each project installs about 1 GB of packages); `narrate` needs Node 20 or newer, `npm` and `ffmpeg` and keeps about 700 MB in `~/.cache/narrate` (a C compiler lets it build whisper.cpp for exact word timings); `moss-image` needs an Apple Silicon Mac and about 15 GB of free disk for its install; `video-lineup` needs Node 24 or newer, `git`, `npm`, `uv`, Google Chrome, a running T3 Code and `t3-handoff`; `social-images` needs Node 18 or newer and a local Chrome, Brave, Chromium or Edge; `product-demo` needs HyperFrames or `explainer-video` to render; `gen-media` uses `moss-image` for free images and, for paid media, a kie.ai, poyo.ai or fal.ai account you set up.
 - Node 18 or newer and the Claude-in-Chrome extension for the design skills (`design-system`, `landing-page`); the optional [Impeccable](https://github.com/pbakaus/impeccable) plugin adds their audit and critique.
@@ -73,6 +74,8 @@ Turning sources into knowledge an agent can work with.
 - **[channel-to-skill](./skills/knowledge/channel-to-skill/SKILL.md)**: Turn a YouTube channel, long-form videos and Shorts, into an agent skill (SKILL.md, concept pages, glossary, patterns, cheatsheet). One question to you picks the videos; a background workflow reads every transcript once and renders the skill. Docs: [channel-to-skill](./docs/knowledge/channel-to-skill.md).
 
 - **[playlist-to-skill](./skills/knowledge/playlist-to-skill/SKILL.md)**: Turn every video in a YouTube playlist into a concept-based agent skill. Full scope, no triage or subset question. Docs: [playlist-to-skill](./docs/knowledge/playlist-to-skill.md).
+
+- **[url-to-markdown](./skills/knowledge/url-to-markdown/SKILL.md)**: Open a URL in headless Chromium with [Playwright](https://playwright.dev), let its JavaScript render, and save the main content as Markdown ([Readability](https://github.com/mozilla/readability) picks the article, [Turndown](https://github.com/mixmark-io/turndown) writes it). One Rollup-bundled script you can copy to any machine with Playwright. Docs: [url-to-markdown](./docs/knowledge/url-to-markdown.md).
 
 ### Writing
 
