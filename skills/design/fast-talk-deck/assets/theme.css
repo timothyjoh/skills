@@ -1,0 +1,70 @@
+/* Fast-talk theme for pages that are not decks: one-pagers, reports, artifacts.
+   Load the fonts first:
+   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800;900&family=Noto+Sans+JP:wght@700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+   Values match references/style.md. Light by default; dark follows the system or data-theme="dark". */
+
+:root {
+  --ft-bg: #f7f6f2;
+  --ft-fg: #0d0d0d;
+  --ft-muted: rgba(13, 13, 13, .55);
+  --ft-accent: #ff3b2f;
+  --ft-on-accent: #ffffff;
+  --ft-hand: #ff3b2f;
+  --ft-seal: #c8321e;
+  --ft-paper: radial-gradient(ellipse at 50% 40%, #f7f0e1 0%, #ebdfc6 70%, #e2d3b5 100%);
+  --ft-paper-ink: #1d1915;
+  --ft-s1: #ff3b2f; --ft-s2: #ffd60a; --ft-s3: #2f6bff;
+  --ft-s4: #00b863; --ft-s5: #ff8a00; --ft-s6: #a24bff;
+  --ft-sans: 'Noto Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --ft-jp: 'Noto Sans JP', 'Noto Sans', sans-serif;
+  --ft-script: 'Caveat', cursive;
+  --ft-stroke: 6px;
+  --ft-radius: 28px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ft-bg: #0b0b0b; --ft-fg: #f4f3ee; --ft-muted: rgba(244, 243, 238, .55); --ft-hand: #ffe066;
+  }
+}
+:root[data-theme="dark"] {
+  --ft-bg: #0b0b0b; --ft-fg: #f4f3ee; --ft-muted: rgba(244, 243, 238, .55); --ft-hand: #ffe066;
+}
+
+body { background: var(--ft-bg); color: var(--ft-fg); font-family: var(--ft-sans); font-weight: 800; margin: 0; }
+
+/* Blocks that force a background, whatever the page theme */
+.ft-black { background: #0b0b0b; color: #f4f3ee; --ft-hand: #ffe066; --ft-muted: rgba(244, 243, 238, .55); }
+.ft-white { background: #f7f6f2; color: #0d0d0d; --ft-hand: var(--ft-accent); --ft-muted: rgba(13, 13, 13, .55); }
+.ft-paper { background: var(--ft-paper); color: var(--ft-paper-ink); }
+.ft-section { color: #f4f3ee; } /* add a background: var(--ft-s1) etc.; s2, s4, s5 take color: #0d0d0d */
+
+/* Type */
+.ft-word { font-weight: 900; letter-spacing: -0.035em; line-height: 1.02; font-size: clamp(56px, 11vw, 250px); }
+.ft-line { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; font-size: clamp(32px, 6vw, 124px); }
+.ft-stat { font-weight: 900; letter-spacing: -0.045em; line-height: .9; color: var(--ft-accent); font-size: clamp(72px, 16vw, 360px); }
+.ft-label { font-weight: 600; color: var(--ft-muted); letter-spacing: .02em; }
+.ft-hand { font-family: var(--ft-script); font-weight: 700; color: var(--ft-hand); display: inline-block; transform: rotate(-3deg); line-height: 1; }
+.ft-key { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .14em; text-decoration-color: var(--ft-accent); text-decoration-skip-ink: none; }
+.ft-jp { font-family: var(--ft-jp); font-weight: 900; font-feature-settings: 'palt'; }
+
+/* Quote */
+.ft-quote { position: relative; padding-left: 1.6em; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; }
+.ft-quote::before { content: '\201C'; position: absolute; left: -.05em; top: -.25em; font-size: 3.2em; font-weight: 900; line-height: 1; color: var(--ft-accent); }
+.ft-quote cite { display: block; margin-top: .6em; font: 600 .4em var(--ft-sans); font-style: normal; color: var(--ft-muted); }
+
+/* Diagram pieces */
+.ft-node { display: inline-flex; align-items: center; justify-content: center; border: var(--ft-stroke) solid currentColor; border-radius: var(--ft-radius); padding: .45em .75em; font-weight: 800; line-height: 1.1; }
+.ft-node.pill { border-radius: 999px; }
+.ft-node.hot { background: var(--ft-accent); border-color: var(--ft-accent); color: var(--ft-on-accent); }
+.ft-node.dim { opacity: .3; }
+.ft-arrow { font-weight: 900; opacity: .6; }
+.ft-rule { border: 0; border-top: var(--ft-stroke) solid currentColor; }
+
+/* Section opener: big number, handwritten title */
+.ft-secnum { font-weight: 900; letter-spacing: -0.06em; line-height: .8; font-size: clamp(120px, 26vw, 560px); }
+.ft-sectitle { font-family: var(--ft-script); font-weight: 700; line-height: 1; font-size: clamp(48px, 7vw, 150px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-new { animation: ft-fade .4s ease-out both; }
+}
+@keyframes ft-fade { from { opacity: 0; } to { opacity: 1; } }

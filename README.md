@@ -95,6 +95,10 @@ Brand systems and the pages built on them. Based on Ben AI's video [Claude Desig
 - **[design-system](./skills/design/design-system/SKILL.md)**: Build a brand's `DESIGN.md` (the open DESIGN.md format, which Impeccable and other tools read) from its own site, or from [Refero](https://styles.refero.design) design systems mixed together, with distinctive [Fontshare](https://www.fontshare.com) fonts, a preview page to approve and a lint pass. Docs: [design-system](./docs/design/design-system.md).
 - **[landing-page](./skills/design/landing-page/SKILL.md)**: Build a landing page from `DESIGN.md`, [Lapa Ninja](https://www.lapa.ninja) page-structure references, [21st.dev](https://21st.dev) sections and copy modelled on the top competitors, as two or three variations; audit it with Impeccable, add images through `gen-media`, and optionally a storyboarded scroll story. Docs: [landing-page](./docs/design/landing-page.md).
 
+**Model-invoked**
+
+- **[fast-talk-deck](./skills/design/fast-talk-deck/SKILL.md)**: Build a fast-talk deck (one idea per slide, Dick Hardt pace) as one reveal.js HTML file from a one-line-per-slide script, or apply its look (black, white and paper, one red accent, heavy Noto Sans, Caveat notes) to another page or slide file. Docs: [fast-talk-deck](./docs/design/fast-talk-deck.md).
+
 ### Media
 
 Producing audio, images, narrated walkthroughs and videos.
