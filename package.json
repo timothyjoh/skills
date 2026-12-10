@@ -21,6 +21,7 @@
     "test:story": "node --test skills/media/story-panels/scripts/tests/*.test.mjs skills/media/story-player/scripts/tests/*.test.mjs",
     "test:storytime": "node --test skills/media/storytime/scripts/tests/*.test.mjs",
     "test:film-bible": "node --test skills/media/film-bible/scripts/tests/*.test.mjs",
+    "test:shot-prompts": "node --test skills/media/shot-prompts/scripts/tests/*.test.mjs",
     "test:voice-kit": "node --test skills/media/voice-kit/scripts/tests/*.test.mjs",
     "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'"
   },

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "style": "Photorealistic film still, 35mm, natural skin texture, fine film grain",
+  "engine": {"max_seconds": 15, "speech": "in-video"},
+  "tags": {
+    "MARA": "the woman in the long navy oilskin coat",
+    "TEO": "the man with round wire-rimmed glasses and a short grey beard",
+    "PIP": "the old grey sheepdog with one white ear"
+  },
+  "shots": [
+    {
+      "id": "SH01",
+      "beats": ["B01"],
+      "seconds": 15,
+      "cast": ["MARA", "PIP"],
+      "frame": "At the top of the lighthouse at dusk, the woman in the long navy oilskin coat polishes the huge glass lens with a cloth; the grey sea fills the window behind her; the old grey sheepdog sleeps on the iron floor.",
+      "camera": "locked off, wide, at eye height",
+      "moments": [
+        {"action": "The woman in the long navy oilskin coat polishes the great glass lens in slow circles with a soft cloth, breathing on the glass, wiping again."},
+        {"action": "She stops, looks out at the grey sea for a long moment, then glances down at the old grey sheepdog asleep at her feet."}
+      ],
+      "sound": "Wind against the glass, the sea far below, the soft squeak of the cloth."
+    },
+    {
+      "id": "SH02",
+      "beats": ["B02"],
+      "seconds": 15,
+      "cast": ["MARA", "PIP"],
+      "frame": "By a black iron stove, the woman in the long navy oilskin coat kneels and rubs the soaked old grey sheepdog dry with the sleeve of her own coat, grey window light on both of them.",
+      "camera": "locked off, medium, low, at the dog's height",
+      "moments": [
+        {"action": "The old grey sheepdog pads in soaked and shakes himself. The woman in the long navy oilskin coat kneels without a word."},
+        {"action": "She rubs him dry with the sleeve of her own coat, slowly, the way you would dry a child, and rests her forehead against his for one beat."}
+      ],
+      "sound": "Rain on the window, the stove ticking, the dog's tail thumping the floor."
+    },
+    {
+      "id": "SH03",
+      "beats": ["B03"],
+      "seconds": 15,
+      "cast": ["TEO"],
+      "frame": "The man with round wire-rimmed glasses and a short grey beard steps off a small open boat onto the wet stone landing below the lighthouse, a wooden crate at his feet, the boat already turning away.",
+      "camera": "locked off, wide, from the landing steps",
+      "moments": [
+        {"action": "A small open boat bumps the wet stone landing. The man with round wire-rimmed glasses and a short grey beard steps off with a wooden crate and sets it down."},
+        {"action": "The boat turns away toward the mainland. He looks up at the white tower above him and adjusts the tool roll on his shoulder."}
+      ],
+      "sound": "Waves slapping the landing, the boat's small engine fading."
+    },
+    {
+      "id": "SH04",
+      "beats": ["B04"],
+      "seconds": 15,
+      "cast": ["MARA", "TEO"],
+      "frame": "On the windy gallery the man with round wire-rimmed glasses and a short grey beard tightens bolts on a small sealed lamp unit fixed to the iron rail; behind him the woman in the long navy oilskin coat stands in the doorway with her arms folded.",
+      "camera": "locked off, medium, at eye height",
+      "moments": [
+        {"action": "On the windy gallery the man with round wire-rimmed glasses tightens the last bolt on a small sealed lamp unit and pats it."},
+        {"action": "He turns to the woman in the long navy oilskin coat, who stands in the doorway with her arms folded.", "say": {"speaker": "TEO", "text": "It runs itself. That's the whole point.", "delivery": "brightly, trying to be kind"}},
+        {"action": "She looks at the sealed lamp, then at him, and says nothing."}
+      ],
+      "voices": "His voice friendly and quick",
+      "sound": "Strong wind on the gallery, a ratchet clicking."
+    },
+    {
+      "id": "SH05",
+      "beats": ["B05"],
+      "seconds": 15,
+      "cast": [],
+      "frame": "Night, a storm: waves break white over the rocks below the tower while a thin steady beam from the small new lamp sweeps out over the black water.",
+      "camera": "locked off, very wide, from the rocks",
+      "moments": [
+        {"action": "Night. Storm waves break white over the black rocks below the tower. A thin, steady beam from the small new lamp sweeps out over the water, around and around."}
+      ],
+      "sound": "Storm wind and heavy surf, rain hammering the rocks."
+    },
+    {
+      "id": "SH06",
+      "beats": ["B06"],
+      "seconds": 15,
+      "cast": ["MARA", "TEO"],
+      "frame": "The top of the tower in darkness, rain streaming down the glass, the man with round wire-rimmed glasses holding a small radio to his ear, his face lit only by its dim screen, the woman in the long navy oilskin coat a shape behind him.",
+      "camera": "locked off, medium, at eye height",
+      "moments": [
+        {"action": "The thin beam outside flickers and goes out. The room drops into darkness; rain streams down the glass."},
+        {"action": "The man with round wire-rimmed glasses holds a small radio to his ear, his face lit only by its dim screen. He lowers it and turns to the woman behind him.", "say": {"speaker": "TEO", "text": "They're out there. They can't see the rocks.", "delivery": "tight and close to breaking"}}
+      ],
+      "voices": "His voice tight",
+      "sound": "Storm outside, radio static, then only rain."
+    },
+    {
+      "id": "SH07",
+      "beats": ["B07"],
+      "seconds": 15,
+      "cast": ["MARA", "TEO"],
+      "frame": "The woman in the long navy oilskin coat turns the brass crank of the old lamp's clockwork with both hands, the great lens blazing amber above her, the light across her face.",
+      "camera": "locked off, medium, on her and the clockwork, the lens above her",
+      "moments": [
+        {"action": "The woman in the long navy oilskin coat sets both hands on the brass crank of the old lamp's clockwork and turns it, hard, again and again.", "say": {"speaker": "MARA", "text": "Then they'll see this.", "delivery": "low and level, without looking at him"}},
+        {"action": "The great lens catches and blazes amber. The light swings out over the black sea and across her face. She does not stop winding."}
+      ],
+      "voices": "Her voice low and dry",
+      "sound": "The ratchet of the clockwork, the hiss of the lamp catching, the storm.",
+      "music": true
+    },
+    {
+      "id": "SH08",
+      "beats": ["B08"],
+      "seconds": 15,
+      "cast": ["MARA", "TEO", "PIP"],
+      "frame": "Grey morning, calm sea: the woman in the long navy oilskin coat steps from the stone landing into the small boat with the old grey sheepdog at her side, the white tower behind them, its lamp still burning amber.",
+      "camera": "locked off, wide, from the water",
+      "moments": [
+        {"action": "Grey morning, a calm sea. The small boat rests at the landing. The man with round wire-rimmed glasses sits in it and looks up at her.", "say": {"speaker": "TEO", "text": "You proved they need you.", "delivery": "softly, not quite understanding"}},
+        {"action": "The woman in the long navy oilskin coat steps down into the boat with the old grey sheepdog at her side.", "say": {"speaker": "MARA", "text": "I know. That's why I can go.", "delivery": "quietly, warmly"}},
+        {"action": "She sits facing the sea and does not look back at the white tower, where the old lamp still burns amber."}
+      ],
+      "voices": "Both voices quiet",
+      "sound": "Gulls, gentle water against the hull, the boat's engine starting.",
+      "music": true
+    }
+  ]
+}

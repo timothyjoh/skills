@@ -2,7 +2,7 @@
 
 `gen-media` decides which engine makes a picture or clip that code cannot draw (a photoreal product shot, a person, a place, a detailed 3D render, live-action video, voice, music), runs it, checks the result, and saves each file with a line in `assets/generated/media.jsonl` recording the engine, model, prompt and cost.
 
-The defining constraint is the order. Free and local first: [moss-image](./moss-image.md) for still images and [narrate](./narrate.md) or [tts-voice](./tts-voice.md) for voice. Paid services only when the free engine cannot do the job or you ask for one, and then always in the same order: [kie.ai](https://kie.ai), then [poyo.ai](https://poyo.ai), then [fal.ai](https://fal.ai), using the first one you have set up.
+The defining constraint is the order. Free and local first: [moss-image](./moss-image.md) for still images and [narrate](./narrate.md) or [tts-voice](./tts-voice.md) for voice, and ComfyUI for images and video when it runs on your own GPU machine (not yet tested from this skill). Paid services only when the free engine cannot do the job or you ask for one, and then always in the same order: [kie.ai](https://kie.ai), then [poyo.ai](https://poyo.ai), then [fal.ai](https://fal.ai), using the first one you have set up.
 
 ## When to reach for it
 

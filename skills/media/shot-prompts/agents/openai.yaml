@@ -1,0 +1,3 @@
+interface:
+  display_name: "Shot Prompts"
+  short_description: "Start-frame and video prompts per shot from a film bible"

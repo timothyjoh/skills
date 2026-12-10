@@ -195,7 +195,14 @@ Decisions (Tim, 2026-12-10):
   - [x] SKILL.md, references/bible-format.md, original worked example (The Last Lamp), scripts/build-bible.mjs (writes bible.md, world.txt, constants.txt, playbook.txt, treatment.md, story-characters.json), 12 tests. Writing the example caught two world-rule breaks the builder cannot see (warm stove light on faces, a green shirt outdoors); the read-through checklist now names both
   - [x] openai.yaml, docs page, media README, top README, plugin.json, changeset, `npm run test:film-bible`; validate shows only the 6 warnings that were there before (CLAUDE.md at root, no icon, .DS_Store)
   - [x] Fresh-agent eval: Sonnet on a full idea (0 errors, 0 warnings, read-through clean; checked its files), Haiku on a thin idea (three premises, no files). Fixed: placeholder text warning (13 tests); premises never reuse the worked example. Recorded in .agents/skill-evaluation.md
-  - [ ] Commit film-bible (ask Tim; README, media README, plugin.json and package.json also hold uncommitted story-panels and story-player work)
-- [ ] shot-prompts: beats -> one prompt per shot for a video model (form line, beats, quoted dialogue with delivery, constants, sound line), engine-neutral
+  - [x] Committed (Tim, Dec 10): d69bad3 story-panels + story-player, 120c46f film-bible, on branch `filmmaker`
+  - [x] Image route on Compy-z13 noted in SKILL and docs as untested (MOSS local MCP or ComfyUI; Tim installing MOSS there)
+- [ ] shot-prompts (media, model-invoked): bible.json (+ story.json) -> shots/shots.json -> per shot a start-frame prompt and a video prompt (form line, numbered beats, quoted dialogue with delivery, closing world line, sound line, cast constants led by look tags, six world rules), manifest.json (frame, reference sheets, earlier clips as voice refs), shots.md; stills-first, test-one-shot order; engine-neutral
+  - [x] SKILL.md, references/shots-format.md, example story folder (The Last Lamp, 8 shots, 0 warnings), scripts/build-shots.mjs, 9 tests
+  - [x] Found while writing the example: constants led by a name ("Mara:") mean nothing to a video model, so they now lead with the look tag; a push-in broke the example's own camera rule
+  - [x] openai.yaml, docs page, READMEs, plugin.json, changeset, test script, validate (same 6 old warnings)
+  - [x] gen-media: ComfyUI on the user's GPU machine listed as a free local engine for images and video; asks which workflow; untested
+  - [x] Fresh-agent eval, Sonnet and Haiku on the Lit Window bible: both 0 errors, 0 warnings, nothing generated. Fixed: tags over 12 words now warn and actions must reuse the exact tag; the test shot must be medium or closer. Recorded in .agents/skill-evaluation.md
+  - [x] Commit
 - [ ] cut-review: timecoded notes against the bible, four real notes, one top fix, the one-prompt fix list
 - [ ] Later, outside this series: story-format.md rows for the bible files; gen-media listing local models (ComfyUI on Compy-z13); MOSS is Apple-only, so stills on Compy-z13 need another route

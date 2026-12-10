@@ -15,7 +15,8 @@ Work down this list and stop at the first engine that can do the job.
 2. **Free and local:**
    - Still images: call the Skill tool with `moss-image` (Apple Silicon Mac; photoreal scenes, product shots, readable text in images, transparent cutouts, inpainting, restyling).
    - Voice: call the Skill tool with `narrate` (Kokoro voices with word timings) or `tts-voice` (a cloned or character voice).
-   - Music, sound effects, live-action video: no free local engine. Go to 3 only if the caller really needs them; otherwise tell the caller to use a code-drawn alternative or none.
+   - Images and video on the user's own GPU machine: ComfyUI, when the user says it is running there (for example the Compy-z13 Windows machine). Ask which saved workflow to use, put the prompt text and any input images into that workflow's inputs, run it, and save its output like any other result. Do not guess at node names or models; ask. Untested from this skill so far; say so in the report.
+   - Music, sound effects, and video when no ComfyUI is available: no free local engine. Go to 3 only if the caller really needs them; otherwise tell the caller to use a code-drawn alternative or none.
 3. **Paid, in this order:** kie.ai, then poyo.ai, then fal.ai, using the first one that is set up. A free engine that fails twice on the same image (wrong product details, garbled text, wrong anatomy) also moves the job here; say why.
 
 Do not move down to a paid engine for a job the free one does well. Do not call a model by a name from memory: every provider below has a catalog, and model names change every month.

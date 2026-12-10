@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "title": "The Last Lamp",
+  "logline": "A lighthouse keeper who is about to be replaced by a machine lights the old lamp by hand on the night the machine fails.",
+  "runtime_seconds": 120,
+  "characters": [
+    {
+      "id": "MARA",
+      "name": "Mara Venn",
+      "slug": "mara-venn",
+      "role": "main",
+      "summary": "The last keeper of a lighthouse on a bare rock, about 30. Speaks little, low and dry, as if words cost her something.",
+      "want": "To keep the light, because keeping it is the only reason she has to stay.",
+      "fear": "Being no longer needed by anyone.",
+      "contradiction": "She guards every passing ship from the rocks, and keeps every person away from herself.",
+      "casting": {"method": "invented"},
+      "facts": [
+        "About 30",
+        "Tall and slim, with weathered hands",
+        "Oval face, grey-green eyes, freckles, wind-worn skin",
+        "Shoulder-length wavy dark auburn hair"
+      ],
+      "locked": [
+        "One white streak in her hair on her own right side of the parting",
+        "A brass compass pendant on a leather cord",
+        "A long navy oilskin coat, worn pale at the elbows"
+      ],
+      "never": [],
+      "outfits": [
+        {"id": "default", "text": "She wears a long navy oilskin coat worn pale at the elbows, a cream cable-knit sweater, dark grey wool trousers and black rubber boots."}
+      ],
+      "constant": "same woman, about 30, wavy dark auburn hair with one white streak, brass compass pendant, long navy oilskin coat worn pale at the elbows."
+    },
+    {
+      "id": "TEO",
+      "name": "Teo Marsh",
+      "slug": "teo-marsh",
+      "role": "main",
+      "summary": "The engineer sent to automate the lighthouse, about 40. Polite, quick and practical; he talks to fill silences.",
+      "want": "To finish the job and get off the rock before the storm.",
+      "fear": "Being the man whose machine got someone killed.",
+      "contradiction": "He builds machines so that nobody has to stay out here, and he has never once stayed anywhere.",
+      "casting": {"method": "invented"},
+      "facts": [
+        "About 40",
+        "Medium build, slightly stooped",
+        "Square face, dark brown eyes, olive skin",
+        "Close-cropped black hair, a short grey beard"
+      ],
+      "locked": [
+        "Round wire-rimmed glasses",
+        "A short grey beard",
+        "A canvas tool roll on a strap over his own left shoulder"
+      ],
+      "never": [],
+      "outfits": [
+        {"id": "default", "text": "He wears a charcoal waterproof jacket, a dark grey work shirt, grey canvas trousers and brown leather work boots, with a canvas tool roll over his own left shoulder."}
+      ],
+      "constant": "same man, about 40, round wire-rimmed glasses, short grey beard, charcoal waterproof jacket, canvas tool roll over his own left shoulder."
+    },
+    {
+      "id": "PIP",
+      "name": "Pip",
+      "slug": "pip",
+      "role": "minor",
+      "summary": "Mara's old grey sheepdog. No lines.",
+      "job": "He hears the boat before anyone sees it, and he is the reason we trust Mara before the stakes arrive.",
+      "casting": {"method": "invented"},
+      "facts": [
+        "An old grey sheepdog with a shaggy coat",
+        "One white ear, his own left"
+      ],
+      "locked": [
+        "One white ear, his own left"
+      ],
+      "never": ["always a real old dog, never a puppy"],
+      "outfits": [
+        {"id": "default", "text": "He wears a worn brown leather collar with no tag."}
+      ],
+      "constant": "same old grey sheepdog, one white ear on his own left, worn brown leather collar."
+    }
+  ],
+  "world": {
+    "location": "A white stone lighthouse on a bare rock island in a grey northern sea. Iron stairs spiral up inside; salt crusts every window.",
+    "light": "Overcast daylight from the sea side only, soft and cold. After dark the lamp is the only light. Never a warm light on a face unless it comes from the lamp.",
+    "colour": "Slate greys and chalk whites, with amber only where the lamp's light falls. No green outdoors, no red, no saturated blue.",
+    "objects": "Coiled rope, brass fittings dulled by salt, a logbook open on the desk. At least one window with the sea in it in every interior frame.",
+    "camera": "Locked off or a slow pan, at eye height or lower. Wide and medium, close only for hands on the lamp. No handheld, no drone.",
+    "never": "No brands, no logos, no readable writing on any object. Every character and object is an original design made for this film.",
+    "summary": "white stone lighthouse on a bare rock in a grey sea, wind and spray, cold overcast light, slate and chalk with amber only from the lamp.",
+    "sound": "Wind and sea throughout. No music until the old lamp is lit. Speech only where written.",
+    "palette": [
+      {"name": "Storm Slate", "hex": "#3E4A52", "role": "the sea and the sky, every frame"},
+      {"name": "Chalk White", "hex": "#E6E2D8", "role": "the tower, washed and matte"},
+      {"name": "Lamp Amber", "hex": "#E8A33D", "role": "the one accent, only the lamp's light"}
+    ],
+    "motifs": [
+      {"object": "The old lamp's brass clockwork", "meaning": "Work done by hand; it has to be wound, so someone has to be there."},
+      {"object": "The logbook", "meaning": "Her life as a list of nights. The last entry is the one she does not write."}
+    ],
+    "influences": [
+      {"work": "Andrew Wyeth paintings", "take": "dry, muted colour and one figure small against a plain building"},
+      {"work": "Ingmar Bergman island films", "take": "faces held in silence, long takes, wind as the only score"}
+    ]
+  },
+  "story": {
+    "premise": "A keeper wants to stay needed, and a machine that does her job better is in the way.",
+    "want": "Mara wants to keep the light, and with it her reason to stay.",
+    "obstacle": "The new automatic lamp works perfectly, so nothing she does can prove the rock still needs her.",
+    "turn": "In the storm the new lamp fails, and Mara lights the old one by hand to bring Teo's boat in.",
+    "cost": "She proves the light needs her on the same night she understands she no longer needs the light.",
+    "three_sentences": [
+      "A lighthouse keeper is told a machine will replace her.",
+      "When the machine fails in a storm, she lights the old lamp by hand and brings a boat home.",
+      "She has proved the light needs her, and she leaves on that boat anyway."
+    ],
+    "care_moment": "Before Teo arrives, Mara dries Pip by the stove with the sleeve of her own coat, the only tender thing she does all day.",
+    "moves": [
+      "She keeps the light alone.",
+      "A machine arrives to replace her.",
+      "The machine works, and she has nothing left to prove.",
+      "The storm takes the machine out with a boat still at sea.",
+      "She lights the lamp by hand, wins, and lets go."
+    ],
+    "beats": [
+      {"id": "B01", "name": "She keeps", "line": "Dusk. Mara polishes the great lens of the old lamp while Pip sleeps at her feet.", "still": "Mara, in her navy oilskin coat, polishes the huge glass lens at the top of the lighthouse at dusk, the grey sea behind the glass, Pip asleep on the iron floor."},
+      {"id": "B02", "name": "The care", "line": "Pip comes in soaked; Mara dries him with her coat sleeve by the stove.", "still": "Mara kneels by a black iron stove and rubs Pip dry with the sleeve of her own coat, grey window light on both of them and the sea beyond the salt-crusted glass."},
+      {"id": "B03", "name": "He arrives", "line": "A small boat drops Teo and a crate at the landing, then leaves for the mainland.", "still": "Teo steps off a small open boat onto the wet stone landing below the lighthouse, a wooden crate at his feet, the boat already turning away."},
+      {"id": "B04", "name": "The machine", "line": "Teo bolts a small sealed lamp to the gallery rail while Mara watches from the doorway.", "still": "On the windy gallery, Teo tightens bolts on a small sealed lamp unit fixed to the iron rail; Mara stands in the doorway behind him with her arms folded.", "key_lines": [{"speaker": "TEO", "text": "It runs itself. That's the whole point."}]},
+      {"id": "B05", "name": "The storm", "line": "Night. Waves break over the rocks; the new lamp's beam sweeps steadily.", "still": "Night, a storm: waves break white over the rocks below the tower while a thin steady beam sweeps out over the black water."},
+      {"id": "B06", "name": "It fails", "line": "The new lamp dies. Teo's radio says the boat coming back for him is out in it.", "still": "The top of the tower in darkness, rain streaming down the glass, Teo holding a small radio to his ear, his face lit only by its dim screen.", "key_lines": [{"speaker": "TEO", "text": "They're out there. They can't see the rocks."}]},
+      {"id": "B07", "name": "By hand", "line": "Mara winds the old clockwork and lights the great lamp; amber light swings out over the sea.", "still": "Mara turns the brass crank of the old lamp's clockwork with both hands, the great lens blazing amber above her, the light across her face.", "key_lines": [{"speaker": "MARA", "text": "Then they'll see this."}]},
+      {"id": "B08", "name": "She goes", "line": "Morning. The boat is safe at the landing. Mara steps aboard with Pip and does not look back.", "still": "Grey morning, calm sea: Mara steps from the stone landing into the small boat with Pip at her side, the white tower behind them, its lamp still burning amber.", "key_lines": [{"speaker": "TEO", "text": "You proved they need you."}, {"speaker": "MARA", "text": "I know. That's why I can go."}]}
+    ]
+  },
+  "production": {
+    "image": {"engine": "moss-image", "where": "local", "notes": "Apple Silicon Mac only"},
+    "voice": {"engine": "tts-voice (Chatterbox)", "where": "local"},
+    "video": {"engine": "decide later"},
+    "format": {"aspect": "16:9", "fps": 24, "resolution": "1080p"},
+    "rules": []
+  }
+}
