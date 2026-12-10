@@ -18,11 +18,11 @@ The agent reaches for it when you say "nosepilot", ask for this look, or want ex
 - `spot`: one figure group alone on white, 3 to 4 tones of one hue.
 - `black`: panels on black gutters, one jewel-tone color family per panel.
 
-Options set the number of style references (up to 4 for page, 3 for spot, 6 for black), the orientation and the palette. `--char` attaches a photo, toy or drawing of existing characters as a costume reference.
+Options set the number of style references (up to 6 for page, 6 for spot, 7 for black), the orientation and the palette. `--char` attaches a photo, toy or drawing of existing characters as a costume reference.
 
 ## Reference images
 
-`refs/` holds thirteen images made with this skill as style references: nine from its tuning and four pages of Tuppy, a Shih Tzu. The skill was first tuned against pages from the book, which are not in this repo. Replace the references with your own art and keep the file names.
+`refs/` holds nineteen images made with this skill as style references: nine from its tuning, four pages of Tuppy (a Shih Tzu), and six more with varied subjects. The skill was first tuned against pages from the book, which are not in this repo. Replace the references with your own art and keep the file names.
 
 ## Common questions
 

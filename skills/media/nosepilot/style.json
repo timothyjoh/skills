@@ -8,7 +8,9 @@
         "refs/page-1.jpg",
         "refs/page-2.jpg",
         "refs/page-3.jpg",
-        "refs/page-4.jpg"
+        "refs/page-4.jpg",
+        "refs/page-5.jpg",
+        "refs/page-6.jpg"
       ]
     },
     "spot": {
@@ -17,7 +19,10 @@
       "refs": [
         "refs/spot-1.jpg",
         "refs/spot-2.jpg",
-        "refs/spot-3.jpg"
+        "refs/spot-3.jpg",
+        "refs/spot-4.jpg",
+        "refs/spot-5.jpg",
+        "refs/spot-6.jpg"
       ]
     },
     "black": {
@@ -29,7 +34,8 @@
         "refs/black-3.jpg",
         "refs/black-4.jpg",
         "refs/black-5.jpg",
-        "refs/black-6.jpg"
+        "refs/black-6.jpg",
+        "refs/black-7.jpg"
       ]
     }
   },

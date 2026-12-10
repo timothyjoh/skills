@@ -35,3 +35,5 @@ Rounds 1 to 8 used pages from the book as `refs/`. On 2026-12-10 they were repla
 First check with the new references (2026-12-10, beekeeper page, window-cleaner spot, night-bakery black page): all three kept flat tones, no outlines, cut-paper shapes, varied noses (a round clown nose next to pointed ones) and delighted faces. Hands still turn claw-like now and then.
 
 Tuppy pages added 2026-12-10 (`page-4`, `black-4` to `black-6`; `--refs` now goes up to the list length). A leak test with every ref attached (`black --refs 6`: lighthouse keeper and seagull playing cards; `page --refs 4`: tailor measuring a giraffe) drew no dog, and both pages kept the style.
+
+Six more references added 2026-12-10 for range (`page-5`, `page-6`, `spot-4` to `spot-6`, `black-7`): storm market, octopus tea party, hang-gliding knitter, girl and heron, stilt juggler, sleeper-train chase. All six passed the check on the first try with `--refs 3`; only the named creatures appeared.
