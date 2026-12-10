@@ -1,0 +1,37 @@
+{
+  "style": "Angular posterized vector illustration. No outlines, no line art, no gradients, no texture. Every form is cut from 3 to 5 flat tones of a single hue. Big rounded, heavy masses are carved by sharp jagged tone shapes with hard pointed corners, like torn cut paper. Where neighbouring tones match, shapes merge, so figures half-dissolve into their backgrounds. Figures are wildly exaggerated, whimsical caricatures: huge noses that vary from figure to figure: long and pointed, big and round, or small and upturned, with small button noses on children, long chins, heavy lumpy bodies on tiny feet, long spindly fingers, wild windblown hair. Faces have almost no features: eyes are closed, a thin sliver or a single dot; eyebrows arch high in surprise; a mouth is a small round 'o' or a lopsided grin. Expressions vary from figure to figure: bewildered, startled, dreamy, sheepish or delighted, always more surprised than upset. Poses are twisted, with extreme foreshortening and tilted camera angles. Odd, playful and stylized, like a 2000s Flash-era vector graphic novel rather than a children's book.",
+  "layouts": {
+    "page": {
+      "name": "Comic page, warm on white",
+      "text": "A comic page of 5 to 7 panels of different sizes on a white page. Panels are slightly skewed rectangles with uneven, hand-cut edges and thick white gutters. Some panels are extreme close-ups of fragments: a hand, half a face, a foot. One figure is outside the panels and floats on the white page. Palette: lemon yellow, saffron, orange, vermilion and deep maroon, with one panel in cobalt and cyan or in chartreuse and olive. No text, no speech balloons.",
+      "refs": [
+        "refs/page-1.jpg",
+        "refs/page-2.jpg",
+        "refs/page-3.jpg",
+        "refs/page-4.jpg"
+      ]
+    },
+    "spot": {
+      "name": "Single figure group on white",
+      "text": "A single spot illustration: one figure group floating on a plain white background with lots of empty space and no scenery, only a short flat shadow shape under the feet. 3 to 4 tones of one hue: pale apricot, orange, burnt red, maroon. No text.",
+      "refs": [
+        "refs/spot-1.jpg",
+        "refs/spot-2.jpg",
+        "refs/spot-3.jpg"
+      ]
+    },
+    "black": {
+      "name": "Comic page on black, jewel tones",
+      "text": "A comic page of 6 to 8 panels of different sizes on a solid black page with thick black gutters. Each panel is one color family only: ultramarine and cobalt, violet and magenta, amber and orange, olive and chartreuse, with one shock of hot pink. Some panels are extreme close-ups of fragments: a hand, half a face. No text, no speech balloons.",
+      "refs": [
+        "refs/black-1.jpg",
+        "refs/black-2.jpg",
+        "refs/black-3.jpg",
+        "refs/black-4.jpg",
+        "refs/black-5.jpg",
+        "refs/black-6.jpg"
+      ]
+    }
+  },
+  "ref_sentence": "Use the attached image(s) only as a reference for visual style (shape language, palette, rendering, layout). Do not copy their characters, objects or scenes."
+}
