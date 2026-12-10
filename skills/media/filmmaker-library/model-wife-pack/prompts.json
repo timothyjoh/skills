@@ -1,0 +1,239 @@
+{
+  "source": {
+    "title": "The Model Wife prompt pack",
+    "url": "https://ltx.aifilmmaker.academy/model-wife-pack/",
+    "author": "AI Samson",
+    "author_url": "https://www.aifilmmaker.academy/",
+    "licence_note": "The page says: \"Every prompt used to make Model Wife, in order. Copy any of them and use them however you like.\"",
+    "video": {
+      "title": "The AI Video Workflow Nobody Is Talking About (Full Breakdown)",
+      "url": "https://www.youtube.com/watch?v=9oCppy1gZpo",
+      "channel": "AI Samson",
+      "uploaded": "2026-09-21",
+      "duration": "21:49"
+    },
+    "fetched": "2026-12-10",
+    "fetch_method": "T3 preview browser (incognito), text read from the page DOM; the site refuses curl"
+  },
+  "parts": [
+    {
+      "id": "characters",
+      "title": "The characters",
+      "intro": "Every shot in the film comes from one master reference sheet per character, and never from another shot."
+    },
+    {
+      "id": "world",
+      "title": "The world",
+      "intro": "Five rules and one ban. Written once, pasted into every generation."
+    },
+    {
+      "id": "agents",
+      "title": "The agent, the playbook and the fixes",
+      "intro": "How the project holds its context, and how the cut gets fixed."
+    },
+    {
+      "id": "scenes",
+      "title": "The scenes",
+      "intro": "The actual scene prompts from the final cut, word for word."
+    }
+  ],
+  "prompts": [
+    {
+      "id": "character-sheet-original",
+      "part": "characters",
+      "label": "CHARACTER",
+      "title": "The character reference sheet, exactly as shown in the video",
+      "note": "This is the prompt on screen at around 2:10 in the video. Swap the character paragraph and the bottom right panel for your own character, keep everything else.",
+      "stage": "character",
+      "kind": "template",
+      "video_time": "2:10",
+      "prompt": "A professional character reference sheet for film production, laid out as ONE single 16:9 landscape board on a neutral mid grey studio backdrop with thin grey divider lines.\n\nLAYOUT. The left two thirds is a 2 by 2 grid of four equal square panels. The right third is two tall vertical panels side by side, each the full height of the board.\n\nTop left square: extreme close up of her face, eyes to chin.\nTop right square: front facing head and shoulders portrait, straight down the lens.\nBottom left square: side profile head and shoulders portrait.\nBottom right square: her hands holding the golden revolver, close up.\nRight panel one: full body standing, front on, head to feet.\nRight panel two: full body standing, side profile, head to feet.\n\nTHE CHARACTER, identical in every panel. An elderly Catholic nun in her late seventies. Deeply lined, weathered pale skin, hollow cheeks, thin unsmiling mouth, strong jaw. Small round black sunglasses with thin gold wire frames. Traditional black habit with a white coif band across the forehead and a black veil. A heavy ornate gold crucifix on a long gold chain at her chest. She carries an ornate long barrelled golden revolver with engraved scrollwork and a dark grip.\n\nSoft even three point studio lighting, identical in every panel, no coloured spill.\n\nPhotorealistic, 85mm, high detail, production reference sheet, no text and no labels."
+    },
+    {
+      "id": "character-sheet-claudia",
+      "part": "characters",
+      "label": "CHARACTER",
+      "title": "Claudia, the android",
+      "note": "The same template, filled in for Claudia. Attach one real photograph of your actor as the likeness reference.",
+      "stage": "character",
+      "kind": "example",
+      "inputs": ["one real photograph of the actor"],
+      "prompt": "A professional character reference sheet for film production, laid out as ONE single 16:9 landscape board on a neutral mid grey studio backdrop with thin grey divider lines.\n\nLAYOUT. Five panels in a row. Panel one is a close up of her face and neck. Panels two to five are full body standing, head to feet: front on, back, left profile, right profile.\n\nTHE CHARACTER, identical in every panel. Use the attached photograph as the exact likeness for her face and long dark hair. From the neck down she is a domestic android. Her body is a moulded olive-grey metal exoskeleton with sealed segmented plating and dark matte metal hands and forearms. She wears no clothing. The armour is the body. Calm, composed, completely unreadable expression.\n\nSoft even three point studio lighting, identical in every panel, no coloured spill.\n\nPhotorealistic, 85mm, high detail, production reference sheet, no text and no labels."
+    },
+    {
+      "id": "character-sheet-samson",
+      "part": "characters",
+      "label": "CHARACTER",
+      "title": "Samson, the man",
+      "note": "The same template again. Attach one front on photograph.",
+      "stage": "character",
+      "kind": "example",
+      "inputs": ["one front on photograph"],
+      "prompt": "A professional character reference sheet for film production, laid out as ONE single 16:9 landscape board on a neutral mid grey studio backdrop with thin grey divider lines.\n\nLAYOUT. Five panels in a row. Panel one is a close up of his face. Panels two to five are full body standing, head to feet: front on, back, left profile, right profile.\n\nTHE CHARACTER, identical in every panel. Use the attached photograph as the exact likeness. A technologist with short hair and a moustache, no beard. Plain black crew neck t-shirt and loose dark trousers. Contained, tired, watchful expression.\n\nSoft even three point studio lighting, identical in every panel, no coloured spill.\n\nPhotorealistic, 85mm, high detail, production reference sheet, no text and no labels."
+    },
+    {
+      "id": "character-sheet-robot-dog",
+      "part": "characters",
+      "label": "CHARACTER",
+      "title": "The robot dog",
+      "note": "The same template for the third character. If your reference picture looks like a real animal, the model will give you a real animal.",
+      "stage": "character",
+      "kind": "example",
+      "prompt": "A professional character reference sheet for film production, laid out as ONE single 16:9 landscape board on a neutral mid grey studio backdrop with thin grey divider lines.\n\nLAYOUT. Five panels in a row: front on, three quarter, left profile, back, and a close up of the head.\n\nTHE CHARACTER, identical in every panel. A small four legged robot dog, clearly a machine and never a real animal. An open, hand built frame with visible joints. Dark green limbs, rust orange joints, and a single round amber lamp where the head would be. No fur, no face, no text or markings anywhere.\n\nSoft even three point studio lighting, identical in every panel, no coloured spill.\n\nPhotorealistic, 85mm, high detail, production reference sheet, no text and no labels."
+    },
+    {
+      "id": "character-constants",
+      "part": "characters",
+      "label": "CONTINUITY",
+      "title": "The character constants",
+      "note": "Paste this under every scene prompt so nobody drifts between shots.",
+      "stage": "continuity",
+      "kind": "example",
+      "prompt": "Claudia: same face, long dark hair, olive-green segmented android body, dark matte-metal hands and forearms, calm and completely unreadable.\nSamson: same man, dark t-shirt, short hair, moustache, no beard.\nWorld: concrete-and-jungle house open to the weather, steady rain outside, flat overcast daylight, muted desaturated colour, shallow depth of field.\nSound: rain throughout. No music. No score. Speech only where written."
+    },
+    {
+      "id": "world-all",
+      "part": "world",
+      "label": "WORLD",
+      "title": "All six world sentences in one block",
+      "note": "Written once, pasted into every single generation, word for word. This is the whole look of the film.",
+      "stage": "world",
+      "kind": "example",
+      "prompt": "A brutalist concrete house built into dense tropical jungle. Poured slabs, open walkways, no glass in the window openings, rain running off every edge.\n\nOvercast tropical daylight, soft and directionless, with no visible sun. Interiors lit only by what comes through the openings. Never a warm key light on a face.\n\nDesaturated concrete greys, deep wet greens, and a single orange accent per frame. No blue, no yellow, no skin-toned warmth in the grade.\n\nLarge-leaved tropical plants throughout, at least one in every frame. Strange orange tropical flowers as a repeating motif. Cut tropical fruit on concrete surfaces.\n\nLocked off or very slow dolly. Eye height. Wide and medium only, no handheld, no crane, no drone. Shallow depth of field on faces, deep focus on the house.\n\nNo brands, no logos, no lettering or markings on any object. Every character and object is an original design created for this film."
+    },
+    {
+      "id": "world-location",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Location",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "location",
+      "prompt": "A brutalist concrete house built into dense tropical jungle. Poured slabs, open walkways, no glass in the window openings, rain running off every edge."
+    },
+    {
+      "id": "world-light",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Light",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "light",
+      "prompt": "Overcast tropical daylight, soft and directionless, with no visible sun. Interiors lit only by what comes through the openings. Never a warm key light on a face."
+    },
+    {
+      "id": "world-colour",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Colour",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "colour",
+      "prompt": "Desaturated concrete greys, deep wet greens, and a single orange accent per frame. No blue, no yellow, no skin-toned warmth in the grade."
+    },
+    {
+      "id": "world-objects",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Objects",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "objects",
+      "prompt": "Large-leaved tropical plants throughout, at least one in every frame. Strange orange tropical flowers as a repeating motif. Cut tropical fruit on concrete surfaces."
+    },
+    {
+      "id": "world-camera",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Camera",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "camera",
+      "prompt": "Locked off or very slow dolly. Eye height. Wide and medium only, no handheld, no crane, no drone. Shallow depth of field on faces, deep focus on the house."
+    },
+    {
+      "id": "world-never",
+      "part": "world",
+      "label": "WORLD",
+      "title": "Never",
+      "stage": "world",
+      "kind": "example",
+      "world_rule": "never",
+      "prompt": "No brands, no logos, no lettering or markings on any object. Every character and object is an original design created for this film."
+    },
+    {
+      "id": "playbook",
+      "part": "agents",
+      "label": "PLAYBOOK",
+      "title": "The playbook, the rules the agent always follows",
+      "note": "A playbook is a set of standing rules, not a saved prompt. Define them once and every generation obeys them.",
+      "stage": "production",
+      "kind": "example",
+      "prompt": "These rules apply to every generation in this project, with no exceptions.\n\nVideo model: Seedance 2.5 for every shot.\nFormat: 1080p, 16:9 landscape, 24 fps.\nCharacters: every shot of Claudia, Samson and the dog is generated from their master reference sheets, never from another shot.\nClaudia is always an android. Her body is sealed olive-grey metal plating with dark metal hands and forearms. She never wears clothing.\nWorld: a brutalist concrete house in dense tropical jungle, steady rain, flat overcast daylight, no visible sun, never a warm key light on a face.\nColour: concrete grey, wet green and one rust orange accent per frame. Nothing else.\nCamera: locked off or a very slow dolly at eye height. No handheld, no crane, no drone.\nNever: no brands, no logos, no lettering or markings on any object, and no rendered on screen text."
+    },
+    {
+      "id": "refinement-agent",
+      "part": "agents",
+      "label": "AGENT",
+      "title": "The refinement agent brief",
+      "note": "We gave the review pass to one worker who does nothing else. It found a continuity mistake we had watched twenty times.",
+      "stage": "refinement",
+      "kind": "template",
+      "prompt": "You are the refinement agent on this film. Watch the cut and report. Do not generate anything and do not write prompts.\n\nEvery note must carry a timecode. A note without a timecode is an opinion, not a job.\n\nCheck every shot against our rules: the wardrobe, Claudia's sealed plating with no clothing, one orange object per frame, and no lettering on anything.\n\nGive me four real notes rather than twenty soft ones, and finish by naming the single most important fix. Never blame the prompt."
+    },
+    {
+      "id": "refinement-fix-list",
+      "part": "agents",
+      "label": "REFINEMENT",
+      "title": "The one prompt fix",
+      "note": "Watch the film, leave it a day, watch it again, then write every change into one prompt and fix only that.",
+      "stage": "refinement",
+      "kind": "template",
+      "prompt": "Here is every change I want in this cut, in one list. Fix only these and leave everything else exactly as it is.\n\n1. [timecode] [what is wrong] [what it should be]\n2. [timecode] [what is wrong] [what it should be]\n3. [timecode] [what is wrong] [what it should be]"
+    },
+    {
+      "id": "scene-snake",
+      "part": "scenes",
+      "label": "SCENE",
+      "title": "The snake, five beats in one shot",
+      "note": "Seedance 2.5, 16:9, 15 seconds. Attach a still of the snake so it stays the same animal. Earlier versions that described killing it were refused by the filter.",
+      "stage": "shot",
+      "kind": "example",
+      "model": "Seedance 2.5",
+      "aspect": "16:9",
+      "seconds": 15,
+      "inputs": ["a still of the snake"],
+      "prompt": "One continuous piece in five beats, no music, no score.\n\nBeat one: low camera near the floor inside the concrete and jungle house. A black snake with bright orange bands slides across the wet concrete floor, moving away from camera toward a man sitting with his back turned at a low table. Rain outside. The snake is unhurried and deliberate.\n\nBeat two: the woman with the olive-green android body and dark metal hands looks up from what she is doing and her eyes drop to the floor. She sees it. Her expression does not change, but she goes completely still for a beat.\n\nBeat three: she crosses in three unhurried steps, crouches, and closes her dark metal hand around the snake just behind the head. She lifts it. It coils around her wrist and forearm. The bright orange bands stay clearly visible.\n\nBeat four: she stands holding the snake up level with her face and looks at it. Her hand tightens very slightly and then stops. A long held beat while she decides. She does not speak. Nothing in her face tells you what she is thinking.\n\nBeat five: she turns and walks to the open edge of the house and throws the snake underarm out into the wet jungle. It disappears into the leaves. She watches the spot for a moment, then turns back into the room. The man has not noticed any of it.\n\nFlat overcast daylight, muted desaturated colour, steady rain, shallow depth of field, slow deliberate camera, no cuts. Sound: rain on concrete and on leaves, the dry sound of scales on wet stone, one soft rustle as it lands in the undergrowth. No music. No speech."
+    },
+    {
+      "id": "scene-final-test",
+      "part": "scenes",
+      "label": "SCENE",
+      "title": "The final test, 20 seconds of dialogue",
+      "note": "Seedance 2.5, 16:9, 20 seconds, audio on. Attach earlier clips of both characters as video references so the voices carry over.",
+      "stage": "shot",
+      "kind": "example",
+      "model": "Seedance 2.5",
+      "aspect": "16:9",
+      "seconds": 20,
+      "audio": true,
+      "inputs": ["earlier clips of both characters as video references"],
+      "prompt": "One continuous 20 second piece, no cuts, no music, no score.\n\nInterior, the concrete and jungle house, steady rain outside. The man in the dark t-shirt sits facing the woman with the olive-green android body. A pale holographic panel floats in the air between them, thin lines of text and a slow pulse.\n\nShe reaches up and touches a point below her own collarbone. The panel changes. She says, evenly and without any fear:\n\n\"Cancel scene.\"\n\nHe looks at the panel, then at her. He says:\n\n\"Claudia, you don't have to die.\"\n\nShe looks back at him and says:\n\n\"It's the only way.\"\n\nShe raises her dark metal hand and rests it flat against the side of his face. She says, very quietly:\n\n\"You're safe now.\"\n\nThe light behind her eyes goes out. Her hand stays where it is for a moment and then slides down. She does not slump or fall. She simply stops.\n\nFlat overcast daylight, muted desaturated colour, steady rain, shallow depth of field, slow deliberate camera, no cuts. Both voices calm and low, hers level and unafraid, his tight and close to breaking. Sound: rain, the faint hum of the panel, one soft click as she goes still. No music. No score."
+    },
+    {
+      "id": "scene-countdown",
+      "part": "scenes",
+      "label": "SCENE",
+      "title": "The countdown, the ending in one shot",
+      "note": "Seedance 2.5, 16:9, 25 seconds, audio on. Same two video references as the final test.",
+      "stage": "shot",
+      "kind": "example",
+      "model": "Seedance 2.5",
+      "aspect": "16:9",
+      "seconds": 25,
+      "audio": true,
+      "inputs": ["the same two video references as the final test"],
+      "prompt": "One continuous piece, no cuts, no music, no score. A countdown runs through the whole thing and the tension builds with it.\n\nInterior, the concrete and jungle house, steady rain outside. The woman with the olive-green android body reaches up and presses a recessed button below her own collarbone. A pale holographic screen rises into the air in front of her chest, thin lines of light assembling upward. A slow low pulse starts under everything and gets tighter.\n\nShe looks straight ahead, completely calm, and says:\n\n\"Claudia. Self deletion activated. Deactivating in five. Four.\"\n\nThe man in the dark t-shirt comes in fast from the side of frame, close to her, and says:\n\n\"Claudia, you don't need to die!\"\n\nShe does not look at him. She says:\n\n\"Three. Two.\"\n\nHe is visibly breaking now, angry and frightened at once. He says:\n\n\"Claudia, no!\"\n\nShe says, quietly:\n\n\"One. Zero. You're safe now.\"\n\nShe raises her dark metal hand and rests it flat against the side of his face. The light behind her eyes goes out, and the faint glow along the seams of her body fades with it. The holographic screen collapses downward and is gone. Her hand stays against his face.\n\nFlat overcast daylight, muted desaturated colour, steady rain, shallow depth of field, slow push in on the two of them, no cuts. Her voice level and unafraid all the way through the count. His voice raw. Sound: rain, the rising hum of the screen, the numbers spoken clearly, one soft click as she goes still, then only rain. No music. No score."
+    }
+  ]
+}

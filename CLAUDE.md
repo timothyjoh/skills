@@ -3,7 +3,7 @@ Skills are organized into bucket folders under `skills/`:
 - `knowledge/`: turning sources (YouTube channels, playlists, transcripts, web pages) into knowledge an agent can work with
 - `writing/`: explaining things, to a lost reader or with a picture, coaching writing that has to tell a story, and adapting a written source into a screenplay
 - `design/`: brand design systems (`DESIGN.md`) and the pages built on them: design systems from references, landing pages
-- `media/`: producing audio, images, narrated walkthroughs and videos: local image generation, routing to paid image and video services, TTS engines and timed narration, multi-voice stories, browser tours, social images, product demos, side-by-side video builds
+- `media/`: producing audio, images, narrated walkthroughs and videos: local image generation, routing to paid image and video services, TTS engines and timed narration, multi-voice stories, browser tours, social images, product demos, side-by-side video builds, and the filmmaker skills for short AI films (`media/filmmaker-library/` holds source prompt packs and is not a skill)
 - `development/`: delegating coding work and collecting results from project agents, and explaining and reviewing code changes, and explaining and reviewing code changes
 
 Every bucket is promoted: every skill must have a reference in the top-level `README.md` and an entry in `.claude-plugin/plugin.json`'s `skills` array (the Claude Code plugin ships the whole set). If a beta or retired bucket is ever needed, add it here and exclude it from both.
