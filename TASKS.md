@@ -172,3 +172,30 @@ Decisions: move the skill from `~/.agents/skills/inworld-tts` (plain folder, not
   - checked: 2,096-char text in 2 chunks, 183 s MP3; whisper heard the last sentence and no tags
 - [x] Validate: plugin validate, em-dash check; replace the old folder with a symlink via link-skills.sh
 - [ ] Tim: put `INWORLD_API_KEY` in the shell environment (Keychain line suggested)
+
+# filmmaker skill series (started 2026-12-10)
+
+Goal: a general storytelling and AI-video prompt suite. Skills live in `media/` and compose with the media and writing skills (screenplay, character-sheet, casting, voice-kit, story-panels, gen-media). Do not edit those skills for this yet; note what they would need.
+
+Source: AI Samson, Model Wife (prompt pack, production site, video 9oCppy1gZpo). Library: `skills/media/filmmaker-library/`. Local-only copies (video, captions, transcript, site text, reference images, films) in `~/wrk/filmmaker-sources/`.
+
+Decisions (Tim, 2026-12-10):
+- No `filmmaker/` bucket: skills go in `media/`; the library is `media/filmmaker-library/` (not a skill).
+- Commit the prompt pack. The creator's video is his IP: learn the method and prompt structure, make original films; never reuse his characters, story, dialogue or look.
+- First skill: `film-bible` (feeds character-sheet and casting). Then shot prompts and a cut review.
+- Engines: MOSS (images) and Chatterbox (voices) for now; ComfyUI on Compy-z13 (Windows, 128 GB, Blender) for video; sometimes cloud video named at the time, so keep video generic. gen-media is the cloud start and could list local models too.
+
+- [x] Fetch the prompt pack (site refuses curl; read from the DOM in the T3 incognito browser). 18 prompts, verbatim, SHA-256 checked against the live page
+- [x] Video and the creator's captions via yt-dlp (first try 403; tv/web_safari/android clients worked); captions punctuated, so no local transcription; `transcript.md` by chapter
+- [x] Production site found from a frame at 10:30 (`model-wife-v4/`, six pages); text and media saved locally
+- [x] Palette hex codes from the frame at 4:42, checked by pixel sampling
+- [x] Library: prompts.json, prompts.md (generated), process.md, README
+- [x] Commit the library
+- [ ] film-bible (media, model-invoked): idea or notes -> `bible.json` (characters with want, fear, contradiction, locked details, outfits; world: location, light, colour with palette, objects, camera, never, influences kept out of prompts; story spine: want, obstacle, turn, cost, three sentences, care-first moment, moves, beats; production engines) -> `bible.md`, `world.txt`, `constants.txt`, `treatment.md` for screenplay
+  - [x] SKILL.md, references/bible-format.md, original worked example (The Last Lamp), scripts/build-bible.mjs (writes bible.md, world.txt, constants.txt, playbook.txt, treatment.md, story-characters.json), 12 tests. Writing the example caught two world-rule breaks the builder cannot see (warm stove light on faces, a green shirt outdoors); the read-through checklist now names both
+  - [x] openai.yaml, docs page, media README, top README, plugin.json, changeset, `npm run test:film-bible`; validate shows only the 6 warnings that were there before (CLAUDE.md at root, no icon, .DS_Store)
+  - [x] Fresh-agent eval: Sonnet on a full idea (0 errors, 0 warnings, read-through clean; checked its files), Haiku on a thin idea (three premises, no files). Fixed: placeholder text warning (13 tests); premises never reuse the worked example. Recorded in .agents/skill-evaluation.md
+  - [ ] Commit film-bible (ask Tim; README, media README, plugin.json and package.json also hold uncommitted story-panels and story-player work)
+- [ ] shot-prompts: beats -> one prompt per shot for a video model (form line, beats, quoted dialogue with delivery, constants, sound line), engine-neutral
+- [ ] cut-review: timecoded notes against the bible, four real notes, one top fix, the one-prompt fix list
+- [ ] Later, outside this series: story-format.md rows for the bible files; gen-media listing local models (ComfyUI on Compy-z13); MOSS is Apple-only, so stills on Compy-z13 need another route
