@@ -213,4 +213,6 @@ Decisions (Tim, 2026-12-10):
   - [x] SKILL.md, references/review-format.md, openai.yaml, docs page, READMEs, plugin.json, changeset, `npm run test:cut-review`; validate shows only the old warnings
   - [x] Live run: 20 s cut from 4 MOSS frames with planted faults; fresh Sonnet and Haiku agents both caught them. Fixed: lines for shots outside the cut, names in notes, several notes on one regenerated shot; whisper segment times (now word-level). Recorded in .agents/skill-evaluation.md
   - [ ] Not yet run on a real generated video cut (ComfyUI on Compy-z13); lip sync and music still need the human
-- [ ] Later, outside this series: story-format.md rows for the bible files; gen-media listing local models (ComfyUI on Compy-z13); MOSS is Apple-only, so stills on Compy-z13 need another route
+- [x] gen-media lists ComfyUI on the user's GPU machine as a local engine (done with shot-prompts)
+- [ ] story-format.md (screenplay's shared format, writing bucket): add rows for `bible.json`, `bible.md`, `world.txt`, `constants.txt`, `playbook.txt`, `treatment.md`, `story-characters.json` (film-bible), `shots/` (shot-prompts) and `review/` (cut-review). Held: the series rule is not to edit the writing skills yet (ask Tim)
+- [ ] On Compy-z13: test stills through ComfyUI or the MOSS local MCP (Tim installing MOSS there; moss-image-mac itself is Apple-only), video through ComfyUI, then a real cut through cut-review
