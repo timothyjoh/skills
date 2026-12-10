@@ -214,5 +214,5 @@ Decisions (Tim, 2026-12-10):
   - [x] Live run: 20 s cut from 4 MOSS frames with planted faults; fresh Sonnet and Haiku agents both caught them. Fixed: lines for shots outside the cut, names in notes, several notes on one regenerated shot; whisper segment times (now word-level). Recorded in .agents/skill-evaluation.md
   - [ ] Not yet run on a real generated video cut (ComfyUI on Compy-z13); lip sync and music still need the human
 - [x] gen-media lists ComfyUI on the user's GPU machine as a local engine (done with shot-prompts)
-- [ ] story-format.md (screenplay's shared format, writing bucket): add rows for `bible.json`, `bible.md`, `world.txt`, `constants.txt`, `playbook.txt`, `treatment.md`, `story-characters.json` (film-bible), `shots/` (shot-prompts) and `review/` (cut-review). Held: the series rule is not to edit the writing skills yet (ask Tim)
+- [x] story-format.md (screenplay's shared format, writing bucket): add rows for `bible.json`, `bible.md`, `world.txt`, `constants.txt`, `playbook.txt`, `treatment.md`, `story-characters.json` (film-bible), `shots/` (shot-prompts) and `review/` (cut-review). Tim cleared it (Dec 10)
 - [ ] On Compy-z13: test stills through ComfyUI or the MOSS local MCP (Tim installing MOSS there; moss-image-mac itself is Apple-only), video through ComfyUI, then a real cut through cut-review

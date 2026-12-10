@@ -15,7 +15,7 @@ The shared files of a story project. `screenplay` writes `story.json`; every lat
 
 ## Story folder
 
-One folder per story. Files marked *planned* belong to skills not built yet; their shape may still change.
+One folder per story. Files marked *planned* belong to skills not built yet; their shape may still change. A film made with `film-bible` uses the same folder: the bible comes first and its treatment becomes `source.md`, and the bible, shot and review files sit beside the story files. Their formats are in each skill's references (`bible-format.md`, `shots-format.md`, `review-format.md`).
 
 | Path | Written by | Holds |
 |---|---|---|
@@ -34,6 +34,14 @@ One folder per story. Files marked *planned* belong to skills not built yet; the
 | `panels/<style>/<line-id>.png` | story-panels | One panel per visual line (`<style>-vertical/` for 9:16), `panels.json` with each call |
 | `player/` | story-player | `index.html` and one page per chapter |
 | `video/` | story-video (*planned*) | Ken Burns videos |
+| `bible.json` | film-bible | The film bible as data: characters, world rules and palette, story spine and beats, production engines |
+| `bible.md`, `world.txt`, `constants.txt`, `playbook.txt` | `build-bible.mjs` | The bible to read; the six world rules and each character's constant line, pasted into every generation; the standing rules |
+| `treatment.md`, `story-characters.json` | `build-bible.mjs` | The story as prose for screenplay to adapt; the characters in story.json's shape for screenplay, character-sheet and casting |
+| `shots/shots.json` | shot-prompts | The shot list: per shot a frame, camera, moments, dialogue, sound and seconds |
+| `shots/prompts/<shot-id>.frame.txt`, `.video.txt`, `shots/manifest.json`, `shots/shots.md` | `build-shots.mjs` | A start-frame prompt and a video prompt per shot; per shot its frame, reference sheets and voice clips; the shot table |
+| `shots/frames/<shot-id>.png`, `shots/clips/<shot-id>.mp4` | shot-prompts | Start frames and generated clips |
+| `review/<version>/` | cut-review | Frames, contact sheets, `cuts.json`, transcript and `lines.json` from `prepare-cut.mjs`; `notes.json`; `notes.md` and `fix-list.txt` from `build-review.mjs` |
+| `review/versions.json`, `review/versions.md` | cut-review | Every cut with what changed and the lesson it taught |
 
 Never edit the generated files by hand. Change `story.json` and run the builder again.
 
