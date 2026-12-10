@@ -1,0 +1,3 @@
+interface:
+  display_name: "Story Player"
+  short_description: "Audio-synced HTML pages that scroll panels and lines with the voice"

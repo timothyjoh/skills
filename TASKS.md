@@ -37,8 +37,16 @@ Build order:
   - [x] Tim listened (Dec 10): all moods good except warm, which sounds the same as neutral in every voice
   - [x] Warm fix: Tim picked C, "[say with deep warmth and kindness, as if comforting a dear old friend]", from 3 stronger steerings (Desmond, Luna, Ronald, each cloned by Chatterbox). STEERING and SKILL table updated; test-story warm refs remade
 - [x] storytime: `scripts/render-story.mjs` voices a story folder (voice-kit reference by emotion, exaggeration/cfg from intensity, seed from line ID, one `tts-voice --batch`), reuses clips until a line changes, joins chapter MP3s sample-exact, writes `timeline.json` (lines and panel starts), `--verify` (whisper, numbers ignored) and `--redo`. 6 tests. Live on test-story C01: 52 lines in 563 s, 5.4 min MP3, 17 panels timed; verify 49/52 then 50/52 after one redo; the 2 left are whisper mishearing a name and homophones
-  - [ ] Tim to listen: `scratchpad/vk-magi/audio/C01.mp3` (the test story chapter 1: Desmond narrator, Luna as Rosa, Seraphine as Madame)
+  - [x] Tim listened (Dec 10) to test-story C01 with the new warm: "pretty good" (test story kept private, not committed)
 - [ ] story-panels + story-player, thin end-to-end slice on one short story
+  - [x] story-panels: `panels/identities.json` (picture-ready base per character, per-look bases for `changes_head`, per-scene settings; from character.md when present), prompt = style + setting + line + identities + outfit; 2 characters use a layout image; `--trial --scene` draws 5 styles + picker page; `--aspect 9:16`; redraws only changed prompts; gap warning over 60 s. 6 tests
+  - [x] story-player: per-chapter static pages (scene, panel, lines), sticky audio bar, highlight + auto-follow, click to seek, Follow button after manual scroll, prev/next and index. 2 tests; headless screenshot at 1280 and 500 (no overflow)
+  - [x] Test-story S01 style trial: first pass drew the lead twice (illustrated, comic, manga), lettered a garbled caption (comic) and coloured the manga. Fixed: people count placed before the action, stronger no-text line, comic worded without "comic book panel", manga made greyscale after drawing, `--reseed` and `--styles` for redraws. All 5 styles clean
+  - [x] Tim picked cinematic (Dec 10)
+  - [x] Drew test-story C01 cinematic: 17 panels; 15 right first time. Fixed: a surname shared by two characters put one into an empty-room panel (now only ID, full name, first name or an unshared name word count); "no signs with writing" dropped when a line says what a sign reads. Left: a too-modern car out of focus in L0460
+  - [x] Player built with art and audio; headless screenshots of chapter and index pages
+  - [ ] Tim to try the player in a browser (playback sync not yet tested by a person)
+  - [ ] Found: a surname in a slug line read to the model as an adjective; identities copied from facts read as lists. Both handled by the agent editing identities.json (settings and bases)
 - [ ] casting (picker page, casting-options.json, re-cast flow)
 - [ ] character-sheet: take chosen actor, one sheet per outfit
 - [ ] story-video

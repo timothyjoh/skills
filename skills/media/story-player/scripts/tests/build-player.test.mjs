@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chapterBlocks, chapterPage } from "../build-player.mjs";
+
+const story = {
+  title: "Test <Story>",
+  characters: [{ id: "NARRATOR", name: "Narrator" }, { id: "ROSA", name: "Rosa Vance" }],
+  scenes: [
+    { id: "S01", heading: "INT. FLAT - DAY", lines: [
+      { id: "L0010", kind: "visual", text: "Rosa counts coins." },
+      { id: "L0020", kind: "narration", speaker: "NARRATOR", text: "One dollar." },
+      { id: "L0030", kind: "dialogue", speaker: "ROSA", text: "Not enough & never was." },
+    ] },
+    { id: "S02", heading: "EXT. STREET - DAY", lines: [{ id: "L0040", kind: "visual", text: "The street." }, { id: "L0050", kind: "narration", speaker: "NARRATOR", text: "Later." }] },
+  ],
+};
+const chapter = { id: "C01", first_line: "L0010", last_line: "L0030" };
+const timing = { lines: [{ id: "L0020", start: 0.3, end: 1.2 }, { id: "L0030", start: 1.7, end: 3 }], visuals: [{ id: "L0010", start: 0 }] };
+
+test("blocks follow story order and stop at the chapter's last line", () => {
+  const b = chapterBlocks(story, chapter, timing);
+  assert.deepEqual(b.map((x) => x.kind), ["scene", "panel", "narration", "dialogue"]);
+  assert.equal(b[3].speaker, "Rosa Vance");
+  assert.equal(b[3].start, 1.7);
+});
+
+test("the page escapes text, labels dialogue, falls back to panel text and links chapters", () => {
+  const blocks = chapterBlocks(story, chapter, timing);
+  const html = chapterPage({ story, chapter, timing, blocks, panelSrc: () => null, audioSrc: "../audio/C01.mp3", prev: null, next: "C02" });
+  assert.match(html, /Test &lt;Story&gt;/);
+  assert.match(html, /Not enough &amp; never was\./);
+  assert.match(html, /<span class="who">Rosa Vance<\/span>/);
+  assert.match(html, /<div class="missing">Rosa counts coins\.<\/div>/);
+  assert.match(html, /data-start="1.7"/);
+  assert.match(html, /href="C02.html"/);
+  assert.match(html, /src="..\/audio\/C01.mp3"/);
+});

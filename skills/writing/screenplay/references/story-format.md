@@ -30,7 +30,10 @@ One folder per story. Files marked *planned* belong to skills not built yet; the
 | `characters/<slug>/` | character-sheet | Character file, sheets, `prompts.json` |
 | `audio/lines/<line-id>.wav`, `audio/<chapter-id>.mp3` | storytime | One clip per spoken line; one MP3 per chapter |
 | `timeline.json` | storytime | Per chapter: each line's `start` and `end`, each panel's `start`, in seconds |
-| `panels/`, `player/`, `video/` | story-panels, story-player, story-video (*planned*) | Images, pages, videos |
+| `panels/identities.json` | story-panels | Per character a picture-ready description, outfits and seed; per scene a setting |
+| `panels/<style>/<line-id>.png` | story-panels | One panel per visual line (`<style>-vertical/` for 9:16), `panels.json` with each call |
+| `player/` | story-player | `index.html` and one page per chapter |
+| `video/` | story-video (*planned*) | Ken Burns videos |
 
 Never edit the generated files by hand. Change `story.json` and run the builder again.
 
