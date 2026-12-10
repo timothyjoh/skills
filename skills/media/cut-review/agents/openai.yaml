@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cut Review"
+  short_description: "Timecoded notes and a one-prompt fix list for a film cut"

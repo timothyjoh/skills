@@ -1,0 +1,55 @@
+{
+  "version": "v2",
+  "cut": "cuts/last-lamp-v2.mp4",
+  "seconds": 118,
+  "watched_cold": true,
+  "notes": [
+    {
+      "time": "0:24.0",
+      "shot": "SH02",
+      "what": "The woman's hair is one even dark auburn; the white streak is gone.",
+      "should": "One white streak at the front of her hair, as on her sheet.",
+      "fix": "regenerate",
+      "rule": "characters.mara-venn",
+      "source": "agent"
+    },
+    {
+      "time": "1:04.5",
+      "shot": "SH04",
+      "what": "The man's mouth keeps moving for about a second after his line ends.",
+      "should": "His mouth closes on \"whole point\" and he goes back to the bolts.",
+      "fix": "edit",
+      "source": "human"
+    },
+    {
+      "time": "1:12.0",
+      "shot": "SH05",
+      "what": "A low string drone comes in under the storm.",
+      "should": "Wind and sea only. The first music in the film is the old lamp being lit in SH07.",
+      "fix": "edit",
+      "rule": "world.sound",
+      "source": "human",
+      "top": true
+    },
+    {
+      "time": "1:31.0",
+      "shot": "SH06",
+      "what": "In the dark the man has no glasses and his beard is longer and black.",
+      "should": "Round wire-rimmed glasses and a short grey beard, as on his sheet.",
+      "fix": "regenerate",
+      "rule": "characters.teo-marsh",
+      "source": "agent"
+    }
+  ],
+  "later": [
+    {
+      "time": "1:53.0",
+      "shot": "SH08",
+      "what": "A short word is painted on the boat's bow and can almost be read.",
+      "should": "A plain bow with no writing.",
+      "fix": "transform",
+      "rule": "world.never",
+      "source": "agent"
+    }
+  ]
+}
