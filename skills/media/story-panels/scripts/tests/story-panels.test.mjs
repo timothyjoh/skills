@@ -73,6 +73,7 @@ test("two characters: a layout image with one box each, and the look's own base"
   const rosa = call.args.items.find((x) => x.caption.startsWith("Rosa Vance"));
   assert.doesNotMatch(rosa.caption, /Long red hair/);
   assert.match(rosa.caption, /hair cut short/);
+  assert.match(rosa.caption, /^Rosa Vance: Hazel eyes\. /, "the name once, then the hair-free base");
 });
 
 test("selection by scene or chapter, and gaps over a minute", () => {

@@ -45,7 +45,7 @@ export function initIdentities(story, readCharacterFile = () => null) {
     const block = file && /## Identity block\s*```text\s*([\s\S]*?)```/.exec(file)?.[1];
     const seed = file && /^Seed:\s*(\d+)/m.exec(file)?.[1];
     const facts = (c.facts || []).map((f) => f.text.replace(/\.$/, "")).join(". ");
-    const base = block ? block.replace(wearsSentence, " ").replace(/\s+/g, " ").trim() : `${c.name}: ${facts}.`;
+    const base = block ? block.replace(wearsSentence, " ").replace(/\s+/g, " ").trim() : `${facts}.`;
     out[c.id] = { name: c.name, seed: seed ? Number(seed) : seedOf(c.id), base, outfits: Object.fromEntries(c.outfits.map((o) => [o.id, o.text])) };
     // A look that changes the head (a haircut, an injury) gets its own base without the old hair;
     // its outfit sentence describes the new look.
@@ -101,7 +101,8 @@ export function panelCall(story, scene, line, kit, style, aspect = "16:9") {
   const id = (cid) => {
     const who = identities[cid];
     const look = scene.cast[cid];
-    return `${who.bases?.[look] ?? who.base} ${who.outfits[look] || ""}`.trim();
+    // The name ties the look to the person the action names.
+    return `${who.name}: ${who.bases?.[look] ?? who.base} ${who.outfits[look] || ""}`.trim();
   };
   const action = readable(line.text, kit);
   const seed = who.length ? identities[who[0]].seed : seedOf(line.id);
@@ -113,8 +114,8 @@ export function panelCall(story, scene, line, kit, style, aspect = "16:9") {
       width: w, height: h, seed,
       items: [
         { label: "object", caption: cap(where), box: [0, 0, w, h] },
-        { label: "object", caption: `${identities[who[0]].name}: ${id(who[0])}`, box: boxes[0] },
-        { label: "object", caption: `${identities[who[1]].name}: ${id(who[1])}`, box: boxes[1] },
+        { label: "object", caption: id(who[0]), box: boxes[0] },
+        { label: "object", caption: id(who[1]), box: boxes[1] },
       ],
     } } };
   }
