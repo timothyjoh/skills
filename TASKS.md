@@ -11,18 +11,39 @@ Decisions (Tim, 2026-12-10):
 - Picks come back in chat. Each actor option gets a first-name label (unique within the story, e.g. "Darlene"); each voice option gets a letter (A, B, C). Tim says "For Sonia, I pick image Darlene and voice B". The picker page shows the labels large; casting-options.json uses them as the option IDs.
 - Buckets: stay in `media/` and `writing/` (screenplay in writing, the rest in media). No `story/` bucket, no moves.
 - 9:16: render a second, vertical copy of each panel by default; panning a 16:9 panel is allowed where it suits the shot.
-- Still open: commit character-sheet now or with the set.
+- character-sheet committed on its own (4efd65c).
+
+Voice pipeline (Tim, 2026-12-10, after the Inworld-to-Chatterbox test in ~/wrk/tts-voice-samples/inworld-refs/; Tim: every clone passed, excited and sad included):
+- Casting uses Inworld voices (3 options per character, letters A/B/C, each speaking one of the character's real lines). Narrator is cast too.
+- After the pick, make a voice kit per character: Inworld reads one neutral ~10 s reference script (stable delivery) once per emotion that character needs, with TTS-2 steering for the emotion. Chatterbox uses only the first 6 s (style) and 10 s (timbre) of a reference, so keep references about 10 s.
+- All story dialogue is rendered by Chatterbox from the kit: per line, the reference for that line's emotion, plus exaggeration and cfg. Model loaded once per run, fixed seed per line.
+- Measured: the reference sets the mood whatever the text (excited ref raised pitch 50-75 Hz on every line; sad ref slowed every line 30-40%). Exaggeration adds energy, not a direction: it pushed even the sad reference brighter. Tim: use it.
+- Screenplay marks every spoken line with an emotion (picks the reference) and an intensity (sets exaggeration). Proposed scale: calm 0.35, normal 0.5, heightened 0.7, intense 1.0; cfg 0.3 when exaggeration is 0.7 or more. Script tag form, backward compatible with storytime: `[RITA|excited|0.7] Oi!`; plain `[RITA]` = neutral, 0.5.
+- Proposed new skill `voice-kit` (media): Inworld voice + emotion list -> reference WAVs + voice-kit.json (voice, model, script, steering per emotion), usable by storytime alone.
+- Inworld terms on using its audio as cloning references: Tim to check before published work.
 
 Build order:
-- [ ] Shared format: project.json, scenes.json, line IDs, casting-options.json schema
-- [ ] screenplay
-- [ ] storytime: timeline.json, engine per character, chapters
+- [x] Shared format: `skills/writing/screenplay/references/story-format.md` (story.json is the truth; scenes live inside it; line IDs in steps of 10; emotion + intensity; casting-options.json schema; project.json sketched)
+- [x] screenplay: SKILL.md, build-screenplay.mjs (validate, Fountain, story.script, chapters.json), 16 tests, docs, READMEs, plugin.json, changeset
+  - [x] Eval 1 (workflow, 3 Sonnet authors + 6 reviewers; a public-domain short story, fictional news, fictional blog): scores 4-5. Fixed: quote fidelity (builder now checks quotes against source.md, allowing speech tags and spelled-out numbers), digits and lower-case starts warn, silent visual lines warn, emotion budget warns, short last chapter merges, chapter bounds include visuals, look changes (`changes_head`), attribution and naming of real people, first-person sources, visual lines as one still moment
+  - [x] Eval 2 (same 3 sources): scores 4-5; emotion budget and quotes held. Found: "within a quarter of the source" misread as 25% length (the story cut to 31%); quote excerpts unclear; reveal panels shown early; outfit sentences contradicted in-scene changes; dangling "One..." after cut setups; soft lines marked heightened. Fixed: 75-125% length rule with builder % and warning; quote = whole sentences; reveal and stand-alone visual rules; facts = body and face, outfits true for whole scene; sentence-count and neutral-heightened warnings (18 tests)
+  - [x] Eval 3 (short story only): fidelity 5, downstream 4. Fixed: chapter breaks now balanced by a log-ratio cost (was a 0.9 min last chapter); warnings for lines under 12 characters, abbreviations, garments seen but missing from outfits, scenes longer than a chapter; rules for habitual-narration staging, indoor outfits, listing only real cuts (20 tests)
+  - [x] PDF sources: `scripts/pdf-to-text.py` (PyMuPDF 2.1 via uv; drops running heads, page numbers, watermarks; fixes ligature splits and hyphenated breaks; 3 Python tests), "ff" splits joined by word ending or system word list; docling 2.158 tried on the DCC PDF (Dec 10) and kept the watermark 33 times, running heads 6 times and the "fi" splits, so PyMuPDF stays; front- and back-matter trimming, long-source part-by-part workflow, first-person fiction narrator, bodiless voices (game system, PA)
+  - [ ] Commit (ask Tim)
+- [ ] character-sheet: support outfits with `changes_head` (new master from the identity block instead of masking below the chin)
+- [ ] Untested: exaggeration 0.35 and 0.7 (only 0.5 and 1.0 measured); test when storytime is extended
+- [x] tts-voice: `--exaggeration`, `--cfg`, `--temperature`, `--seed`; `--batch` (JSON/JSONL jobs, model loaded once, skips finished, JSON line per job); ships its own `chatterbox-run.py`, so the external `generate.py` adapter is no longer needed. Tested live (whisper exact on 4 clips, resume, bad ref, default voice) and storytime regression passed
+- [x] voice-kit (media, model-invoked): story.json emotions + casting-options.json chosen voice (or `--voice slug=Id`) -> `voices/<slug>/<emotion>.wav`, `voice-kit.json`, `voices/index.html`. 4 tests. Live on the test story: 11 refs, whisper exact, no steering read aloud; excited +38 Hz, sad 36% slower
+  - [ ] Tim to listen: whisper, warm, happy, angry, afraid steering untested by ear (only excited and sad judged)
+- [x] storytime: `scripts/render-story.mjs` voices a story folder (voice-kit reference by emotion, exaggeration/cfg from intensity, seed from line ID, one `tts-voice --batch`), reuses clips until a line changes, joins chapter MP3s sample-exact, writes `timeline.json` (lines and panel starts), `--verify` (whisper, numbers ignored) and `--redo`. 6 tests. Live on test-story C01: 52 lines in 563 s, 5.4 min MP3, 17 panels timed; verify 49/52 then 50/52 after one redo; the 2 left are whisper mishearing a name and homophones
+  - [ ] Tim to listen: `scratchpad/vk-magi/audio/C01.mp3` (the test story chapter 1: Desmond narrator, Luna as Rosa, Seraphine as Madame)
 - [ ] story-panels + story-player, thin end-to-end slice on one short story
 - [ ] casting (picker page, casting-options.json, re-cast flow)
 - [ ] character-sheet: take chosen actor, one sheet per outfit
 - [ ] story-video
 - [ ] graphic-novel orchestrator
 - [ ] Per skill: fresh-agent eval, docs page, READMEs, plugin.json, changeset, validate
+- [ ] Run the whole pipeline on `~/Downloads/dcc-sample.pdf` (Dungeon Crawler Carl sample, copyrighted: private outputs only, never committed or published). Extraction checked: 46 pages, about 10,100 words (about 67 min read aloud), front matter to cut before the dedication; first-person narrator (Carl) and a game-system voice
 
 # character-sheet skill
 

@@ -1,6 +1,6 @@
 # Writing
 
-Skills for explaining things: to a reader who is lost, to one who needs a picture, or to one who needs a reason to care.
+Skills for explaining things: to a reader who is lost, to one who needs a picture, or to one who needs a reason to care; and for adapting a written source into a screenplay.
 
 ## Model-invoked
 
@@ -11,3 +11,4 @@ Model- or user-reachable (rich trigger phrasing so the model can reach for them)
 - **[wat](./wat/SKILL.md)**: Re-explain the previous answer with one picture and plain words. Fires on a bare "wat", on "ELI5", or when the reader says they are lost. Same conclusions, half the length, no metaphors.
 - **[jira-writing](./jira-writing/SKILL.md)**: Write or rewrite a Jira card body for a bug, story or task under a per-section word budget: one visual, path-and-symbol code references, a typed Contract block when a shape changes, and QA steps a tester can run alone. Depends on `show-me` and `asd-ste100`.
 - **[story-coach](./story-coach/SKILL.md)**: Coach a piece that has to make a reader care (an executive-team topic introduction, a blog post, a talk) before the draft exists, then edit the draft against ten ordered storytelling checks. Never invents the anecdotes; techniques distilled from David Perell on the Sweat Equity podcast.
+- **[screenplay](./screenplay/SKILL.md)**: Adapt a story, article, blog post or transcript into a screenplay stored as `story.json`, then build a Fountain screenplay, a tagged script for `storytime` and chapters of about five minutes. Every spoken line carries a stable ID, an emotion and an intensity for the voice step; real people speak only their quoted words. Defines the story format that `character-sheet` and the later storytelling skills share.

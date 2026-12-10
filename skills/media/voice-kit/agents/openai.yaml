@@ -1,0 +1,3 @@
+interface:
+  display_name: "Voice Kit"
+  short_description: "Inworld reference WAVs per character and emotion for Chatterbox"

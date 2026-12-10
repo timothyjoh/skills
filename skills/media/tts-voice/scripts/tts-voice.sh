@@ -6,21 +6,35 @@ set -euo pipefail
 # pip package (ResembleAI Chatterbox) in a local venv. A "voice" is any WAV in
 # the voices directory: --voice NAME resolves to $CHATTERBOX_VOICES_DIR/NAME.wav
 # (or NAME-supercut.wav). --voice default uses the model's built-in voice.
+# Synthesis runs through chatterbox-run.py beside this script, which loads the
+# model once per call, so --batch renders many lines for one model load.
 
 usage() {
   cat <<'USAGE'
 Usage:
   tts-voice.sh "text" [--voice NAME|default] [--ref <wav>] [--format mp3|wav] [--cpu|--mps] [-o <path>]
+               [--exaggeration N] [--cfg N] [--temperature N] [--seed N]
+  tts-voice.sh --batch <jobs.json> [--cpu|--mps] [--force]
   tts-voice.sh --list-voices
 
 Defaults:
   --voice default
   --format mp3
   --cpu
+  --exaggeration 0.5   (0.25 to 2.0; higher adds energy and speeds delivery)
+  --cfg 0.5            (lower it to 0.3 when exaggeration is 0.7 or more, to keep pacing natural)
+  --temperature 0.8
+  --seed               (none; set one to make a take repeatable)
+
+Batch:
+  jobs.json is a JSON array or JSON Lines of {"text", "out", "ref", "exaggeration",
+  "cfg_weight", "temperature", "seed"}; only text and out are required. Jobs whose
+  out already exists are skipped unless --force. Prints one JSON line per job.
 
 Environment:
   CHATTERBOX_REPO        checkout holding generate.py and a .venv with chatterbox-tts
                          (default: ~/wrk/opc/resemble-ai-chatterbox)
+  CHATTERBOX_PYTHON      Python with chatterbox-tts (default: $CHATTERBOX_REPO/.venv/bin/python)
   CHATTERBOX_VOICES_DIR  directory of reference WAVs, one per voice
                          (default: ~/wrk/tts-voice-samples/_supercuts)
 
@@ -31,7 +45,31 @@ USAGE
 }
 
 REPO="${CHATTERBOX_REPO:-$HOME/wrk/opc/resemble-ai-chatterbox}"
-VENV_PY="$REPO/.venv/bin/python"
+VENV_PY="${CHATTERBOX_PYTHON:-$REPO/.venv/bin/python}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RUNNER="$SCRIPT_DIR/chatterbox-run.py"
+
+need_venv() {
+  if [[ ! -x "$VENV_PY" ]]; then
+    echo "Missing venv: $VENV_PY" >&2
+    echo "Expected chatterbox-tts installed in a venv at: $REPO/.venv (override with CHATTERBOX_REPO or CHATTERBOX_PYTHON)" >&2
+    exit 3
+  fi
+}
+
+# Run the runner with the model's warnings and progress bars kept aside unless it fails.
+run_jobs() {
+  local log status
+  log="$(mktemp "${TMPDIR:-/tmp}/tts-voice-XXXXXX")"
+  status=0
+  "$VENV_PY" "$RUNNER" "$@" 2>"$log" || status=$?
+  if [[ $status -ne 0 ]]; then
+    echo "Synthesis failed. Output from chatterbox-run.py:" >&2
+    tail -n 40 "$log" >&2
+  fi
+  rm -f "$log"
+  return $status
+}
 VOICES_DIR="${CHATTERBOX_VOICES_DIR:-$HOME/wrk/tts-voice-samples/_supercuts}"
 
 if [[ $# -lt 1 ]]; then usage; exit 1; fi
@@ -48,10 +86,27 @@ case "${1:-}" in
       echo "(voices dir not found: $VOICES_DIR)" >&2
     fi
     exit 0 ;;
+  --batch)
+    [[ $# -ge 2 ]] || { usage; exit 2; }
+    JOBS="$2"; shift 2
+    BDEVICE="cpu"; FORCE=()
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --cpu) BDEVICE="cpu"; shift ;;
+        --mps) BDEVICE="mps"; shift ;;
+        --force) FORCE=(--force); shift ;;
+        *) echo "Unknown arg for --batch: $1" >&2; exit 2 ;;
+      esac
+    done
+    [[ "$JOBS" == "-" || -f "$JOBS" ]] || { echo "Jobs file not found: $JOBS" >&2; exit 6; }
+    need_venv
+    run_jobs --jobs "$JOBS" --device "$BDEVICE" ${FORCE[@]+"${FORCE[@]}"} || exit 7
+    exit 0 ;;
 esac
 
 TEXT="$1"; shift
 VOICE="default"; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
+EXAG="0.5"; CFG="0.5"; TEMP="0.8"; SEED=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --voice) VOICE="$2"; shift 2 ;;
@@ -60,16 +115,16 @@ while [[ $# -gt 0 ]]; do
     --cpu) DEVICE="cpu"; shift ;;
     --mps) DEVICE="mps"; shift ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
+    --exaggeration) EXAG="$2"; shift 2 ;;
+    --cfg) CFG="$2"; shift 2 ;;
+    --temperature) TEMP="$2"; shift 2 ;;
+    --seed) SEED="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2 ;;
   esac
 done
 
-if [[ ! -x "$VENV_PY" ]]; then
-  echo "Missing venv: $VENV_PY" >&2
-  echo "Expected chatterbox-tts installed in a venv at: $REPO/.venv (override with CHATTERBOX_REPO)" >&2
-  exit 3
-fi
+need_venv
 
 # Resolve --voice NAME to a reference WAV unless --ref was given explicitly.
 if [[ -z "$REF" && "$VOICE" != "default" ]]; then
@@ -86,28 +141,28 @@ if [[ -n "$REF" && ! -f "$REF" ]]; then
   exit 6
 fi
 
-TS=$(date +%Y%m%d-%H%M%S)
-WAV_OUT="/tmp/tts-voice-${VOICE}-${TS}.wav"
-args=("$REPO/generate.py" "$TEXT" "--device" "$DEVICE" "--out" "$WAV_OUT")
-[[ -n "$REF" ]] && args+=("--ref" "$REF")
-# The model prints deprecation warnings and a progress bar on every run; keep
-# them out of the way unless synthesis actually fails.
-LOG="$(mktemp /tmp/tts-voice-XXXXXX.log)"
-if ! "$VENV_PY" "${args[@]}" >/dev/null 2>"$LOG"; then
-  echo "Synthesis failed. Output from generate.py:" >&2
-  cat "$LOG" >&2
-  rm -f "$LOG"
-  exit 7
-fi
-rm -f "$LOG"
+case "$FORMAT" in wav|mp3) ;; *) echo "Unknown format: $FORMAT (mp3|wav)" >&2; exit 5 ;; esac
+for n in "$EXAG" "$CFG" "$TEMP" ${SEED:+"$SEED"}; do
+  [[ "$n" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Not a number: $n" >&2; exit 2; }
+done
 
-case "$FORMAT" in
-  wav)
-    if [[ -n "$OUTPUT" ]]; then mv "$WAV_OUT" "$OUTPUT"; echo "$OUTPUT"; else echo "$WAV_OUT"; fi ;;
-  mp3)
-    MP3_OUT="${OUTPUT:-${WAV_OUT%.wav}.mp3}"
-    ffmpeg -y -loglevel error -i "$WAV_OUT" "$MP3_OUT"
-    rm -f "$WAV_OUT"
-    echo "$MP3_OUT" ;;
-  *) echo "Unknown format: $FORMAT (mp3|wav)" >&2; exit 5 ;;
-esac
+TS=$(date +%Y%m%d-%H%M%S)
+OUT="${OUTPUT:-/tmp/tts-voice-${VOICE}-${TS}.${FORMAT}}"
+# The runner picks the format from the extension; render beside a path without one, then move it.
+RENDER="$OUT"
+[[ "$OUT" == *."$FORMAT" ]] || RENDER="$(mktemp "${TMPDIR:-/tmp}/tts-voice-out-XXXXXX").$FORMAT"
+JOB="$(mktemp "${TMPDIR:-/tmp}/tts-voice-job-XXXXXX")"
+TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMP="$TEMP" SEED="$SEED" "$VENV_PY" -I -c '
+import json, os
+e = os.environ
+job = {"text": e["TEXT"], "out": e["OUT"], "exaggeration": float(e["EXAG"]),
+       "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMP"])}
+if e["REF"]: job["ref"] = e["REF"]
+if e["SEED"]: job["seed"] = int(e["SEED"])
+print(json.dumps(job))' >"$JOB"
+status=0
+run_jobs --jobs "$JOB" --device "$DEVICE" --force >/dev/null || status=$?
+rm -f "$JOB"
+[[ $status -eq 0 ]] || exit 7
+[[ "$RENDER" == "$OUT" ]] || mv "$RENDER" "$OUT"
+echo "$OUT"

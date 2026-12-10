@@ -1,0 +1,30 @@
+## What it does
+
+`voice-kit` makes the recordings that Chatterbox clones voices from: one per character for each emotion the character speaks with. Each character's chosen Inworld voice reads the same short, neutral script, steered into each mood (warm, sad, excited and so on). It saves the files beside the story with a small JSON index and a page to listen to them.
+
+The reason: Chatterbox copies the mood of its reference into every line. A sad reference makes every line sad, an excited one lifts every line. One reference per mood lets a local, free Chatterbox voice a whole story with the right feeling on each line, while Inworld is paid for only a few seconds per mood.
+
+## When to reach for it
+
+After a story has a screenplay and its characters have voices: the agent reaches for it when a story needs its voice references made, or when you ask for emotional references or a voice kit. You can also type `/voice-kit`. Without a story, give it Inworld voices and a list of emotions.
+
+## Prerequisites
+
+Node 20 or newer, `ffmpeg`, the [inworld-tts](./inworld-tts.md) skill installed beside it, and an Inworld API key in `INWORLD_API_KEY`.
+
+## Common questions
+
+**What does it cost?**
+About 180 characters of Inworld text per reference. At about $25 per million characters, a cast of five with four moods each costs under a cent per character.
+
+**Which emotions does it make?**
+`neutral` for every speaker, plus each emotion their lines use in `story.json`. You can replace the list for a run.
+
+**Can I redo one reference?**
+Yes. Rerun with `--force --only <character> --emotions <emotion>`; everything else is left alone.
+
+## It's working if
+
+- `voices/<character>/` holds one WAV per emotion, each about 9 to 16 seconds, and a `voice-kit.json`.
+- Each WAV reads the script and nothing else (no steering words read aloud).
+- In `voices/index.html`, the sad reference sounds sad and the excited one sounds excited.

@@ -1,6 +1,6 @@
 ---
 name: storytime
-description: Multi-voice audio story renderer. Converts a story into a script with character tags, casts a local cloned voice per character, and stitches the lines into a single MP3. Triggers on "storytime", "read this story", "make an audio drama". Use for bedtime stories, audio dramas, multi-character narration, or digests with voice variety. Free and offline via the tts-voice skill.
+description: Multi-voice audio story renderer. Converts a story into a script with character tags, casts a local cloned voice per character, and stitches the lines into a single MP3. Also voices a screenplay story folder (story.json from the screenplay skill plus voices/ from voice-kit) line by line with emotion and intensity, into chapter MP3s and a timeline.json of line timings. Triggers on "storytime", "read this story", "make an audio drama", "voice the screenplay", "render the story audio". Use for bedtime stories, audio dramas, multi-character narration, digests with voice variety, or the audio stage of a graphic novel. Free and offline via the tts-voice skill.
 metadata:
   hermes:
     tags: [tts, audio, storytelling, multi-voice, drama]
@@ -10,6 +10,8 @@ metadata:
 # Storytime
 
 Render multi-voice audio stories with the `tts-voice` skill and ffmpeg.
+
+Two ways in. A **story folder** made by the `screenplay` skill (with `story.json`, `chapters.json` and a `voices/` folder from `voice-kit`) is voiced line by line with each line's emotion and intensity: go to [Story folders](#story-folders). Anything else (prose, a pasted story) goes through the tagged-script pipeline below.
 
 ## Pipeline
 
@@ -92,6 +94,30 @@ The script:
 After rendering, run `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <output.mp3>` and require a positive duration. When playback is available, listen to the opening and final line for truncation and the intended voices. Split an overlong line or correct the cast, render again, and repeat the failed check. Stop after two unsuccessful repairs with the error and input paths. If playback is unavailable, report that listening was not verified.
 
 Hand the MP3 to the user by whatever the host supports: `SendUserFile` in Claude Code, a file attachment on a chat platform, or the path on disk.
+
+## Story folders
+
+For a folder holding `story.json` and `chapters.json` (from the `screenplay` skill) and `voices/<slug>/voice-kit.json` per speaking character (from the `voice-kit` skill):
+
+```bash
+node scripts/render-story.mjs stories/<slug> --dry-run           # lines, references, what is left to render
+node scripts/render-story.mjs stories/<slug> --chapter C01 --verify
+node scripts/render-story.mjs stories/<slug> --verify             # every chapter
+```
+
+Each spoken line becomes one Chatterbox job: the reference is the speaker's voice-kit file for the line's emotion (`neutral` when the kit lacks it), exaggeration and cfg come from the line's intensity (or its own `exaggeration`), and the seed comes from the line ID, so a rerun gives the same take. All lines render in one `tts-voice --batch` call, so the model loads once. A line's clip is reused until its text, reference or settings change; then it is rendered again.
+
+It writes:
+
+- `audio/lines/<line-id>.wav`, one clip per spoken line, and `audio/manifest.json`.
+- `audio/<chapter-id>.mp3`, the clips joined with silence: 0.3 s between one speaker's lines, 0.5 s when the speaker changes, 1.2 s between scenes, or the line's own `pause`.
+- `timeline.json`: per chapter, `file`, `seconds`, `lines` (`id`, `speaker`, `scene`, `start`, `end` in seconds) and `visuals` (`id`, `scene`, `start`: a panel starts with the first spoken line after it). The player and video skills read it.
+
+`--verify` transcribes every clip with whisper.cpp (`~/.cache/narrate/whisper`, from the `narrate` skill; set `STORYTIME_WHISPER` for another) and lists lines where less than 80% of the words were heard, in `audio/verify.json`. Render those again with a new take: `--redo L0030,L0410`. A line that fails twice usually needs rewording in `story.json` (spell out a name, split a long sentence), then a rebuild of the screenplay.
+
+A character with no voice kit stops the render with its name. Make the kit, or pass `--fallback-voice default` (the model's own voice) or `--fallback-voice <ref.wav>` for every character without one.
+
+Rendering takes about 11 seconds per one- or two-sentence line on `--mps` (the default on Apple Silicon), so a five-minute chapter takes about ten minutes; run it in the background. Whisper mishears names and homophones ("Oyelaran", "their" for "there"), so listen to a flagged line before redoing it more than once. Offer the user the chapter MP3s and the count of lines `--verify` flagged.
 
 ## Tips
 

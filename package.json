@@ -17,7 +17,10 @@
     "test:explain-pr": "node --test skills/development/explain-pr/scripts/tests/*.test.mjs",
     "test:knowledge": "node --test scripts/tests/generated-skill-navigation.test.mjs skills/knowledge/playlist-to-skill/scripts/pts_pipeline.test.js",
     "test:video-lineup": "node --test skills/media/video-lineup/scripts/tests/*.test.mjs",
-    "test:narrate-doc": "\"${NARRATE_DOC_PYTHON:-$HOME/wrk/opc/kokoro-tts/.venv/bin/python}\" -m unittest discover -s skills/media/narrate-doc/scripts/tests"
+    "test:narrate-doc": "\"${NARRATE_DOC_PYTHON:-$HOME/wrk/opc/kokoro-tts/.venv/bin/python}\" -m unittest discover -s skills/media/narrate-doc/scripts/tests",
+    "test:storytime": "node --test skills/media/storytime/scripts/tests/*.test.mjs",
+    "test:voice-kit": "node --test skills/media/voice-kit/scripts/tests/*.test.mjs",
+    "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
