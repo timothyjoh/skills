@@ -5,7 +5,7 @@
 //        [--verify] [--cpu|--mps] [--dry-run]
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,7 +36,14 @@ export function seedFor(id, take = 0) {
 }
 
 // One Chatterbox job per spoken line. kits maps character id -> voice-kit.json (with its folder).
-export function jobsFor(story, kits, { takes = {}, fallback = null, audioDir }) {
+// A reference remade under the same name must still re-render its lines, so its size and time count.
+export function refStamp(file) {
+  if (!file || !existsSync(file)) return "";
+  const st = statSync(file);
+  return `${st.size}:${Math.round(st.mtimeMs)}`;
+}
+
+export function jobsFor(story, kits, { takes = {}, fallback = null, audioDir, stamp = refStamp }) {
   const jobs = [];
   const missing = new Set();
   for (const s of story.scenes) for (const l of s.lines) {
@@ -59,7 +66,7 @@ export function jobsFor(story, kits, { takes = {}, fallback = null, audioDir }) 
     const job = { id: l.id, speaker: l.speaker, scene: s.id, text: l.text.trim(), out: join(audioDir, "lines", `${l.id}.wav`),
       exaggeration: st.exaggeration, cfg_weight: st.cfg_weight, temperature: 0.8, seed: seedFor(l.id, take), emotion: used };
     if (ref) job.ref = ref;
-    job.hash = createHash("sha1").update(JSON.stringify([job.text, job.ref, job.exaggeration, job.cfg_weight, job.seed])).digest("hex").slice(0, 12);
+    job.hash = createHash("sha1").update(JSON.stringify([job.text, job.ref, stamp(job.ref), job.exaggeration, job.cfg_weight, job.seed])).digest("hex").slice(0, 12);
     jobs.push(job);
   }
   return { jobs, missing: [...missing] };

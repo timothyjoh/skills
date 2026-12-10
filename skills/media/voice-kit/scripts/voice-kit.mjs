@@ -4,7 +4,7 @@
 //        [--model inworld-tts-2] [--script "text"] [--force] [--dry-run]
 // Writes <story-folder>/voices/<slug>/<emotion>.wav, voices/<slug>/voice-kit.json and voices/index.html.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,10 +17,11 @@ export const REFERENCE_SCRIPT =
   "Please bring the yellow folder, two pens, and your badge to the fourth floor. Did the train leave at a quarter past six, or seven? Thank you, I'll check the weather report.";
 
 // Inworld TTS-2 steering per emotion. neutral uses the stable delivery and no steering.
-// excited and sad were measured (Dec 2026): Chatterbox carried both moods into new text.
+// Judged by ear after Chatterbox cloning (Dec 2026): excited, sad, happy, angry, afraid and whisper
+// carry over; "[say warmly, with gentle affection]" sounded like neutral, so warm uses a stronger cue.
 export const STEERING = {
   neutral: null,
-  warm: "[say warmly, with gentle affection]",
+  warm: "[say with deep warmth and kindness, as if comforting a dear old friend]",
   happy: "[say happily, smiling as you speak]",
   excited: "[say excitedly, bursting with joy and energy]",
   sad: "[say sadly, voice heavy with grief, close to tears]",
@@ -67,6 +68,14 @@ export function plan(story, { cast = {}, overrides = {}, only = null, emotions =
     }
   }
   return { jobs, missing };
+}
+
+// Merge this run's references into the kit already on disk, so a run limited by --emotions or
+// --only keeps the rest. References made with a different voice are dropped, with their names.
+export function mergeKit(existing, kit) {
+  if (!existing) return { kit, dropped: [] };
+  if (existing.voice !== kit.voice) return { kit, dropped: Object.keys(existing.references || {}).filter((e) => !(e in kit.references)) };
+  return { kit: { ...kit, references: { ...existing.references, ...kit.references } }, dropped: [] };
 }
 
 export function requestText(script, emotion) {
@@ -152,6 +161,7 @@ function main() {
   }
   const tmp = mkdtempSync(join(tmpdir(), "voice-kit-"));
   let failed = 0;
+  const made = new Set();
   for (const j of todo) {
     const dir = join(outDir, j.slug);
     mkdirSync(dir, { recursive: true });
@@ -168,25 +178,31 @@ function main() {
     const out = join(dir, `${j.emotion}.wav`);
     const f = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-ac", "1", "-ar", "24000", out], { encoding: "utf8" });
     if (f.status !== 0) { failed++; console.error(`  ffmpeg failed for ${out}: ${f.stderr}`); continue; }
+    made.add(out);
     const s = seconds(out);
     console.log(`  made ${relative(folder, out)} (${s}s)${s < 5 ? "  warning: under 5 s; Chatterbox clones better from 8 to 12 s" : ""}`);
   }
   rmSync(tmp, { recursive: true, force: true });
 
-  // voice-kit.json per character, from what is on disk.
-  const kits = [];
+  // voice-kit.json per character: this run's references merged into the kit on disk.
   for (const slug of new Set(jobs.map((j) => j.slug))) {
     const mine = jobs.filter((j) => j.slug === slug);
+    const kitFile = join(outDir, slug, "voice-kit.json");
+    const existing = existsSync(kitFile) ? JSON.parse(readFileSync(kitFile, "utf8")) : null;
     const references = {};
     for (const j of mine) {
       const file = join(outDir, slug, `${j.emotion}.wav`);
-      if (!existsSync(file)) continue;
+      // A file not made in this run keeps the entry recorded when it was made.
+      if (!existsSync(file) || (!made.has(file) && existing?.references?.[j.emotion])) continue;
       references[j.emotion] = { file: `${j.emotion}.wav`, steering: STEERING[j.emotion], delivery: j.emotion === "neutral" ? "stable" : "balanced", seconds: seconds(file) };
     }
-    const kit = { version: 1, character: mine[0].character, slug, engine: "inworld", voice: mine[0].voice, model: mine[0].model, script: a.script, references };
-    writeFileSync(join(outDir, slug, "voice-kit.json"), JSON.stringify(kit, null, 2) + "\n");
-    kits.push(kit);
+    const { kit, dropped } = mergeKit(existing, { version: 1, character: mine[0].character, slug, engine: "inworld", voice: mine[0].voice, model: mine[0].model, script: a.script, references });
+    if (dropped.length) console.error(`  warning: ${slug} was ${existing.voice}, now ${kit.voice}; remake ${dropped.join(", ")} (run without --emotions) so every reference is the same voice`);
+    writeFileSync(kitFile, JSON.stringify(kit, null, 2) + "\n");
   }
+  const kits = readdirSync(outDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(outDir, d.name, "voice-kit.json")))
+    .map((d) => JSON.parse(readFileSync(join(outDir, d.name, "voice-kit.json"), "utf8")));
   writeFileSync(join(outDir, "index.html"), page(kits));
   console.log(`wrote voice-kit.json per character and ${join(outDir, "index.html")}`);
   if (failed) { console.error(`${failed} reference(s) failed; rerun to retry only those`); process.exit(1); }

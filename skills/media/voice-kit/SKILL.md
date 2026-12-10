@@ -41,7 +41,7 @@ Steering per emotion (Inworld TTS-2 tags in front of the script; `neutral` uses 
 
 | Emotion | Steering |
 |---|---|
-| warm | `[say warmly, with gentle affection]` |
+| warm | `[say with deep warmth and kindness, as if comforting a dear old friend]` |
 | happy | `[say happily, smiling as you speak]` |
 | excited | `[say excitedly, bursting with joy and energy]` |
 | sad | `[say sadly, voice heavy with grief, close to tears]` |
@@ -53,7 +53,7 @@ Steering per emotion (Inworld TTS-2 tags in front of the script; `neutral` uses 
 
 - Each file runs about 9 to 16 seconds. The script warns under 5 seconds; Chatterbox clones best from 8 to 12.
 - Transcribe each file when whisper.cpp is available (the `narrate` skill keeps one in `~/.cache/narrate/whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording and rerun that file with `--force --only <slug> --emotions <emotion>`.
-- Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case) and `sad` slower (about a third). Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
+- Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case), `sad` slower (about a third) and `warm` a little slower (15 to 25%). A milder warm cue ("say warmly, with gentle affection") came out sounding neutral after cloning, so keep the strong one. Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
 
 ## voice-kit.json
 

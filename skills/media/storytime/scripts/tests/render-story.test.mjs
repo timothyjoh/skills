@@ -76,3 +76,9 @@ test("overlap scores how much of the text was heard", () => {
   assert.equal(overlap("Two dollars and forty cents. That was all.", "$2.40. That was all."), 1);
   assert.equal(overlap("Twenty dollars.", "$20."), 1);
 });
+
+test("a remade reference changes the hash of the lines that use it", () => {
+  const a = jobsFor(story(), kits, { audioDir: "/a", stamp: () => "100:1" }).jobs.find((j) => j.id === "L0020");
+  const b = jobsFor(story(), kits, { audioDir: "/a", stamp: () => "120:2" }).jobs.find((j) => j.id === "L0020");
+  assert.notEqual(a.hash, b.hash);
+});

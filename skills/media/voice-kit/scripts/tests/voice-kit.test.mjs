@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emotionsBySpeaker, castVoices, plan, requestText, STEERING } from "../voice-kit.mjs";
+import { emotionsBySpeaker, castVoices, plan, requestText, mergeKit, STEERING } from "../voice-kit.mjs";
 
 const story = () => ({
   characters: [
@@ -43,4 +43,16 @@ test("neutral has no steering; other emotions lead with a steering tag", () => {
   assert.equal(requestText("Hello.", "neutral"), "Hello.");
   assert.equal(requestText("Hello.", "sad"), `${STEERING.sad} Hello.`);
   assert.throws(() => plan(story(), { overrides: { rosa: "Luna" }, only: "rosa", emotions: ["grumpy"] }), /unknown emotion grumpy/);
+});
+
+test("a partial run keeps the kit's other references; a new voice drops them", () => {
+  const old = { voice: "Luna", references: { neutral: { file: "neutral.wav" }, sad: { file: "sad.wav" }, warm: { file: "warm.wav", steering: "old" } } };
+  const run = { voice: "Luna", references: { warm: { file: "warm.wav", steering: "new" } } };
+  const { kit, dropped } = mergeKit(old, run);
+  assert.deepEqual(Object.keys(kit.references).sort(), ["neutral", "sad", "warm"]);
+  assert.equal(kit.references.warm.steering, "new");
+  assert.deepEqual(dropped, []);
+  const other = mergeKit(old, { voice: "Yuki", references: { warm: { file: "warm.wav" } } });
+  assert.deepEqual(Object.keys(other.kit.references), ["warm"]);
+  assert.deepEqual(other.dropped.sort(), ["neutral", "sad"]);
 });
