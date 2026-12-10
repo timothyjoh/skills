@@ -2,6 +2,7 @@
 // Draw a screenplay's visual lines as panels with the local MOSS-Image model.
 // Usage:
 //   node story-panels.mjs <story-folder> --init                      write panels/identities.json to review
+//   node story-panels.mjs <story-folder> --refresh slug[,slug]       rebuild those characters' entries (after a re-cast or new sheets)
 //   node story-panels.mjs <story-folder> --trial --scene S01         one scene in all five styles, with a picker page
 //   node story-panels.mjs <story-folder> --style cinematic [--chapter C01 | --scene S01] [--aspect 9:16]
 // Common: --dry-run, --force, --quality draft|standard|high
@@ -51,6 +52,17 @@ export function initIdentities(story, readCharacterFile = () => null) {
     // its outfit sentence describes the new look.
     const heads = c.outfits.filter((o) => o.changes_head);
     if (heads.length) out[c.id].bases = Object.fromEntries(heads.map((o) => [o.id, base.split(/(?<=\.)\s+/).filter((x) => !/\bhair\b/i.test(x)).join(" ")]));
+    // character-sheet writes each look in its Outfits list; a "(changes head)" look carries its own
+    // full block (the cast actor's new hair, in their colour), which beats the story's outfit text.
+    for (const m of (file && /## Outfits\s*\n([\s\S]*?)(?:\n## |$)/.exec(file)?.[1].matchAll(/^- ([\w-]+)( \(changes head\))?: (.+)$/gm)) || []) {
+      const [, id, head, text] = m;
+      if (!(id in out[c.id].outfits)) continue;
+      if (!head) { out[c.id].outfits[id] = text.trim(); continue; }
+      const at = text.search(/\b(?:He|She|They|It) wears?\b/);
+      if (at <= 0) continue;
+      (out[c.id].bases ||= {})[id] = text.slice(0, at).trim();
+      out[c.id].outfits[id] = text.slice(at).trim();
+    }
   }
   return { characters: out, settings: Object.fromEntries(story.scenes.map((s) => [s.id, setting(s.heading)])) };
 }
@@ -159,6 +171,7 @@ function parseArgs(argv) {
     const k = argv[i];
     if (["--style", "--scene", "--chapter", "--aspect", "--quality"].includes(k)) a[k.slice(2)] = argv[++i];
     else if (k === "--styles") a.styles = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
+    else if (k === "--refresh") a.refresh = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--reseed") a.reseed = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--trial") a.trial = true;
     else if (k === "--init") a.init = true;
@@ -185,15 +198,29 @@ body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;ma
 function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help || !a.folder) {
-    console.log("Usage: node story-panels.mjs <story-folder> (--init | --trial --scene S01 | --style NAME [--chapter C01 | --scene S01]) [--aspect 16:9|9:16] [--quality draft|standard|high] [--force] [--dry-run]");
+    console.log("Usage: node story-panels.mjs <story-folder> (--init | --refresh slug[,slug] | --trial --scene S01 | --style NAME [--chapter C01 | --scene S01]) [--aspect 16:9|9:16] [--quality draft|standard|high] [--force] [--dry-run]");
     process.exit(a.help ? 0 : 2);
   }
   const folder = resolve(a.folder);
   const story = JSON.parse(readFileSync(join(folder, "story.json"), "utf8"));
   const idFile = join(folder, "panels", "identities.json");
+  const read = (slug) => { const f = join(folder, "characters", slug, "character.md"); return existsSync(f) ? readFileSync(f, "utf8") : null; };
+  if (a.refresh) {
+    // Only the named characters change; hand-edited settings and other characters stay.
+    if (!existsSync(idFile)) { console.error(`no ${idFile}; run --init first`); process.exit(2); }
+    const kit = JSON.parse(readFileSync(idFile, "utf8"));
+    const fresh = initIdentities(story, read);
+    for (const slug of a.refresh) {
+      const c = story.characters.find((x) => x.slug === slug || x.id === slug);
+      if (!c || !fresh.characters[c.id]) { console.error(`no drawable character ${slug}`); process.exit(2); }
+      kit.characters[c.id] = fresh.characters[c.id];
+      console.log(`refreshed ${c.id}${read(c.slug) ? " from its character file" : " from story facts"}`);
+    }
+    writeFileSync(idFile, JSON.stringify(kit, null, 2) + "\n");
+    return;
+  }
   if (a.init || !existsSync(idFile)) {
     if (existsSync(idFile) && !a.force) { console.error(`${idFile} exists; edit it, or pass --force to rebuild it`); process.exit(2); }
-    const read = (slug) => { const f = join(folder, "characters", slug, "character.md"); return existsSync(f) ? readFileSync(f, "utf8") : null; };
     mkdirSync(dirname(idFile), { recursive: true });
     writeFileSync(idFile, JSON.stringify(initIdentities(story, read), null, 2) + "\n");
     console.log(`wrote ${idFile}; check each "base" reads as one picture-ready description (age, gender, build, hair, face, eyes, skin), then render`);

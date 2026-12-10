@@ -21,13 +21,20 @@ Resolve `scripts/story-panels.mjs` from this skill folder.
 node <skill-folder>/scripts/story-panels.mjs stories/<slug> --init
 ```
 
-This writes `panels/identities.json`: per character `name`, `seed`, `base` (who they are and how they look), `outfits` (from `story.json`) and `bases` for looks that change the head; per scene a `settings` line. If `character-sheet` made `characters/<slug>/character.md`, its identity block and seed are used.
+This writes `panels/identities.json`: per character `name`, `seed`, `base` (who they are and how they look), `outfits` (from `story.json`) and `bases` for looks that change the head; per scene a `settings` line. If `character-sheet` made `characters/<slug>/character.md`, its identity block, seed and Outfits list are used, and a look marked `(changes head)` there brings its own base.
 
 Then edit the file. This is the step that decides consistency:
 
 - Rewrite each `base` as one picture-ready sentence or two: age, gender, build, hair, face, eyes, skin, and the period and place ("A broad-shouldered woman of about thirty, in a 1950s seaside town, with ..."). Facts copied from the story ("Thin. Twenty-two years old.") draw worse.
 - For each entry in `bases` (a haircut, an injury), check the old hair or feature is gone; the outfit sentence carries the new look.
+- A character with a character file (from a cast actor) already reads as a picture-ready description; leave it as it is.
 - Rewrite each scene's `settings` as the place, period, time of day and light, without story-only facts ("Night in a small seaside bakery in the 1950s, lit by one hanging bulb"). A slug line like `OLD MILL` reads to the model as a mill that is old, and a surname in a slug (`VANCE HOUSE`) reads as nothing at all.
+
+After a character is re-cast or gets new sheets, rebuild only that character's entry, keeping your edits to everything else, then redraw. Only panels whose prompt changed are drawn again:
+
+```bash
+node <skill-folder>/scripts/story-panels.mjs stories/<slug> --refresh <character-slug>
+```
 
 ## 2. Run the style trial
 

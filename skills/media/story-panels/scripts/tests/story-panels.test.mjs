@@ -63,6 +63,15 @@ test("one character: generate_image with style, setting, names and the scene out
   assert.throws(() => panelCall(s, s.scenes[0], s.scenes[0].lines[0], kit, "pastel"), /unknown style/);
 });
 
+test("a character file's Outfits list gives each look its text, and a changes-head look its own base", () => {
+  const file = "# Rosa\nSeed: 4242\n## Identity block\n\n```text\nA woman. Long copper hair in a braid. She wears a blue dress.\n```\n\n## Outfits\n\n- home: She wears a blue dress and a white apron.\n- cropped (changes head): A woman. She wears a blue dress, her copper hair cut short.\n\n## Images\n";
+  const kit = initIdentities(story(), (slug) => (slug === "rosa" ? file : null));
+  assert.equal(kit.characters.ROSA.outfits.home, "She wears a blue dress and a white apron.");
+  assert.equal(kit.characters.ROSA.bases.cropped, "A woman.");
+  assert.equal(kit.characters.ROSA.outfits.cropped, "She wears a blue dress, her copper hair cut short.");
+  assert.equal(kit.characters.ROSA.base, "A woman. Long copper hair in a braid.");
+});
+
 test("two characters: a layout image with one box each, and the look's own base", () => {
   const s = story();
   const kit = initIdentities(s);

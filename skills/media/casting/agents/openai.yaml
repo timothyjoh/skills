@@ -1,0 +1,3 @@
+interface:
+  display_name: "Casting"
+  short_description: "Actor sheets and voice options per character, one picker page"

@@ -30,7 +30,7 @@ Build order:
   - [x] Eval 3 (short story only): fidelity 5, downstream 4. Fixed: chapter breaks now balanced by a log-ratio cost (was a 0.9 min last chapter); warnings for lines under 12 characters, abbreviations, garments seen but missing from outfits, scenes longer than a chapter; rules for habitual-narration staging, indoor outfits, listing only real cuts (20 tests)
   - [x] PDF sources: `scripts/pdf-to-text.py` (PyMuPDF 2.1 via uv; drops running heads, page numbers, watermarks; fixes ligature splits and hyphenated breaks; 3 Python tests), "ff" splits joined by word ending or system word list; docling 2.158 tried on the DCC PDF (Dec 10) and kept the watermark 33 times, running heads 6 times and the "fi" splits, so PyMuPDF stays; front- and back-matter trimming, long-source part-by-part workflow, first-person fiction narrator, bodiless voices (game system, PA)
   - [ ] Commit (ask Tim)
-- [ ] character-sheet: support outfits with `changes_head` (new master from the identity block instead of masking below the chin)
+- [x] character-sheet: support outfits with `changes_head` (new master from the identity block instead of masking below the chin); instructions only, not yet run
 - [ ] Untested: exaggeration 0.35 and 0.7 (only 0.5 and 1.0 measured); test when storytime is extended
 - [x] tts-voice: `--exaggeration`, `--cfg`, `--temperature`, `--seed`; `--batch` (JSON/JSONL jobs, model loaded once, skips finished, JSON line per job); ships its own `chatterbox-run.py`, so the external `generate.py` adapter is no longer needed. Tested live (whisper exact on 4 clips, resume, bad ref, default voice) and storytime regression passed
 - [x] voice-kit (media, model-invoked): story.json emotions + casting-options.json chosen voice (or `--voice slug=Id`) -> `voices/<slug>/<emotion>.wav`, `voice-kit.json`, `voices/index.html`. 4 tests. Live on the test story: 11 refs, whisper exact, no steering read aloud; excited +38 Hz, sad 36% slower
@@ -47,8 +47,12 @@ Build order:
   - [x] Player built with art and audio; headless screenshots of chapter and index pages
   - [ ] Tim to try the player in a browser (playback sync not yet tested by a person)
   - [ ] Found: a surname in a slug line read to the model as an adjective; identities copied from facts read as lists. Both handled by the agent editing identities.json (settings and bases)
-- [ ] casting (picker page, casting-options.json, re-cast flow)
-- [ ] character-sheet: take chosen actor, one sheet per outfit
+- [x] casting (media, model-invoked): `scripts/casting.mjs` --plan (draft.json: 5 actor slots per main character, 3 voice slots per speaker, casting line), agent fills labels/identities/Inworld IDs, --render (round recorded first, Inworld samples, MOSS turnaround sheets, resumable by draft hash), --pick (label found in any round; chosen.round stays voice-kit compatible), --page (big labels, click builds the chat sentence, earlier rounds folded). 8 tests, docs, READMEs, plugin.json, changeset; schema in story-format.md
+  - [x] Live on the test story (lead + narrator): 5 sheets at 17 s each, all one person in 6 panels, no text, clearly different actors; 6 voice samples. Misses: one small beauty mark not drawn, one pompadour weak
+  - [x] Tim picked (Dec 10): narrator voice A (Desmond); lead actor Odette, voice Niamh (C). `--pick --voice` now also takes the Inworld name
+- [x] character-sheet: take chosen actor (identity word for word, its seed, casting sheet as default turnaround), one turnaround per outfit; instructions only, not yet run
+  - [x] Ran on the test story lead from Odette: master, casting sheet as home turnaround, street turnaround and street outfit edit (head unchanged), new masters and turnarounds for the 2 haircut looks; 9 MOSS calls at about 17 s. Found: dropping the hair sentence lost the actor's auburn colour; fixed by keeping the colour in the outfit sentence (rule added, redrawn, matches)
+  - [ ] Test story: the lead's voice changed (Luna to Niamh), so her voice kit, C01 dialogue and panels (new face) are stale; remake on Tim's go
 - [ ] story-video
 - [ ] graphic-novel orchestrator
 - [ ] Per skill: fresh-agent eval, docs page, READMEs, plugin.json, changeset, validate

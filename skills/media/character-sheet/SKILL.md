@@ -1,6 +1,6 @@
 ---
 name: character-sheet
-description: Turn the characters in a story, script or brief into character reference sheets and fixed prompts that make the same character again and again with the local MOSS-Image model. Writes one character file per character (identity block, locked details, outfits, seed), then makes a master portrait, a turnaround sheet (front, side, back and three close-ups), an expression sheet, outfit variants and scene images, and saves every call as a batch file that rebuilds the images exactly. Use when the user asks for a character sheet, character reference, model sheet, turnaround, character bible, consistent characters, the same character across images, character designs from a story or chapter, or prompts that keep a character consistent in MOSS.
+description: Turn the characters in a story, script or brief into character reference sheets and fixed prompts that make the same character again and again with the local MOSS-Image model. Writes one character file per character (identity block, locked details, outfits, seed), then makes a master portrait, a turnaround sheet (front, side, back and three close-ups), an expression sheet, outfit variants and scene images, and saves every call as a batch file that rebuilds the images exactly. Use when the user asks for a character sheet, character reference, model sheet, turnaround, character bible, consistent characters, the same character across images, character designs from a story or chapter, or prompts that keep a character consistent in MOSS, or when a screenplay story folder needs sheets for its cast actors, one per outfit.
 metadata:
   origin:
     author: AI Samson
@@ -43,6 +43,24 @@ Read the whole source. List every character who needs a sheet. If the user named
 For each character, collect what the text says about them: age, kind (human, animal, robot), build, face, hair, eyes, skin, marks, clothes, and objects they carry. Keep a short quote or a chapter reference for each fact.
 
 Fill gaps yourself, with choices that fit the story's setting and period. Mark each invented fact `(invented)` in the character file. Do not stop to ask about gaps; the user corrects them after seeing the first sheet.
+
+### From a story folder
+
+When the folder holds a `story.json` from the `screenplay` skill, take the cast, facts and outfits from it instead of re-reading the source. Every character with outfits gets a sheet. Each outfit's `id` is its name, and the first outfit is the default.
+
+When `casting/casting-options.json` (from the `casting` skill) names a chosen actor for the character, start from that actor:
+
+- **Identity block:** the chosen actor's `identity`, word for word. The actor is `chosen.actor` in round `chosen.actor_round`. Do not reword it. If it must change, say that the casting sheet no longer matches, or re-cast.
+- **Seed:** the `seed` in that actor's `call.args`. Skip the three-seed search in step 3, and make the master with this seed.
+- **Default turnaround:** the casting sheet is already this character's turnaround in the default outfit, with the same template, identity and seed. Copy it to `images/turnaround.png`, and put its call in `prompts.json`. Do not draw it again.
+
+Make one turnaround sheet per outfit. For each outfit after the default, make `images/turnaround-<outfit id>.png`: the identity block with its outfit sentence replaced by that outfit's sentence. Make the outfit variant on the master (step 4) per outfit too, as `images/outfit-<outfit id>.png`.
+
+An outfit with `"changes_head": true` (a haircut, an injury, a wig, a hood) changes the head, so an outfit variant that keeps everything above the chin is wrong. For it:
+
+1. Write a new identity block. Take out the hair sentence and any locked detail the change removes, then put in the outfit sentence, which describes the new look. Keep the hair colour: when the outfit sentence names a plainer one ("brown" for an actor cast as auburn-brown), use the actor's colour in it. Without that, MOSS drew the cut hair a different colour in testing.
+2. Make a new master from that block with `generate_image` and the character's seed. Then make its turnaround.
+3. Save the block in the character file under Outfits as `<id> (changes head)`, written out in full.
 
 ## 2. Write the character file
 

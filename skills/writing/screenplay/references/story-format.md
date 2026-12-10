@@ -179,21 +179,21 @@ Line IDs are references from audio timelines and panels. Once either exists, nev
 
 ## casting-options.json
 
-*Planned, for the casting skill.* Every option explored for every character, so a character can be re-cast later. Rounds append and are never overwritten. Actor options are labelled with a first name unique within the story; voice options with a letter.
+Written by the `casting` skill. Every option explored for every character, so a character can be re-cast later. Rounds append and are never overwritten. Actor labels are first names unique across the whole story and all rounds; voice letters are unique per character across rounds (a second round continues at D). `chosen.voice` with `chosen.round` names the voice `voice-kit` uses; `chosen.actor` with `chosen.actor_round` names the actor `character-sheet` starts from. `draft` is a hash of the draft that made the round, so rerunning the same draft fills gaps instead of adding a round.
 
 ```json
 {
   "version": 1,
   "characters": {
     "rosa-vance": {
-      "chosen": {"round": 1, "actor": "Darlene", "voice": "B"},
+      "chosen": {"actor": "Darlene", "actor_round": 1, "voice": "B", "round": 1},
       "rounds": [{
-        "round": 1, "date": "2026-12-10",
+        "round": 1, "date": "2026-12-10", "draft": "3f9c0a1b2c4d",
         "line": {"id": "L0030", "text": "Two dollars and forty cents."},
-        "actors": [{"label": "Darlene", "summary": "...", "identity": "<identity block>",
-                    "call": {"tool": "generate_image", "args": {"prompt": "<full prompt>", "seed": 101}},
+        "actors": [{"label": "Darlene", "summary": "tall, long face, auburn waves", "identity": "<identity block>",
+                    "call": {"tool": "generate_image", "args": {"prompt": "<full prompt>", "aspect_ratio": "16:9", "size": "large", "seed": 101}},
                     "image": "casting/rosa-vance/r1-darlene.png", "status": "chosen"}],
-        "voices": [{"label": "B", "engine": "inworld", "voice": "Luna", "model": "inworld-tts-2",
+        "voices": [{"label": "B", "engine": "inworld", "voice": "Luna", "model": "inworld-tts-2", "why": "warm, young",
                     "text": "Two dollars and forty cents.", "audio": "casting/rosa-vance/r1-b.mp3", "status": "chosen"}]
       }]
     }

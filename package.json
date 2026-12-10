@@ -23,6 +23,7 @@
     "test:film-bible": "node --test skills/media/film-bible/scripts/tests/*.test.mjs",
     "test:shot-prompts": "node --test skills/media/shot-prompts/scripts/tests/*.test.mjs",
     "test:cut-review": "node --test skills/media/cut-review/scripts/tests/*.test.mjs",
+    "test:casting": "node --test skills/media/casting/scripts/tests/*.test.mjs",
     "test:voice-kit": "node --test skills/media/voice-kit/scripts/tests/*.test.mjs",
     "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'"
   },

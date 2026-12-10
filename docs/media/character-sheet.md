@@ -25,6 +25,9 @@ Tests in December 2026 set the rules the skill follows:
 
 ## Common questions
 
+**I already cast the story. Does it start over?**
+No. In a story folder where you picked actors with `casting`, each character starts from the actor you chose: the same description, the same seed, and the casting sheet as the first turnaround. It then makes one sheet per outfit the story needs.
+
 **Will the face be identical in every scene?**
 Close, not identical. MOSS draws from the text each time. Only images made by inpainting the master keep its exact face. For exact faces in new scenes, use a paid engine that takes reference images, through `gen-media`.
 
