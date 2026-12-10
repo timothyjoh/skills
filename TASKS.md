@@ -1,3 +1,42 @@
+# graphic-novel skill set (plan, 2026-12-10)
+
+Skills: graphic-novel (user-invoked orchestrator), screenplay, casting, character-sheet (extend), storytime (extend: per-character engine, timeline.json, per-chapter render), story-panels, story-player, story-video. Shared story folder; stable line IDs (L0001) link screenplay, audio timeline and panels.
+
+Requirements from Tim:
+- Casting: 5 actor options per main character as photoreal reference sheets (3+ angles), 3 voice options each speaking a real line, one HTML picker page.
+- Casting keeps `casting/casting-options.json`: every option explored (full prompt, all args, seed, image path, voice engine and settings, status), so any character can be re-cast later from a kept option or a new round. Rounds append, never overwrite.
+
+Decisions (Tim, 2026-12-10):
+- Voice engines: Chatterbox (tts-voice) + Inworld. Not Kokoro.
+- Picks come back in chat. Each actor option gets a first-name label (unique within the story, e.g. "Darlene"); each voice option gets a letter (A, B, C). Tim says "For Sonia, I pick image Darlene and voice B". The picker page shows the labels large; casting-options.json uses them as the option IDs.
+- Buckets: stay in `media/` and `writing/` (screenplay in writing, the rest in media). No `story/` bucket, no moves.
+- 9:16: render a second, vertical copy of each panel by default; panning a 16:9 panel is allowed where it suits the shot.
+- Still open: commit character-sheet now or with the set.
+
+Build order:
+- [ ] Shared format: project.json, scenes.json, line IDs, casting-options.json schema
+- [ ] screenplay
+- [ ] storytime: timeline.json, engine per character, chapters
+- [ ] story-panels + story-player, thin end-to-end slice on one short story
+- [ ] casting (picker page, casting-options.json, re-cast flow)
+- [ ] character-sheet: take chosen actor, one sheet per outfit
+- [ ] story-video
+- [ ] graphic-novel orchestrator
+- [ ] Per skill: fresh-agent eval, docs page, READMEs, plugin.json, changeset, validate
+
+# character-sheet skill
+
+Source: AI Samson, "360 Character Reference Prompts", delightfuldesignstudio.com (GPT Image 2.5 + Seedance). Adapt the still-image steps to MOSS; rewrite in our own words.
+
+- [x] Fetch source page (url-to-markdown failed: no Playwright; used web-fetch agent, paraphrase only)
+- [x] MOSS tests: master, one-prompt sheet, labelled layout sheet, seed determinism, side words, outfit edit, fox, expressions, two-character scene
+- [x] SKILL.md + references (prompt templates, character file)
+- [x] End-to-end script route (624x944 master, outfit edit)
+- [x] Sonnet eval on test story; fixed 5 gaps; side-view facing fix retested
+- [x] agents/openai.yaml, bucket README, top README, plugin.json, docs page, changeset
+- [x] Validate: plugin validate (same pre-existing CLAUDE.md warning as HEAD), em-dash check, link-skills.sh
+- [x] Committed to main (Tim, 2026-12-10)
+
 # explainer-video skill
 
 Decisions (2026-11-20): Remotion + three.js only; no image/video models, no Seedance/Higgsfield, no license text. Styles from AI Samson's Claude Video Prompt Library, rewritten in our own words; image-keyframe styles rebuilt as code-drawn. Narration: kokoro-js; word timings: whisper.cpp via @remotion/install-whisper-cpp. No style given: ask user to pick one or more; several styles render side by side.
@@ -80,7 +119,7 @@ Decisions: model-invoked, writing bucket; coach mode before a draft, editor mode
   - plugin validate --strict: same failures as HEAD (.DS_Store files, 1 manifest warning)
 - [x] Behavioural check: coach and editor runs on a sample exec memo
   - Sonnet editor run on a flat 251-word memo: 7 findings, quoted passages, no inventions. Haiku coach run on a topic: point first, 3 questions, no prose.
-- [ ] Commit (waiting for Tim)
+- [x] Committed to main (Tim, 2026-12-10)
 
 # brave-browser skill (2026-11-29)
 

@@ -1,6 +1,6 @@
 # Media
 
-Producing audio, images, narrated walkthroughs and videos: text-to-speech engines, timed narration, local image generation and routing to paid image and video services, narrated documents, multi-voice stories, browser tours, social images, product demos, 3D motion graphics, coded explainer videos, side-by-side video builds.
+Producing audio, images, narrated walkthroughs and videos: text-to-speech engines, timed narration, local image generation, consistent character sheets and routing to paid image and video services, narrated documents, multi-voice stories, browser tours, social images, product demos, 3D motion graphics, coded explainer videos, side-by-side video builds.
 
 ## User-invoked
 
@@ -23,5 +23,6 @@ Model- or user-reachable (rich trigger phrasing so the model can reach for them)
 - **[explainer-video](./explainer-video/SKILL.md)**: Make a narrated, captioned explainer drawn entirely in code with Remotion and three.js, in one or more of 21 styles, any aspect ratio; several styles render from one script and play side by side. Narration and word-synced captions through `narrate` beside it, synthesised music.
 - **[threejs-3d-styles](./threejs-3d-styles/SKILL.md)**: Make a short 3D motion-graphic video in three.js, built entirely in code, in one of 37 ready-made styles from Futurepedia's 3D Style Atlas: storyboard first, then a self-contained HTML player and an optional MP4.
 - **[moss-image](./moss-image/SKILL.md)**: Make images locally on Apple Silicon with MOSS-Image (text in images, boxes, cutouts, inpainting, restyling), through the moss-image MCP tools or a bundled script. Needs a moss-image-mac install; it offers to install one.
+- **[character-sheet](./character-sheet/SKILL.md)**: Turn a story's characters into character files, turnaround and expression sheets, outfit variants and scenes that stay consistent in `moss-image` beside it, with every call saved as a batch file that rebuilds the images exactly. Method adapted from AI Samson's 360 character reference guide.
 - **[inworld-tts](./inworld-tts/SKILL.md)**: Paid cloud text-to-speech through Inworld (Realtime TTS-2) with 400+ voices searchable by tags, locale, gender and age, free previews, and inline steering such as `[whisper]`. Needs an `INWORLD_API_KEY`.
 - **[tts-voice](./tts-voice/SKILL.md)**: Free local text-to-speech with voice cloning from reference WAVs (Chatterbox under the hood). Needs a local Chatterbox install.

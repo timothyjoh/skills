@@ -1,0 +1,3 @@
+interface:
+  display_name: "Character Sheet"
+  short_description: "Consistent character sheets from a story with MOSS"
