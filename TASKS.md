@@ -215,4 +215,6 @@ Decisions (Tim, 2026-12-10):
   - [ ] Not yet run on a real generated video cut (ComfyUI on Compy-z13); lip sync and music still need the human
 - [x] gen-media lists ComfyUI on the user's GPU machine as a local engine (done with shot-prompts)
 - [x] story-format.md (screenplay's shared format, writing bucket): add rows for `bible.json`, `bible.md`, `world.txt`, `constants.txt`, `playbook.txt`, `treatment.md`, `story-characters.json` (film-bible), `shots/` (shot-prompts) and `review/` (cut-review). Tim cleared it (Dec 10)
-- [ ] On Compy-z13: test stills through ComfyUI or the MOSS local MCP (Tim installing MOSS there; moss-image-mac itself is Apple-only), video through ComfyUI, then a real cut through cut-review
+- [x] On Compy-z13, stills (Dec 10, delegated agent): ComfyUI 0.46 runs MOSS-Image natively (best, 4/4 frame and turnaround, about 3 min per image), Z-Image Turbo (about 35 s, 3/4), WAI-illustrious v8 and Illustrious-XL v2 (2/2, poor for film). API workflows and `run-workflow.mjs` in `C:\Users\butters\wrk\film-tests\2026-12-10\`. Images not yet seen by Tim
+- [ ] Decide (Tim): default still engine per job (MOSS for sheets, Z-Image for frames?), distill-patch LoRA on Z-Image, keep Illustrious or not; then bring a ComfyUI runner and workflows into gen-media
+- [ ] On Compy-z13: video through ComfyUI (minimax h3 models are there), then a real cut through cut-review
