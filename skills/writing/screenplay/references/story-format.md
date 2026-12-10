@@ -119,7 +119,7 @@ Scene:
 | `id` | yes | `S01`, `S02`, ... in order |
 | `heading` | yes | A slug line: `INT.`, `EXT.`, `INT./EXT.` or `I/E`, a place, ` - `, a time (`DAY`, `NIGHT`, `CONTINUOUS`, ...) |
 | `summary` | yes | One sentence |
-| `cast` | yes | Character ID to outfit ID, for every character seen or heard in the scene except the narrator. `{}` when nobody is on screen. One outfit per character per scene: split the scene where someone changes clothes or looks. |
+| `cast` | yes | Character ID to outfit ID, for every character seen or heard in the scene except the narrator and voices with no body (characters with no outfits, such as a ship's computer), which speak without a cast entry. `{}` when nobody is on screen. One outfit per character per scene: split the scene where someone changes clothes or looks. |
 | `lines` | yes | At least one |
 
 ## Lines

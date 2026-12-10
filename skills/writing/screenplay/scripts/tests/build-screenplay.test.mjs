@@ -71,6 +71,13 @@ test("a speaker must be in the scene cast with an outfit they own", () => {
   assert.ok(errors.some((e) => e.includes('outfit "ballgown"')));
 });
 
+test("a voice with no outfits speaks without a cast entry", () => {
+  const s = story();
+  s.characters.push({ id: "SHIP", name: "Ship Computer", slug: "ship-computer", role: "supporting", summary: "Flat machine voice." });
+  s.scenes[0].lines.push({ id: "L0035", kind: "dialogue", speaker: "SHIP", text: "Hull breach on deck two.", emotion: "neutral", intensity: "normal", origin: "invented" });
+  assert.deepEqual(validate(s).errors, []);
+});
+
 test("real people may only speak quotes", () => {
   const s = story();
   s.characters[1].real_person = true;
@@ -234,4 +241,6 @@ test("warns on very short lines, abbreviations and garments missing from outfits
   assert.ok(warnings.some((w) => /abbreviation "Mrs\."/.test(w)), warnings.join("\n"));
   assert.ok(warnings.some((w) => /shows hat, which no cast outfit/.test(w)), warnings.join("\n"));
   assert.ok(!warnings.some((w) => /shows ties/.test(w)));
+  s.scenes[0].lines[2].text = "She woke at two a.m. and lit the oven.";
+  assert.ok(validate(s, null).warnings.some((w) => /abbreviation "a\.m\."/.test(w)));
 });

@@ -81,7 +81,9 @@ export function inShot(line, scene, kit) {
   return Object.keys(scene.cast || {}).filter((id) => {
     const name = identities[id]?.name || "";
     const parts = name.split(/\s+/).filter(Boolean);
-    const words = [id.replace(/_/g, " "), name, parts[0], ...parts.filter((w) => w.length > 2 && count[w.toLowerCase()] === 1)].filter(Boolean);
+    // A first name two characters share ("Guard Captain", "Guard Sergeant") names neither.
+    const first = parts[0] && count[parts[0].toLowerCase()] === 1 ? parts[0] : null;
+    const words = [id, id.replace(/_/g, " "), name, first, ...parts.filter((w) => w.length > 2 && count[w.toLowerCase()] === 1)].filter(Boolean);
     return words.some((w) => new RegExp(`\\b${escape(w)}\\b`, "i").test(line.text));
   });
 }

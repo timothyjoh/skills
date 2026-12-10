@@ -40,6 +40,8 @@ This writes `casting/draft.json`. Each character in it carries their facts, summ
 - `identity`: one identity block, in the `character-sheet` skill's order: who (age, kind, role), build, hair, face, eyes and skin, then 3 to 5 large details a viewer would notice from across a room, then the outfit sentence from the draft. Write every side as "her own left" or "his own right", never a bare "left".
 - `summary`: a few words a person can compare at a glance ("tall, long face, auburn waves").
 
+Keep garment words out of body descriptions: "hooded" fur markings came out as a hood on the vest. When the outfit has a piece the model tends to drop between panels (a helmet, a hat, glasses), say in the who-sentence that the character always wears it ("always wearing his dented tin helmet").
+
 All five must fit every fact in the draft. Make them differ in what the story leaves open: face shape, hair colour and texture, build within the facts, age within the facts, and heritage where the story does not fix it. Five near-copies make the round useless. Facts marked `(invented)` are open as well.
 
 **Voices.** For each voice slot, set `voice` to an Inworld voice ID and `why` to a few words on the choice.

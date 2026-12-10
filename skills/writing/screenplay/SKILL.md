@@ -31,7 +31,7 @@ Read the whole source first. Then choose:
 
 - **Fiction** (`kind` fiction): `adaptation` dramatized. Characters speak in scenes. The narrator carries what a camera cannot show: thoughts, time passing, the author's voice.
   - First-person fiction ("I looked up at the doors"): the narrator is the main character telling the story afterwards, so keep the "I" in narration and write the narrator's summary as that character's voice. The character also has their own entry for on-screen dialogue; casting can give both the same voice.
-  - A voice with no body (a ship's computer, a game system, a radio announcer) is a character with role `supporting` and no outfits, and speaks its words as `quote` dialogue. Text that is only seen (a sign, a menu, a status screen) goes in a visual line, and in narration only when the listener needs it to follow the story.
+  - A voice with no body (a ship's computer, a game system, a radio announcer) is a character with role `supporting` and no outfits, and speaks its words as `quote` dialogue. It needs no entry in a scene's `cast`, which lists only who is seen. Text that is only seen (a sign, a menu, a status screen) goes in a visual line, and in narration only when the listener needs it to follow the story.
 - **Nonfiction** (news, blog, essay, transcript): `adaptation` documentary by default. The narrator carries the facts. Every named person is `real_person` true, private individuals included, and speaks only words the source quotes them as saying (`origin` quote). Put their unquoted views in narration, never in their mouth. Dramatize nonfiction only if the user asks, and even then real people speak only their quotes; invented scenes use invented, unnamed characters.
   - Keep the source's attribution. Where the source says "X said Y", the narrator says that X said it, not that Y is a fact.
   - Name each person in narration before their first quote ("Mayor Dana Oyelaran spoke outside City Hall."). A listener does not hear the visual lines, so an unnamed new voice is a stranger.
@@ -42,6 +42,12 @@ Tell the user which you chose in your report. Do not stop to ask.
 ## 3. Write the cast
 
 List every speaker and every person seen on screen. For each, write `id`, `name`, `slug`, `role` and a one- or two-sentence `summary` that says how they sound (the casting step chooses voices from it).
+
+Every character gets a name, because the name and ID tie them to their sheets, panels and voice:
+
+- **Named later in the source:** use that name from the first scene, even where the text still calls them "a tall stranger in a grey coat". Read ahead to find it. The name only anchors the data; spoken lines still reveal it where the source does.
+- **Never named:** invent a short name that appears nowhere in the source ("Wick", "Dace"), so it cannot match an unrelated word. A label such as "Guard Captain" is fine as a name when no other character shares any of its words; two guards named "Guard ..." match each other in every panel.
+- Give each name a first word no other character uses, and never a common word ("The", "Old").
 
 For `main` and `supporting` characters, collect `facts` about their body and face from the source (not clothes, history or belongings), each with a short `quote` that supports the whole fact, and `where`. Fill every gap a picture needs (age, gender, build, face, hair, eyes, skin) with choices that fit the setting and period, marked `"invented": true`.
 
@@ -63,6 +69,7 @@ Write the lines in story order, numbered in steps of 10 (`L0010`, `L0020`, ...).
 
 - Start every scene with one. Add one wherever the picture changes, including when the narration turns to a different subject, person or place (add that person to the scene's cast).
 - Each is one frozen moment: present tense with a verb, who, doing what, where, and one detail that tells the story ("Rosa pulls the last tray from the oven. Smoke curls off the loaves."). No "then", no sequence, no sound, nothing a still image cannot show.
+- Name every character in the picture by their ID in capitals (`ROSA`, `HARBOR_MASTER`), never by a description ("the old woman", "the cat"). `story-panels` finds who is in a panel by these names; a character described but not named is drawn from the words alone, with no identity or outfit.
 - Each stands alone: an illustrator who reads only this line can draw it. No "again", "the same", or references to earlier panels.
 - A panel stays up while the spoken lines after it play, so it must not show an outcome before those lines tell it. Put the visual line for a reveal directly before the spoken line that reveals it.
 - Light and time of day match the scene heading.

@@ -43,6 +43,11 @@ test("characters in shot are matched by ID or name word", () => {
   assert.deepEqual(inShot(s.scenes[0].lines[2], s.scenes[0], kit), []);
   assert.deepEqual(inShot(s.scenes[1].lines[0], s.scenes[1], kit).sort(), ["ROSA", "THEO"]);
   assert.deepEqual(inShot({ text: "A card reading Mr. Theodore Pell Vance." }, s.scenes[1], kit), [], "a shared surname names nobody");
+  const guards = { characters: { GUARD_SERGEANT: { name: "Guard Sergeant" }, GUARD_CAPTAIN: { name: "Guard Captain" } } };
+  const gate = { cast: { GUARD_SERGEANT: "default", GUARD_CAPTAIN: "default" } };
+  assert.deepEqual(inShot({ text: "A guard waves a lantern." }, gate, guards), [], "a shared first name names nobody");
+  assert.deepEqual(inShot({ text: "The captain pulls a lever." }, gate, guards), ["GUARD_CAPTAIN"]);
+  assert.deepEqual(inShot({ text: "GUARD_SERGEANT ducks." }, gate, guards), ["GUARD_SERGEANT"], "an ID with an underscore names its character");
 });
 
 test("one character: generate_image with style, setting, names and the scene outfit", () => {

@@ -24,7 +24,7 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const WARN_CHARS = 250;
 const MAX_CHARS = 400;
 const MIN_CHARS = 12;
-const ABBREVIATION = /(^|[^A-Za-z])(Mr|Mrs|Ms|Dr|St|Jr|Sr|Mt|Ft|Prof|Capt|Lt|Sgt|Gen|vs|etc|e\.g|i\.e)\./;
+const ABBREVIATION = /(^|[^A-Za-z])(Mr|Mrs|Ms|Dr|St|Jr|Sr|Mt|Ft|Prof|Capt|Lt|Sgt|Gen|vs|etc|e\.g|i\.e|a\.m|p\.m|A\.M|P\.M)\./;
 const GARMENT = /\b(hats?|bonnets?|caps?|helmets?|hoods?|veils?|coats?|overcoats?|jackets?|cloaks?|robes?|shawls?|scarf|scarves|aprons?|gloves?|mittens?|boots?|uniforms?|sweaters?|hoodies?|necklaces?|vests?)\b/gi;
 const LINE_GAP_SECONDS = 0.4;
 
@@ -162,7 +162,8 @@ export function validate(story, sourceText = null) {
       if (l.kind === "narration" && c.role !== "narrator") err(lw, `narration must be spoken by the narrator, not ${l.speaker}`);
       if (l.kind === "dialogue") {
         if (c.role === "narrator") err(lw, "the narrator speaks narration lines, not dialogue");
-        else if (!(l.speaker in cast)) err(lw, `${l.speaker} speaks but is not in the scene cast`);
+        // A voice with no body (no outfits) is heard, never seen, so it needs no cast entry.
+        else if (!(l.speaker in cast) && (c.outfits || []).length) err(lw, `${l.speaker} speaks but is not in the scene cast`);
         if (!ORIGINS.includes(l.origin)) err(lw, `origin must be one of ${ORIGINS.join(", ")}`);
         if (c.real_person && l.origin !== "quote") err(lw, `${l.speaker} is a real person, so dialogue must be a quote from the source`);
       }
@@ -175,7 +176,7 @@ export function validate(story, sourceText = null) {
       const t = (l.text || "").trim();
       if (n && t.length < MIN_CHARS) warn(lw, `only ${t.length} characters; a very short line renders badly, so fold it into the speaker's next sentence or keep it calm or normal`);
       const ab = ABBREVIATION.exec(t);
-      if (ab) warn(lw, `abbreviation "${ab[2]}."; write it as it is spoken ("Mister", "Doctor", "Saint")`);
+      if (ab) warn(lw, `abbreviation "${ab[2]}."; write it as it is spoken ("Mister", "Doctor", "Saint", "in the morning")`);
       if (/\d/.test(t)) warn(lw, "contains digits; write numbers, years and times as words so the voice reads them one way");
       if (/^[a-z]/.test(t)) warn(lw, "starts in lower case; each spoken line must be a whole sentence, because each is voiced on its own");
       const sentences = (t.match(/[.!?]+(?=["'’”)]*(\s|$))/g) || []).length;

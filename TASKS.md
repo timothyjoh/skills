@@ -22,6 +22,25 @@ Voice pipeline (Tim, 2026-12-10, after the Inworld-to-Chatterbox test in ~/wrk/t
 - Proposed new skill `voice-kit` (media): Inworld voice + emotion list -> reference WAVs + voice-kit.json (voice, model, script, steering per emotion), usable by storytime alone.
 - Inworld terms on using its audio as cloning references: Tim to check before published work.
 
+Resume here (2026-12-10, after compaction):
+- Done and pushed: screenplay, voice-kit, storytime, story-panels, story-player, casting, character-sheet from the cast. Tim: "skill is generally in good shape".
+- Next: the DCC run (`~/Downloads/dcc-sample.pdf`), private outputs only, in the scratchpad or `~/wrk/stories/dcc/` and never in this repo. Do it step by step with the skills by hand: pdf-to-text, cut front matter, screenplay, casting, character-sheet, voice-kit, storytime, story-panels (cinematic), story-player. Note each manual step as input for the graphic-novel orchestrator.
+- Still to build: story-video (Ken Burns, 16:9 and 9:16), the graphic-novel orchestrator, per-skill fresh-agent evals.
+
+DCC run log (story folder `~/wrk/stories/dcc/`, draft files in `~/wrk/stories/dcc-draft/`; inputs for the orchestrator):
+- [x] pdf-to-text: 46 pages, 10,108 words. Front matter was 48 paragraphs (title, other books, copyright, dedication, epigraph); cut by paragraph index at the first story paragraph. No back matter (sample ends mid-scene). Orchestrator: show the first 60 paragraphs and ask the model for the start index.
+- [x] screenplay: 21 scenes, 570 lines, 62 visual lines, 60.2 min (94%), 12 chapters, no warnings. Written as a compact scene file and converted by a scratch script (IDs and scene numbers assigned automatically, fact `where` found by searching the source). Orchestrator: worth shipping this converter in the screenplay skill; writing 570 lines as raw JSON is slow.
+- [x] Fixed in screenplay: a bodiless voice (no outfits) could not speak, because every speaker had to be in the cast with an outfit. Builder now exempts speakers with no outfits; test added; story-format and SKILL updated; changeset.
+- [x] casting: 8 characters (`--supporting`), 25 sheets, 21 voices, then round 2 replacing three failed sheets (one: "hooded" fur markings drew a hood; two: a helmet dropped in some panels). SKILL now warns about garment words in body text and items the model drops. Waiting on Tim's picks. Draft uses the first outfit; for the hero that was a bed outfit seen in two scenes, so I used his main one. Orchestrator: pick the outfit used in most scenes.
+- [x] Picks recorded for all 8 (a second voice round for the first-person hero and narrator, who share one deeper, gravelly voice). The cat speaks in later books: cast her voice when a chapter gives her lines.
+- [x] character-sheet: 7 characters (2 uncast minor characters by three-seed search), 21 calls, scripted from casting-options (identity, seed, casting sheet as turnaround, per-outfit turnaround, edit_image outfit variants, changes-head master for a character who loses his helmet). Orchestrator: this whole step is mechanical once casting is picked; worth a script in character-sheet.
+- [x] voice-kit: 18 references, 7 voices, 10 to 16 s each.
+- [x] Fixed in story-panels: a first name shared by several characters put all of them in every panel that used the word; an ID with an underscore never matched. Tests added; changeset.
+- [x] Found: visual lines that describe a character ("the cat") instead of naming them get no identity in the panel. Rewrote 40 visual lines to name characters by ID. Orchestrator and screenplay SKILL: visual lines must name every cast character by ID.
+- [ ] storytime: 508 lines (~9 s each), running with --verify
+- [ ] story-panels cinematic: 62 panels, running alongside the audio
+- [ ] story-player
+
 Build order:
 - [x] Shared format: `skills/writing/screenplay/references/story-format.md` (story.json is the truth; scenes live inside it; line IDs in steps of 10; emotion + intensity; casting-options.json schema; project.json sketched)
 - [x] screenplay: SKILL.md, build-screenplay.mjs (validate, Fountain, story.script, chapters.json), 16 tests, docs, READMEs, plugin.json, changeset
