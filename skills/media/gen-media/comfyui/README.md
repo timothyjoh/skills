@@ -34,7 +34,7 @@ The same graph with `z_image_turbo_distill_patch_lora_bf16` at 1.0 on a LoraLoad
 
 ## Illustrious, WAI v8 (`illustrious-anime.api.json`)
 
-For manga and anime only. In the stylized looks test (four looks, two subjects, three engines, seed 33) WAI-illustrious v8 gave the only convincing black and white screentone manga and the crispest TV cel shading. Z-Image tied it on anime and followed prompts better, and Z-Image is better for western cartoon and the 3D feature look. Illustrious-XL v2.0 was tested too and dropped: it lost or tied every look and took twice as long.
+For manga and anime only. In the stylized looks test (four looks, two subjects, three engines, seed 33) WAI-illustrious v8 gave the only convincing black and white screentone manga and the crispest TV cel shading. Z-Image tied it on anime and followed prompts better, and Z-Image is better for western cartoon and the 3D feature look. Illustrious-XL v2.0 was tested too and lost or tied every look at twice the time, so it has no workflow here; it stays installed on Compy-z13 for other uses.
 
 Settings: CheckpointLoaderSimple with the checkpoint's own VAE, KSampler euler_ancestral / normal, 28 steps, cfg 6, about 1 megapixel at SDXL buckets (1344x768 for 16:9, 832x1216 for portrait). There is no CLIPSetLastLayer node because ComfyUI's SDXL encoder already uses the penultimate CLIP layer (`comfy/sdxl_clip.py`).
 
