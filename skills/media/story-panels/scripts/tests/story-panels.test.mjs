@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initIdentities, inShot, panelCall, visualLines, gaps, setting, STYLES } from "../story-panels.mjs";
+import { initIdentities, initShots, inShot, inlineLooks, wearing, panelCall, visualLines, gaps, setting, STYLES } from "../story-panels.mjs";
 
 const story = () => ({
   characters: [
@@ -50,14 +50,13 @@ test("characters in shot are matched by ID or name word", () => {
   assert.deepEqual(inShot({ text: "GUARD_SERGEANT ducks." }, gate, guards), ["GUARD_SERGEANT"], "an ID with an underscore names its character");
 });
 
-test("one character: generate_image with style, setting, names and the scene outfit", () => {
+test("without a shot the visual line leads: style, line with the look inline, count, background", () => {
   const s = story();
   const kit = initIdentities(s);
   const { call } = panelCall(s, s.scenes[0], s.scenes[0].lines[0], kit, "comic");
   assert.equal(call.tool, "generate_image");
   assert.equal(call.args.seed, kit.characters.ROSA.seed);
-  assert.match(call.args.prompt, /^Bold American comic art illustration\. Indoors, vance bakery, day\. Only Rosa Vance in the picture, drawn once\. Rosa Vance counts coins/);
-  assert.match(call.args.prompt, /She wears a blue dress\./);
+  assert.match(call.args.prompt, /^Bold American comic art illustration\. Rosa Vance \(Long red hair in a braid to her waist\. Hazel eyes, wearing a blue dress\) counts coins at the table\. Only Rosa Vance in the picture, drawn once\. Background: Indoors, vance bakery, day\./);
   assert.match(call.args.prompt, /no caption boxes/);
   const empty = panelCall(s, s.scenes[0], s.scenes[0].lines[2], kit, "comic").call;
   assert.match(empty.args.prompt, /no signs with writing/);
@@ -76,32 +75,7 @@ test("a character file's Outfits list gives each look its text, and a changes-he
   assert.equal(kit.characters.ROSA.base, "A woman. Long copper hair in a braid.");
 });
 
-test("two characters: a layout image with one box each, and the look's own base", () => {
-  const s = story();
-  const kit = initIdentities(s);
-  const { call } = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "manga", "9:16");
-  assert.equal(call.tool, "generate_layout_image");
-  assert.equal(call.args.width, 768);
-  assert.equal(call.args.items.length, 3);
-  const rosa = call.args.items.find((x) => x.caption.startsWith("Rosa Vance"));
-  assert.doesNotMatch(rosa.caption, /Long red hair/);
-  assert.match(rosa.caption, /hair cut short/);
-  assert.match(rosa.caption, /^Rosa Vance: Hazel eyes\. /, "the name once, then the hair-free base");
-});
 
-test("two characters who touch share one prompt, and the count names them", () => {
-  const s = story();
-  const kit = initIdentities(s);
-  const apart = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "comic").call;
-  assert.match(apart.args.caption, /Only Rosa Vance and Theo Vance in the picture, each drawn once\./);
-  const held = panelCall(s, s.scenes[1], { id: "L0050", kind: "visual", text: "Theo carries ROSA in his arms." }, kit, "comic").call;
-  assert.equal(held.tool, "generate_image", "two boxes drew the held one twice");
-  assert.match(held.args.prompt, /Only Rosa Vance and Theo Vance in the picture, each drawn once\./);
-  assert.match(held.args.prompt, /Hazel eyes/);
-  assert.match(held.args.prompt, /gray overcoat/);
-  for (const t of ["ROSA sits on Theo's shoulder.", "Theo clutches ROSA to his chest.", "ROSA hands Theo a letter."])
-    assert.equal(panelCall(s, s.scenes[1], { id: "L0060", kind: "visual", text: t }, kit, "comic").call.tool, "generate_image", t);
-});
 
 test("selection by scene or chapter, and gaps over a minute", () => {
   const s = story();
@@ -111,4 +85,76 @@ test("selection by scene or chapter, and gaps over a minute", () => {
   assert.deepEqual(gaps(tl), ["C01: no new panel for 150 s after 50 s"]);
   assert.equal(Object.keys(STYLES).length, 5);
   assert.equal(setting("EXT. CITY STREET - DUSK"), "outdoors, city street, dusk");
+});
+
+
+test("a setting under a line ID wins over the scene's", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  const line = s.scenes[1].lines[0];
+  kit.settings[line.id] = "Outdoors, a rainy street seen from above";
+  const { call } = panelCall(s, s.scenes[1], line, kit, "comic");
+  const text = call.args.prompt ?? call.args.caption;
+  assert.match(text, /Outdoors, a rainy street seen from above\./);
+});
+
+test("a written shot leads the prompt, with each character described once where first named", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  kit.characters.THEO.look = "A thin man of forty with grey hair.";
+  kit.shots = { L0040: "Medium shot: on the left THEO stops inside the door; on the right ROSA looks up at Theo." };
+  const { who, call } = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "cinematic");
+  assert.equal(call.tool, "generate_image", "a shot gets one prompt, not layout boxes");
+  assert.deepEqual(who.sort(), ["ROSA", "THEO"]);
+  const p = call.args.prompt;
+  assert.match(p, /^Cinematic film still, widescreen\. Medium shot: on the left Theo Vance \(a thin man of forty with grey hair, wearing a gray overcoat\) stops/);
+  assert.match(p, /Rosa Vance \(Hazel eyes, wearing a blue dress, her hair cut short\) looks up at Theo\./, "the hair-free base for a look that changes the head; Theo is not described twice");
+  assert.equal(p.match(/thin man of forty/g).length, 1);
+  assert.match(p, /each drawn once\. Background: Indoors, vance bakery, night\. /, "the setting comes after the shot");
+});
+
+test("a character the shot leaves out is not in the picture", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  kit.shots = { L0040: "Close shot of THEO in the doorway." };
+  const { who, call } = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "cinematic");
+  assert.deepEqual(who, ["THEO"]);
+  assert.match(call.args.prompt, /Only Theo Vance in the picture, drawn once\./);
+});
+
+test("inline looks skip a possessive mention and a shared surname", () => {
+  const kit = { characters: { ROSA: { name: "Rosa Vance", look: "A woman.", outfits: {} }, THEO: { name: "Theo Vance", look: "A man.", outfits: {} } } };
+  assert.equal(inlineLooks("Theo's hat falls as Rosa Vance laughs and Theo turns.", ["THEO", "ROSA"], { cast: {} }, kit),
+    "Theo's hat falls as Rosa Vance (a woman) laughs and Theo (a man) turns.");
+  assert.equal(inlineLooks("The Vance house at dusk.", ["ROSA"], { cast: {} }, kit), "The Vance house at dusk. Rosa Vance (a woman).", "Vance names neither, so the look is appended");
+  assert.equal(wearing("She wears a blue dress."), "wearing a blue dress");
+});
+
+test("two characters share one prompt, each with their own look", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  const { who, call } = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "manga", "9:16");
+  assert.equal(call.tool, "generate_image");
+  assert.equal(call.args.aspect_ratio, "9:16");
+  assert.deepEqual(who.sort(), ["ROSA", "THEO"]);
+  assert.match(call.args.prompt, /Theo \(Thin, wearing a gray overcoat\) stops inside the door and stares at Rosa Vance \(Hazel eyes, wearing a blue dress, her hair cut short\)\./);
+  assert.doesNotMatch(call.args.prompt, /Long red hair/, "a look that changes the head drops the old hair");
+  assert.match(call.args.prompt, /Only Rosa Vance and Theo Vance in the picture, each drawn once\./);
+});
+
+test("a shot can change a character's outfit for that moment", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  kit.shots = { L0010: { shot: "ROSA counts coins.", outfits: { ROSA: "cropped" } } };
+  const { call } = panelCall(s, s.scenes[0], s.scenes[0].lines[0], kit, "comic");
+  assert.match(call.args.prompt, /Rosa Vance \(Hazel eyes, wearing a blue dress, her hair cut short\) counts coins\./);
+  kit.shots = { L0010: { shot: "ROSA counts coins.", outfits: { ROSA: "gown" } } };
+  assert.throws(() => panelCall(s, s.scenes[0], s.scenes[0].lines[0], kit, "comic"), /ROSA has no outfit "gown"/);
+});
+
+test("init starts every visual line as its own shot, and each character's look as its base", () => {
+  const s = story();
+  assert.deepEqual(initShots(s), { L0010: "ROSA counts coins at the table.", L0030: "A floury counter and a brass till.", L0040: "Theo stops inside the door and stares at ROSA." });
+  const kit = initIdentities(s);
+  assert.equal(kit.characters.THEO.look, kit.characters.THEO.base);
 });

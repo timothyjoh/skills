@@ -15,6 +15,9 @@ Node 20 or newer and the [moss-image](./moss-image.md) skill on an Apple Silicon
 **Will the characters look exactly the same in every panel?**
 Close, not exact. MOSS takes no reference image, so consistency comes from repeating the same description and seed. For an exact face, a paid engine with reference images through `gen-media` is the option.
 
+**Can I fix a panel before it is drawn?**
+Yes, and it is the cheapest place to fix one. Before drawing, the agent writes each picture line as one camera shot in `panels/shots.json`: the framing, who is where and how big, and what is behind them. Reading the shots takes minutes; drawing them takes hours. Edit a shot and only that panel is drawn again.
+
 **How long does it take?**
 About two minutes a panel. A five-minute chapter has around fifteen panels, so about half an hour.
 
@@ -25,4 +28,5 @@ Yes. A separate run draws a vertical copy of every panel, framed for 9:16, rathe
 
 - The trial page shows the same panels in five clearly different styles.
 - A character looks like the same person across a chapter, in the outfit of each scene.
+- Each character appears once per panel, at the size and place the shot says.
 - No panel has text or speech bubbles in it.

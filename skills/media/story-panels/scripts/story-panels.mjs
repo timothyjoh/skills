@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Draw a screenplay's visual lines as panels with the local MOSS-Image model.
 // Usage:
-//   node story-panels.mjs <story-folder> --init                      write panels/identities.json to review
+//   node story-panels.mjs <story-folder> --init                      write panels/identities.json and panels/shots.json to review
 //   node story-panels.mjs <story-folder> --refresh slug[,slug]       rebuild those characters' entries (after a re-cast or new sheets)
 //   node story-panels.mjs <story-folder> --trial --scene S01         one scene in all five styles, with a picker page
 //   node story-panels.mjs <story-folder> --style cinematic [--chapter C01 | --scene S01] [--aspect 9:16]
@@ -36,10 +36,6 @@ export const countSentence = (names) =>
   : names.length === 1 ? `Only ${names[0]} in the picture, drawn once.`
   : names.length === 2 ? `Only ${names[0]} and ${names[1]} in the picture, each drawn once.`
   : "";
-// Characters who touch (one held, carried, on a shoulder) cannot sit in two separate layout boxes:
-// each box drew its own copy of the held one.
-const TOUCH = /\b(?:clutch\w*|clamp\w*|cradl\w*|cling\w*|hold(?:s|ing)?|carr(?:y|ies|ying)|hug(?:s|ging)?|shoulders?|lap|in (?:his|her|their) (?:\w+ )?arms|bit(?:es|ing)|hands \w+ an? )\b/i;
-export const touching = (text) => TOUCH.test(text);
 const SIZE = { "16:9": [1344, 768], "9:16": [768, 1344] };
 
 const wearsSentence = /\s*(?:He|She|They|It) wears?\b[^.]*\./g;
@@ -55,7 +51,7 @@ export function initIdentities(story, readCharacterFile = () => null) {
     const seed = file && /^Seed:\s*(\d+)/m.exec(file)?.[1];
     const facts = (c.facts || []).map((f) => f.text.replace(/\.$/, "")).join(". ");
     const base = block ? block.replace(wearsSentence, " ").replace(/\s+/g, " ").trim() : `${facts}.`;
-    out[c.id] = { name: c.name, seed: seed ? Number(seed) : seedOf(c.id), base, outfits: Object.fromEntries(c.outfits.map((o) => [o.id, o.text])) };
+    out[c.id] = { name: c.name, seed: seed ? Number(seed) : seedOf(c.id), base, look: base, outfits: Object.fromEntries(c.outfits.map((o) => [o.id, o.text])) };
     // A look that changes the head (a haircut, an injury) gets its own base without the old hair;
     // its outfit sentence describes the new look.
     const heads = c.outfits.filter((o) => o.changes_head);
@@ -73,6 +69,11 @@ export function initIdentities(story, readCharacterFile = () => null) {
     }
   }
   return { characters: out, settings: Object.fromEntries(story.scenes.map((s) => [s.id, setting(s.heading)])) };
+}
+
+// Every visual line starts as its own shot; the agent rewrites each one as a single frozen frame.
+export function initShots(story) {
+  return Object.fromEntries(visualLines(story).map(({ line }) => [line.id, line.text]));
 }
 
 export function seedOf(text) {
@@ -113,38 +114,55 @@ function readable(text, kit) {
 }
 
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// "He wears a grey coat." reads as "wearing a grey coat" inside a shot.
+export const wearing = (outfit) => outfit.trim().replace(/^(?:He|She|They|It) wears?\s+/i, "wearing ").replace(/\.\s*$/, "");
+
+// Each character is described once, in brackets after their first mention in the shot. Describing
+// a character twice (in the shot, then again in a look sentence) drew them twice; a 12-panel test
+// on one story went from 8 right to 10 right with this change alone.
+export function inlineLooks(shot, who, scene, kit) {
+  let out = shot;
+  for (const cid of who) {
+    const c = kit.characters[cid];
+    const outfit = scene.cast?.[cid];
+    let look = (c.bases?.[outfit] ?? c.look ?? c.base).trim().replace(/\.\s*$/, "");
+    look = look.replace(/^(A|An|The)\b/, (m) => m.toLowerCase());
+    const desc = [look, c.outfits?.[outfit] ? wearing(c.outfits[outfit]) : ""].filter(Boolean).join(", ");
+    // A name word another character shares ("Vance") marks neither of them.
+    const parts = c.name.split(/\s+/).filter((w) => w.length > 2 && !Object.entries(kit.characters).some(([o, x]) => o !== cid && x.name.split(/\s+/).includes(w)));
+    const words = [c.name, ...parts, cid, cid.replace(/_/g, " ")].sort((x, y) => y.length - x.length);
+    const any = new RegExp(`\\b(?:${words.map(escapeRe).join("|")})\\b`);
+    // Prefer a plain mention to a possessive one ("Theo's feet").
+    const plain = new RegExp(`\\b(?:${words.map(escapeRe).join("|")})\\b(?!['’]s\\b)`);
+    const m = plain.exec(out) || any.exec(out);
+    out = m ? `${out.slice(0, m.index + m[0].length)} (${desc})${out.slice(m.index + m[0].length)}` : `${out} ${c.name} (${desc}).`;
+  }
+  return out;
+}
 
 export function panelCall(story, scene, line, kit, style, aspect = "16:9") {
   const st = STYLES[style];
   if (!st) throw new Error(`unknown style ${style}; use one of ${Object.keys(STYLES).join(", ")}`);
   const identities = kit.characters;
-  const where = kit.settings?.[scene.id] ?? setting(scene.heading);
-  const who = inShot(line, scene, kit);
-  const id = (cid) => {
-    const who = identities[cid];
-    const look = scene.cast[cid];
-    // The name ties the look to the person the action names.
-    return `${who.name}: ${who.bases?.[look] ?? who.base} ${who.outfits[look] || ""}`.trim();
-  };
-  const action = readable(line.text, kit);
-  const seed = who.length ? identities[who[0]].seed : seedOf(line.id);
-  const [w, h] = SIZE[aspect];
+  // A line ID in settings overrides its scene: a shot out of a bedroom window drew the bedroom.
+  const where = kit.settings?.[line.id] ?? kit.settings?.[scene.id] ?? setting(scene.heading);
+  // The shot from panels/shots.json (one frozen frame: framing, who is where and how big) leads the
+  // prompt and the setting follows as background; without one the visual line stands in. An entry
+  // is a string, or { shot, outfits: { ID: outfit } } when the moment changes a look (a hat knocked off).
+  const entry = kit.shots?.[line.id];
+  const shot = readable(typeof entry === "string" ? entry : entry?.shot ?? line.text, kit);
+  for (const [cid, look] of Object.entries(entry?.outfits || {}))
+    if (!identities[cid]?.outfits?.[look]) throw new Error(`shots.json ${line.id}: ${cid} has no outfit "${look}"`);
+  const cast = entry?.outfits ? { ...scene, cast: { ...scene.cast, ...entry.outfits } } : scene;
+  // Everyone the shot names goes in one prompt. Two layout boxes drew a held cat twice, a cat the
+  // size of a man, and a woman leaning from a window standing in the street; one prompt with each
+  // character described once kept two people's traits apart in every test.
+  const who = inShot({ text: shot }, cast, kit);
   const names = who.map((cid) => identities[cid].name);
-  if (who.length === 2 && !touching(line.text)) {
-    const boxes = aspect === "16:9" ? [[120, 120, 620, 768], [720, 100, 1240, 768]] : [[24, 380, 400, 1344], [368, 360, 744, 1344]];
-    return { who, call: { tool: "generate_layout_image", args: {
-      caption: `${st.before}. ${cap(where)}. ${countSentence(names)} ${action} ${cap(st.after)}. ${noText(line)}`,
-      width: w, height: h, seed,
-      items: [
-        { label: "object", caption: cap(where), box: [0, 0, w, h] },
-        { label: "object", caption: id(who[0]), box: boxes[0] },
-        { label: "object", caption: id(who[1]), box: boxes[1] },
-      ],
-    } } };
-  }
-  const people = who.map((cid) => id(cid)).join(" ");
-  // The count goes before the action: at the end it lost to "dynamic framing" and a figure was drawn twice.
-  const prompt = `${st.before}. ${cap(where)}. ${countSentence(names)} ${action} ${people} ${cap(st.after)}. ${noText(line)}`.replace(/\s+/g, " ");
+  const seed = who.length ? identities[who[0]].seed : seedOf(line.id);
+  const prompt = `${st.before}. ${inlineLooks(shot, who, cast, kit)} ${countSentence(names)} Background: ${cap(where)}. ${cap(st.after)}. ${noText({ text: shot })}`.replace(/\s+/g, " ");
   return { who, call: { tool: "generate_image", args: { prompt, aspect_ratio: aspect, size: "large", seed } } };
 }
 
@@ -235,10 +253,17 @@ function main() {
     if (existsSync(idFile) && !a.force) { console.error(`${idFile} exists; edit it, or pass --force to rebuild it`); process.exit(2); }
     mkdirSync(dirname(idFile), { recursive: true });
     writeFileSync(idFile, JSON.stringify(initIdentities(story, read), null, 2) + "\n");
-    console.log(`wrote ${idFile}; check each "base" reads as one picture-ready description (age, gender, build, hair, face, eyes, skin), then render`);
+    console.log(`wrote ${idFile}; check each "base" reads as one picture-ready description (age, gender, build, hair, face, eyes, skin), and shorten each "look"`);
+    const shotsFile = join(folder, "panels", "shots.json");
+    if (!existsSync(shotsFile)) {
+      writeFileSync(shotsFile, JSON.stringify(initShots(story), null, 2) + "\n");
+      console.log(`wrote ${shotsFile}; rewrite each visual line as one shot before drawing`);
+    }
     if (a.init) return;
   }
   const identities = JSON.parse(readFileSync(idFile, "utf8"));
+  const shotsFile = join(folder, "panels", "shots.json");
+  identities.shots = existsSync(shotsFile) ? JSON.parse(readFileSync(shotsFile, "utf8")) : {};
   if (!SIZE[a.aspect]) { console.error("--aspect must be 16:9 or 9:16"); process.exit(2); }
   const chapters = existsSync(join(folder, "chapters.json")) ? JSON.parse(readFileSync(join(folder, "chapters.json"), "utf8")).chapters : [];
   const styles = a.trial ? (a.styles || Object.keys(STYLES)) : [a.style];
@@ -270,6 +295,8 @@ function main() {
       jobs.push({ style, dir, recordFile, line, scene, who, call, hash, out, take, todo: a.force || !fresh });
     }
   }
+  const unshot = items.filter(({ line }) => { const e = identities.shots[line.id]; return !e || (typeof e === "string" ? e : e.shot) === line.text; });
+  if (unshot.length) console.log(`warning: ${unshot.length} of ${items.length} panels use their visual line as the shot (${unshot.slice(0, 8).map((x) => x.line.id).join(", ")}${unshot.length > 8 ? ", ..." : ""}); write each one in panels/shots.json`);
   const todo = jobs.filter((j) => j.todo);
   console.log(`${jobs.length} panels (${styles.join(", ")}, ${a.aspect}); ${todo.length} to draw, about ${Math.round(todo.length * 2)} min on MOSS`);
   for (const j of todo.slice(0, 50)) console.log(`  ${j.style}/${j.line.id} ${j.call.tool} seed ${j.call.args.seed}${j.who.length ? ` [${j.who.join(", ")}]` : ""}`);
