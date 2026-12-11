@@ -70,9 +70,9 @@ Ask before generating anything; it takes the user's machine time or money. Then:
 
 Engines, from the bible's `production`:
 
-- **ComfyUI on the user's machine** (the Compy-z13 Windows machine): load the user's image or video workflow, put the prompt text and the reference images into its inputs, and run it. Ask which workflow to use the first time. Untested from this skill so far; say so when you use it.
+- **ComfyUI on the user's machine** (the Compy-z13 Windows machine): for start frames and sheets, call the Skill tool with `gen-media` and name the job (realistic keeper, quick draft, anime); it runs a tested ComfyUI workflow. For realistic frames the user likes to compare MOSS-Image and Z-Image Turbo on the same prompt and seed, so offer both for the storyboard. For video, ask which ComfyUI workflow to use the first time; no video workflow is tested yet, so say so when you use it.
 - **Cloud**: call the Skill tool with `gen-media`, giving it the shot's prompt file, its start frame and references, its seconds, aspect and fps.
-- **MOSS** for start frames: call the Skill tool with `moss-image`. It takes no reference images, so likeness comes from the constants and a fixed seed.
+- **MOSS on a Mac** for start frames: call the Skill tool with `moss-image`. It takes no reference images, so likeness comes from the constants and a fixed seed. Through ComfyUI, the `moss-image-edit` workflow does take a reference sheet, but it held identity only partly in tests; keep the constants in the prompt either way.
 - **Decide later**: stop after step 5 and hand over the prompts.
 
 ## Report

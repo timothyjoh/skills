@@ -2,7 +2,7 @@
 
 `gen-media` decides which engine makes a picture or clip that code cannot draw (a photoreal product shot, a person, a place, a detailed 3D render, live-action video, voice, music), runs it, checks the result, and saves each file with a line in `assets/generated/media.jsonl` recording the engine, model, prompt and cost.
 
-The defining constraint is the order. Free and local first: [moss-image](./moss-image.md) for still images and [narrate](./narrate.md) or [tts-voice](./tts-voice.md) for voice, and ComfyUI for images and video when it runs on your own GPU machine (not yet tested from this skill). Paid services only when the free engine cannot do the job or you ask for one, and then always in the same order: [kie.ai](https://kie.ai), then [poyo.ai](https://poyo.ai), then [fal.ai](https://fal.ai), using the first one you have set up.
+The defining constraint is the order. Free and local first: [moss-image](./moss-image.md) for still images and [narrate](./narrate.md) or [tts-voice](./tts-voice.md) for voice, and ComfyUI when it runs on your own GPU machine: tested workflows for MOSS-Image, Z-Image Turbo and an anime model, run by a bundled script, and video workflows you name (not yet tested). Paid services only when the free engine cannot do the job or you ask for one, and then always in the same order: [kie.ai](https://kie.ai), then [poyo.ai](https://poyo.ai), then [fal.ai](https://fal.ai), using the first one you have set up.
 
 ## When to reach for it
 
@@ -22,6 +22,9 @@ None for the free route beyond moss-image's own setup. Each paid service is set 
 
 **Why not Higgsfield, as in the video this design set is based on?**
 Its free credits do not apply through its MCP or CLI, so every agent call needs a paid plan. kie.ai, poyo.ai and fal.ai charge per call through official agent tooling.
+
+**How does it use ComfyUI?**
+Through `scripts/comfyui-run.mjs` and the workflows in `comfyui/workflows/`, tested on a Windows machine with ComfyUI 0.46. The script fills the nodes titled POSITIVE, NEGATIVE, LATENT, SAMPLER, SAVE and REFERENCE, queues the job, waits and saves the image; it never clears the queue. In a blind test MOSS-Image beat Z-Image Turbo on every realistic sheet and frame but took five times as long, so Z-Image drafts and MOSS renders keepers; the anime model is for manga and anime only. The README beside the workflows has the settings, timings and test results, and how to add your own workflow.
 
 **Does it ask before spending credits?**
 No. It reports the provider, the model and the cost the provider gave after each run. It moves to a paid service only when the free one cannot do the job or you asked for one.

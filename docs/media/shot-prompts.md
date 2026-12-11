@@ -31,7 +31,7 @@ Any. The prompts are plain text in a shape that suits long single shots, and the
 Your choice per film: the video model (`in-video`), separate voices from [storytime](./storytime.md) laid over the clip (`dubbed`), or nobody. Dubbed voices need the mouths to match afterwards.
 
 **Has it run on ComfyUI?**
-Not yet. It writes the prompts and the manifest for any engine. Running ComfyUI on the Compy-z13 Windows machine is untested.
+For stills, yes: start frames and sheets go through [gen-media](./gen-media.md)'s tested ComfyUI workflows (MOSS-Image, Z-Image Turbo, an anime model) on the Compy-z13 Windows machine. Video through ComfyUI is not tested yet.
 
 ## It's working if
 

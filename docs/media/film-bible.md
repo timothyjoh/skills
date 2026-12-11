@@ -40,10 +40,10 @@ The skill asks at most one question before drafting: when your idea has no clear
 A film or painter's name in a prompt pulls the model toward copying that look. The bible records what you take from each influence in plain words ("dry, muted colour and one figure small against a plain building"), and the builder warns when a name leaks into a prompt field.
 
 **Can I cast a real person?**
-Yes, from a photograph, with their agreement recorded in the bible. It needs an image engine that takes reference images. Local MOSS does not, so a photo cast goes through ComfyUI or a cloud engine.
+Yes, from a photograph, with their agreement recorded in the bible. It needs an image engine that takes reference images. The Mac MOSS skill does not, so a photo cast goes through ComfyUI's MOSS edit workflow (in [gen-media](./gen-media.md)) or a cloud engine.
 
 **Does it work on Windows?**
-The bible itself is plain JSON and a Node script, so yes. The image engine it names is another matter: MOSS and ComfyUI for stills on a Windows machine have not been tested yet.
+The bible itself is plain JSON and a Node script, so yes. Stills on the Windows machine run through ComfyUI with gen-media's tested workflows (MOSS-Image, Z-Image Turbo, an anime model); video through ComfyUI is not tested yet.
 
 **Which video engine does it use?**
 None. The bible records your engines, or "decide later". The shot stages read them from there.

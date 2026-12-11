@@ -48,7 +48,7 @@ Then lock the look so it survives dozens of generations:
 - `outfits`: one sentence each naming top, bottom, shoes and accessories with colours. Costumes obey the palette: the accent colour belongs to one thing in the world, so keep it off clothes unless the costume is that thing.
 - What a character is, the prompt must say plainly. A machine body is written as a body, not as clothing ("Her body is moulded metal plating. She wears no clothing."), or models dress it and filters stumble on it. A creature that must not look like a real animal says "clearly a machine, never a real animal". Put such phrases in `never`.
 - `constant`: one line under 40 words that every shot prompt carries ("same man, about 40, round wire-rimmed glasses, short grey beard, charcoal waterproof jacket").
-- `casting`: `invented`, or `photo` when the user casts a real person from a photograph. Cast a real person only with their agreement, and record who agreed and when in `consent`. A photo cast needs an image engine that takes reference images; local MOSS does not.
+- `casting`: `invented`, or `photo` when the user casts a real person from a photograph. Cast a real person only with their agreement, and record who agreed and when in `consent`. A photo cast needs an image engine that takes reference images: not the Mac `moss-image` skill, but the ComfyUI `moss-image-edit` workflow in `gen-media` or a cloud engine.
 
 ## 4. World
 
@@ -82,7 +82,7 @@ Work rough to fine: a first pass with blocks of story, then detail. Do not polis
 
 Record the engines the user will use, each with `engine` and `where` (`local` or `cloud`), or `{"engine": "decide later"}`. Ask only if the user has not said and the choice changes what you write.
 
-- Image: local `moss-image` (its MCP tools or its script), ComfyUI on the user's machine, or a cloud service through `gen-media`. Record the one the user will run. Untested so far: MOSS and ComfyUI for stills on a Windows machine (the user's Compy-z13); say so in the report when the bible names that setup.
+- Image: local `moss-image` on a Mac (its MCP tools or its script), ComfyUI on the user's machine through `gen-media` (tested workflows for MOSS-Image, Z-Image Turbo and a manga and anime model), or a cloud service through `gen-media`. Record the one the user will run. For a stylized film, note the look: manga and anime suit the anime model; western cartoon and a 3D animated-feature look suit Z-Image Turbo.
 - Voice: local `tts-voice` (Chatterbox), with `voice-kit` references, unless the video engine will speak the lines.
 - Video: name it when the user does: ComfyUI on the user's machine, or a cloud service through `gen-media`. Otherwise "decide later".
 - `format`: aspect, fps and resolution; 16:9, 24 fps, 1080p unless the user says otherwise.

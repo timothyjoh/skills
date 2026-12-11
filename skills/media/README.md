@@ -15,7 +15,7 @@ Reachable only when you type them; they orchestrate.
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
 - **[narrate](./narrate/SKILL.md)**: Turn a script into a voiceover WAV with exact word timings, beats and caption pages (local Kokoro voice, whisper.cpp alignment). `explainer-video` and `product-demo` use it.
-- **[gen-media](./gen-media/SKILL.md)**: Route a request for a generated image, product shot, video clip, voice or music: free local first (`moss-image`, `narrate`), then paid in a fixed order, kie.ai, poyo.ai, fal.ai.
+- **[gen-media](./gen-media/SKILL.md)**: Route a request for a generated image, product shot, video clip, voice or music: free local first (`moss-image`, `narrate`, tested ComfyUI workflows for MOSS-Image, Z-Image Turbo and anime on your own GPU machine), then paid in a fixed order, kie.ai, poyo.ai, fal.ai.
 - **[narrate-doc](./narrate-doc/SKILL.md)**: Turn Markdown, HTML (Notion exports included), Word or PDF into a narrated page: local Kokoro TTS, the paragraph being read is highlighted, the document's comments are read in other voices, and the listener adds comments that export as Markdown.
 - **[storytime](./storytime/SKILL.md)**: Render a story as a multi-voice MP3: tag the prose by speaker, cast a local voice per character, stitch with ffmpeg. Also voices a `screenplay` story folder with `voice-kit` references into chapter MP3s and `timeline.json`. Depends on `tts-voice` beside it.
 - **[browser-tour](./browser-tour/SKILL.md)**: Drive Claude-in-Chrome through a narrated, pausing tour: research, product wizard, plan narration, or post-implementation demo. Optional audio via `tts-voice` beside it.
