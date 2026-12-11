@@ -14,6 +14,8 @@ The images in `refs/` were made with this skill and are used only as style refer
 - `python3` (standard library only).
 - One image route: T3 Code with a `codex` provider, or the `codex` CLI signed in (its built-in image generation needs no API key), or a ChatGPT account for the copy-paste route.
 
+GPT Image 2 (behind all three routes) is still the best model for this style. When images must be made locally, MOSS-Image is adequate: it gets about 70% of the look, sent the prompt from `scripts/nosepilot.py prompt` with `--refs 0` (see "Local engines" in [NOTES.md](NOTES.md)).
+
 ## Layouts
 
 | Layout | Use for |

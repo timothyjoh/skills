@@ -27,7 +27,10 @@ Options set the number of style references (up to 6 for page, 6 for spot, 7 for 
 ## Common questions
 
 **Which image model does it use?**
-The built-in image generation tool in Codex, through your ChatGPT sign-in. Codex does not say which model that tool runs.
+The built-in image generation tool in Codex, through your ChatGPT sign-in, which runs GPT Image 2. It is still the best model for this style.
+
+**Can I make these images locally?**
+Yes, with MOSS-Image (see [moss-image](./moss-image.md)): it gets about 70% of the look, with big varied noses and skewed panels, but shapes come out faceted rather than clean cut paper. Z-Image Turbo is faster but puts the same nose on every face. The Illustrious models stay anime line art. The comparison is in the skill's `NOTES.md`.
 
 **Why did a monster I did not ask for appear?**
 A creature the prompt leaves vague is filled in from the style references (with the book pages, a walrus kept appearing). Name every creature in the subject.

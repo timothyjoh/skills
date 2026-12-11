@@ -28,6 +28,19 @@ Tuning ran on 2026-12-03 in eight rounds plus a character run (the images are ke
 | Outlines or gradients appear | Regenerate; it is usually a one-off |
 | Codex pads or resizes the PNG | Take the original from `~/.codex/generated_images/<session>/` |
 
+## Local engines
+
+On 2026-12-11 the round 8 prompt was run on four local ComfyUI models: 12 new subjects (4 per layout), seed 777, text only with no reference images. Z-Image Turbo and MOSS-Image got the `scripts/nosepilot.py prompt --refs 0` text; WAI-Illustrious v8 and Illustrious-XL v2 got a tag translation of it. Scored by eye against `refs/`, out of 20:
+
+| Engine | Score | Per image | What it does |
+|---|---|---|---|
+| MOSS-Image | 16.0 | about 170 s | The only one with the real look: skewed panels, fragment close-ups, a floating figure, big noses that differ, closed or dot eyes. Shapes come out faceted like low-poly instead of clean cut paper, spots get extra figures, and warm pages reuse one panel layout. |
+| Z-Image Turbo | 12.8 | about 38 s | Cleanest flat tones and right palettes, but one carrot nose and round eyes on every face, pages become grids of repeated heads, spots get cone-headed extras. |
+| WAI-Illustrious v8 | 8.8 | about 35 s | Stays outlined anime line art; pages on black come out light. |
+| Illustrious-XL v2 | 6.0 | about 62 s | Outlined, often loses the subject. |
+
+Tim's verdict: GPT Image 2 is still the best model for this skill. For local-only generation MOSS-Image is adequate, at about 70% of the look. Untried: MOSS with the style refs through its edit workflow, and "one figure group only" in spot subjects.
+
 ## References
 
 Rounds 1 to 8 used pages from the book as `refs/`. On 2026-12-10 they were replaced with nine images from rounds 6 to 8 (listed in [refs/SOURCE.md](refs/SOURCE.md)). If later images drift from the look, try `--refs 0` to see whether the references or the prompt cause it.
