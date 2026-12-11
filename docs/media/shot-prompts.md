@@ -31,7 +31,7 @@ Any. The prompts are plain text in a shape that suits long single shots, and the
 Your choice per film: the video model (`in-video`), separate voices from [storytime](./storytime.md) laid over the clip (`dubbed`), or nobody. Dubbed voices need the mouths to match afterwards.
 
 **Has it run on ComfyUI?**
-For stills, yes: start frames and sheets go through [gen-media](./gen-media.md)'s tested ComfyUI workflows (MOSS-Image, Z-Image Turbo, an anime model) on the Compy-z13 Windows machine. Video through ComfyUI is not tested yet.
+For stills, yes: start frames and sheets go through [gen-media](./gen-media.md)'s tested ComfyUI workflows (MOSS-Image, Z-Image Turbo, an anime model) on the Compy-z13 Windows machine. Video too: a tested MiniMax H3 workflow turns each start frame into a 5 second clip with sound, about 25 minutes per clip on that machine. In the first five clips two were good, two usable with small faults, and one broke in its last second when the light flared.
 
 ## It's working if
 

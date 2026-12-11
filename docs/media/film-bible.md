@@ -43,7 +43,7 @@ A film or painter's name in a prompt pulls the model toward copying that look. T
 Yes, from a photograph, with their agreement recorded in the bible. It needs an image engine that takes reference images. The Mac MOSS skill does not, so a photo cast goes through ComfyUI's MOSS edit workflow (in [gen-media](./gen-media.md)) or a cloud engine.
 
 **Does it work on Windows?**
-The bible itself is plain JSON and a Node script, so yes. Stills on the Windows machine run through ComfyUI with gen-media's tested workflows (MOSS-Image, Z-Image Turbo, an anime model); video through ComfyUI is not tested yet.
+The bible itself is plain JSON and a Node script, so yes. Stills on the Windows machine run through ComfyUI with gen-media's tested workflows (MOSS-Image, Z-Image Turbo, an anime model); video runs through a tested MiniMax H3 workflow that turns each start frame into a 5 second clip.
 
 **Which video engine does it use?**
 None. The bible records your engines, or "decide later". The shot stages read them from there.

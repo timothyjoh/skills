@@ -74,10 +74,21 @@ export function coverage(want, got) {
 // Word-level whisper output: drop empty and [BLANK_AUDIO] segments, and pull in the
 // start of a word that "began" in a long silence (whisper times it from the last
 // segment boundary).
+// Whisper stretches a word over the silence before it, and sometimes several words in a
+// row. A stretched word keeps its end and gets half a second; the words stretched before
+// it are packed in just ahead of it, 0.3 s each.
 export function tidyWords(segments) {
-  return segments
-    .filter((s) => s.text && !/^\[.*\]$/.test(s.text.trim()))
-    .map((s) => (s.end - s.start > 1.5 && !/\s/.test(s.text.trim()) ? { ...s, start: s.end - 0.5 } : s));
+  const words = segments.filter((s) => s.text && !/^\[.*\]$/.test(s.text.trim())).map((s) => ({ ...s }));
+  const stretched = (s) => s.end - s.start > 1.5 && !/\s/.test(s.text.trim());
+  for (let i = 0; i < words.length; i++) {
+    if (!stretched(words[i]) || (i + 1 < words.length && stretched(words[i + 1]))) continue;
+    words[i].start = words[i].end - 0.5;
+    for (let k = i - 1; k >= 0 && stretched(words[k]); k--) {
+      words[k].end = words[k + 1].start;
+      words[k].start = words[k].end - 0.3;
+    }
+  }
+  return words;
 }
 
 // For each expected line, the tightest window of consecutive segments that holds the

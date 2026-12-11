@@ -63,6 +63,15 @@ test("word-level transcripts give each line its real start", () => {
   assert.equal(line.heard, "then they'll see this");
 });
 
+test("several stretched words in a row are packed in before the line's first real word", () => {
+  // From a real cut: the line starts at about 5.9 s, the shot at 5.2 s.
+  const srt = "1\n00:00:00,030 --> 00:00:02,340\n 40\n\n2\n00:00:02,340 --> 00:00:04,290\n years\n\n3\n00:00:04,290 --> 00:00:06,150\n of\n\n4\n00:00:06,150 --> 00:00:07,540\n nights,\n\n5\n00:00:07,540 --> 00:00:07,730\n every\n";
+  const words = tidyWords(parseSrt(srt));
+  assert.deepEqual(words.map((w) => Number(w.start.toFixed(2))), [5.05, 5.35, 5.65, 6.15, 7.54]);
+  const [line] = matchLines([{ id: "L1", speaker: "MARA", text: "Forty years of nights. Every one." }], words);
+  assert.equal(line.at, "0:05.4");
+});
+
 test("expected lines come from shots.json when there is no story.json", () => {
   const dir = mkdtempSync(join(tmpdir(), "cut-review-"));
   mkdirSync(join(dir, "shots"));
