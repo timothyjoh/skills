@@ -9,6 +9,8 @@ Tested API-format workflows for a local ComfyUI server, run with [`../scripts/co
 | `workflows/z-image-turbo.api.json` | `z_image_turbo_int8_convrot.safetensors` (diffusion_models), `qwen_3_4b.safetensors` (text_encoders), `ae.safetensors` (vae) | Quick realistic drafts, western cartoon, 3D animated-feature look | 1344x768 | 8 | 1 | res_multistep / simple | 30 to 34 (16 images), 42 in the runner check | POSITIVE, NEGATIVE, LATENT, SAMPLER, SAVE |
 | `workflows/z-image-turbo-distill-lora.api.json` | the three Z-Image files above, plus `z_image_turbo_distill_patch_lora_bf16.safetensors` (loras) | Only as a base for stacking another Z-Image Turbo LoRA | 1344x768 | 8 | 1 | res_multistep / simple | 35 to 43 (4 images), not run in the runner check | POSITIVE, NEGATIVE, LATENT, SAMPLER, SAVE |
 | `workflows/illustrious-anime.api.json` | `WAI-NSFW-illustrious-v8.0.safetensors` (checkpoints) | Manga and anime looks only | 1344x768 | 28 | 6 | euler_ancestral / normal | 32 to 46 (12 images), 40 in the runner check | POSITIVE, NEGATIVE, LATENT, SAMPLER, SAVE |
+| `workflows/minimax-h3-i2v.api.json` | MiniMax H3 fp8, its 48 GB text encoder, video and audio VAEs, turbo 4-step LoRA (list below) | A 5 second clip with sound from one start frame | 1344x768, 124 frames | 4 | none | res_multistep / simple | 1440 to 1585 per clip (5 clips), 676 at 960x544 | REFERENCE, POSITIVE, LATENT, SAMPLER, SAVE |
+| `workflows/minimax-h3-i2v-20step.api.json` | the MiniMax H3 files above without the LoRA | The same, with less brightening; for faces and lit close-ups | 608x352 to 960x544, 124 frames | 20 | none | res_multistep / simple | 929 at 608x352 (1 clip) | REFERENCE, POSITIVE, LATENT, SAMPLER, SAVE |
 
 ## MOSS-Image (`moss-image.api.json`)
 
@@ -57,6 +59,53 @@ Base negative:
 
 Known limits: prompt following is weak (in 16 scenes neither Illustrious checkpoint drew the woman polishing the lighthouse lens), turnarounds come out as three views rather than four, WAI often adds a floating black ribbon with eye shapes that a negative did not remove, and the tag `blender (medium)` is read literally (a kitchen blender appeared).
 
+## MiniMax H3 image to video (`minimax-h3-i2v.api.json`)
+
+It turns one start frame into a 5 second clip with sound: 1344x768, 124 frames at 24 fps (5.17 s), h264 video with AAC audio in an .mp4. Built from the ComfyUI template `video_minimax_h3_i2v` (ComfyUI 0.46, templates 0.11.109) and tested on 2026-12-11.
+
+Model files (ComfyUI folder):
+
+| File | Folder | Size |
+|---|---|---|
+| `minimax_h3_fl2va_pruned_fp8_scaled.safetensors` | diffusion_models | 19.5 GB |
+| `qwen3vl_32b_minimax_h3_bf16.safetensors` | text_encoders | 48.0 GB |
+| `minimax_h3_video_vae_fp16.safetensors` | vae | 4.9 GB |
+| `minimax_h3_audio_vae_fp32.safetensors` | vae | 0.6 GB |
+| `minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors` | loras | 1.8 GB |
+
+The template names smaller files (an int8 model, an nvfp4 text encoder, an int8 video VAE). These are the files on Compy-z13, so the workflow names them. All come from the Comfy-Org/MiniMax-H3 repository on Hugging Face.
+
+Graph: UNETLoader, then the turbo LoRA at 1.0, then BasicScheduler (simple, 4 steps) and BasicGuider. There is no CFG and no negative prompt, as in the template. MiniMaxH3ImageToVideo takes the prompt, the start frame and the size, and gives the conditioning and an empty video and audio latent. SamplerCustomAdvanced uses res_multistep and RandomNoise. VAEDecode and VAEDecodeAudio feed CreateVideo at 24 fps, and SaveVideo writes mp4 with h264. The template's own default is 20 steps without the LoRA; with the LoRA it uses the LoRA's step count.
+
+Titled nodes:
+
+- POSITIVE: a PrimitiveStringMultiline that feeds the prompt (the runner sets its `value`).
+- REFERENCE: the LoadImage for the start frame. The node stretches it to the clip size, so give it a 16:9 frame for 16:9.
+- LATENT: the MiniMaxH3ImageToVideo node. It holds `width`, `height` and `length`. `--frames` sets `length`. Lengths snap up to 17k+5 frames at 24 fps: 39 is 1.6 s, 73 is 3 s, 124 is 5.2 s.
+- SAMPLER: the RandomNoise node (`noise_seed`).
+- SAVE: SaveVideo. The runner downloads the .mp4 to `--out`.
+
+There is no NEGATIVE node, because the model takes none.
+
+Time and memory on Compy-z13 (Radeon 8060S, 128 GB unified memory, ROCm), with a Z-Image job sharing the server:
+
+| Size | Frames | Seconds per clip | Note |
+|---|---|---|---|
+| 1344x768 | 124 | 1440 to 1585 (5 clips) | 4 steps at about 270 s each, plus the text encoder and decode |
+| 960x544 | 124 | 676 (2 clips) | the size to use when 15 minutes is the limit |
+| 608x352 | 39 | 135 (1 clip) | a quick check that the graph runs |
+
+GPU memory peaked at about 77 GB, and system RAM reached 117 to 123.5 of 124 GB. The 48 GB text encoder is most of that. Close other big jobs before a run.
+
+Test (5 start frames from the MOSS-Image bake-off, seed 11, prompts that describe motion only):
+
+- The first frame matched the still in all 5 clips, and faces held for at least the first 4 seconds.
+- Good: a man listening to a radio (eyes narrow, face holds, camera still) and two people at a table (the logbook slides across, he looks down at it).
+- Usable with faults: a woman wiping a lens (her cloth splits into two, one in each hand), and waves on rocks (big real spray, but the beam does not sweep; it swells into a flare).
+- Failed: a close-up with a tear (the tear and the set jaw work, then in the last second the light flares orange and the face changes). 960x544 gave the same failure.
+- Clips tend to get brighter over time: mean brightness rose 24 percent in the radio clip, 2.6 times in the waves clip, and doubled in the last second of the tear clip. Avoid prompt words like "pulses" or "flickers" for light, and check the last second of every clip.
+- The turbo LoRA adds to the brightening. The tear clip at 608x352, 124 frames, same seed: with the LoRA (4 steps, 260 s) brightness rose 35 percent; without it (20 steps, the template default, 929 s) it rose 7 percent, with the same motion and the same face. `minimax-h3-i2v-20step.api.json` is that graph without the LoRA. It is about 3.6 times slower, so use it at 960x544 or below for faces and lit close-ups.
+
 ## Run one
 
 ComfyUI must be running (default `http://127.0.0.1:8188`, or set `COMFYUI_URL` or pass `--url`) with the model files above in its model folders. Node 20, no packages.
@@ -68,13 +117,17 @@ node skills/media/gen-media/scripts/comfyui-run.mjs skills/media/gen-media/comfy
 
 node skills/media/gen-media/scripts/comfyui-run.mjs skills/media/gen-media/comfyui/workflows/moss-image-edit.api.json \
   --image sheet.png --prompt "Keep this exact woman: ... She stands on a wet pier at night." --out pier.png
+
+node skills/media/gen-media/scripts/comfyui-run.mjs skills/media/gen-media/comfyui/workflows/minimax-h3-i2v.api.json \
+  --image start-frame.png --prompt "Waves crash over the black rocks and spray rises. Slow push in." \
+  --seed 11 --width 960 --height 544 --frames 124 --out waves.mp4 --timeout 3600
 ```
 
-Options: `--negative`, `--seed`, `--width` and `--height`, `--image` (uploaded to `/upload/image` and put in the REFERENCE node), `--timeout` in seconds (default 1800), `--log` to append one JSON line per image. The runner queues the job and waits; it never interrupts or clears the server's queue, so a busy server just means a longer wait.
+Options: `--negative`, `--seed`, `--width` and `--height`, `--frames` (the `length` of a video LATENT node), `--image` (uploaded to `/upload/image` and put in the REFERENCE node), `--timeout` in seconds (default 1800), `--log` to append one JSON line per image. The runner queues the job and waits; it never interrupts or clears the server's queue, so a busy server just means a longer wait.
 
 ## Add a workflow
 
 1. Build and test the graph in the ComfyUI editor.
-2. Set the title (right-click a node, Title) of the nodes the runner fills: POSITIVE and NEGATIVE on the text encoders, LATENT on the empty latent, SAMPLER on the KSampler (it sets `seed` or `noise_seed`), SAVE on SaveImage, and REFERENCE on a LoadImage if the workflow takes an input image. Each title must appear once. A workflow only needs the titles for the options you will pass.
+2. Set the title (right-click a node, Title) of the nodes the runner fills: POSITIVE and NEGATIVE on the text encoders, LATENT on the empty latent, SAMPLER on the KSampler (it sets `seed` or `noise_seed`), SAVE on SaveImage or SaveVideo, and REFERENCE on a LoadImage if the workflow takes an input image. When one node holds both the prompt and the size (as in video workflows), feed the prompt from a string primitive titled POSITIVE and title the node LATENT. Each title must appear once. A workflow only needs the titles for the options you will pass.
 3. Export with Save (API) and save it here as `<name>.api.json`. Keep model file names; take out anything tied to one machine or person (absolute paths, user names, keys, private prompts).
 4. Run it once with the runner and look at the output, then add a row to the table above with its model files, settings and measured seconds.

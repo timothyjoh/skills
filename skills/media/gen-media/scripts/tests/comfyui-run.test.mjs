@@ -35,6 +35,22 @@ test("names the missing title, and a noise_seed sampler works", () => {
   assert.throws(() => findNode(two, "POSITIVE"), /2 nodes titled POSITIVE/);
 });
 
+test("video workflow: prompt in a string primitive, frames on the LATENT node, video picked from SAVE", () => {
+  const vid = {
+    "7": { class_type: "PrimitiveStringMultiline", inputs: { value: "old" }, _meta: { title: "POSITIVE" } },
+    "8": { class_type: "MiniMaxH3ImageToVideo", inputs: { prompt: ["7", 0], width: 1344, height: 768, length: 124 }, _meta: { title: "LATENT" } },
+    "17": { class_type: "SaveVideo", inputs: { filename_prefix: "video/x" }, _meta: { title: "SAVE" } },
+  };
+  const wf = applyInputs(vid, { prompt: "waves crash", width: 960, height: 544, frames: 73 });
+  assert.equal(wf["7"].inputs.value, "waves crash");
+  assert.deepEqual(wf["8"].inputs.prompt, ["7", 0], "the link to the primitive stays");
+  assert.deepEqual([wf["8"].inputs.width, wf["8"].inputs.height, wf["8"].inputs.length], [960, 544, 73]);
+  assert.throws(() => applyInputs(WF, { frames: 73 }), /LATENT has no length input/);
+  assert.equal(parseArgs(["wf.json", "--frames", "73", "--out", "a.mp4"]).frames, 73);
+  const entry = { outputs: { "17": { images: [{ filename: "x_00001_.mp4", subfolder: "video", type: "output" }], animated: [true] } } };
+  assert.equal(pickImage(entry, "17").filename, "x_00001_.mp4");
+});
+
 test("arguments and the saved image", () => {
   const o = parseArgs(["wf.json", "--prompt", "p", "--seed", "7", "--out", "a.png"]);
   assert.equal(o.seed, 7);

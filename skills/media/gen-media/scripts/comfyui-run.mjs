@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Runs one ComfyUI API-format workflow with a new prompt, seed, size and optional
-// reference image, waits for it, and saves the image.
+// reference image, waits for it, and saves the image or video.
 // Usage: node comfyui-run.mjs <workflow.api.json> --prompt "..." --out out.png
-//          [--negative "..."] [--seed N] [--width W --height H] [--image ref.png]
+//          [--negative "..."] [--seed N] [--width W --height H] [--frames N] [--image ref.png]
 //          [--url http://127.0.0.1:8188] [--timeout 1800] [--log media.jsonl]
 // Nodes are found by their title (_meta.title): POSITIVE, NEGATIVE, LATENT, SAMPLER,
-// SAVE, and REFERENCE for a LoadImage node. The server URL can also come from COMFYUI_URL.
+// SAVE, and REFERENCE for a LoadImage node. A text node may be a string primitive (input
+// "value"). --frames sets the LATENT node's "length" in a video workflow.
+// The server URL can also come from COMFYUI_URL.
 // It never interrupts or clears the server's queue.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -27,7 +29,7 @@ function need(workflow, title, why) {
 }
 
 function setText(node, text, title) {
-  const key = ["text", "prompt", "positive", "negative"].find((k) => typeof node.inputs[k] === "string");
+  const key = ["text", "prompt", "positive", "negative", "value"].find((k) => typeof node.inputs[k] === "string");
   if (!key) throw new Error(`node ${title} has no text input to set`);
   node.inputs[key] = text;
 }
@@ -41,6 +43,11 @@ export function applyInputs(workflow, o) {
     const n = need(wf, "LATENT", "--width and --height");
     if (o.width !== undefined) n.inputs.width = o.width;
     if (o.height !== undefined) n.inputs.height = o.height;
+  }
+  if (o.frames !== undefined) {
+    const n = need(wf, "LATENT", "--frames");
+    if (!("length" in n.inputs)) throw new Error("node LATENT has no length input, so it is not a video latent");
+    n.inputs.length = o.frames;
   }
   if (o.seed !== undefined) {
     const n = need(wf, "SAMPLER", "--seed");
@@ -63,7 +70,7 @@ export function pickImage(entry, saveId) {
 
 export function parseArgs(argv) {
   const o = { url: process.env.COMFYUI_URL || "http://127.0.0.1:8188", timeout: 1800 };
-  const nums = new Set(["seed", "width", "height", "timeout"]);
+  const nums = new Set(["seed", "width", "height", "frames", "timeout"]);
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -76,7 +83,7 @@ export function parseArgs(argv) {
     else throw new Error(`unknown option ${a}`);
   }
   o.workflow = pos[0];
-  if (!o.workflow || !o.out) throw new Error("usage: comfyui-run.mjs <workflow.api.json> --prompt \"...\" --out out.png [--negative ...] [--seed N] [--width W --height H] [--image ref.png] [--url ...] [--timeout s] [--log media.jsonl]");
+  if (!o.workflow || !o.out) throw new Error("usage: comfyui-run.mjs <workflow.api.json> --prompt \"...\" --out out.png [--negative ...] [--seed N] [--width W --height H] [--frames N] [--image ref.png] [--url ...] [--timeout s] [--log media.jsonl]");
   return o;
 }
 
@@ -98,7 +105,7 @@ export async function run(o, log = console.log) {
     image = up.subfolder ? `${up.subfolder}/${up.name}` : up.name;
   }
   const prefix = `gen-media/${basename(o.out).replace(/\.[^.]+$/, "")}`;
-  const wf = applyInputs(workflow, { prompt: o.prompt, negative: o.negative, seed: o.seed, width: o.width, height: o.height, image, prefix: findNode(workflow, "SAVE") ? prefix : undefined });
+  const wf = applyInputs(workflow, { prompt: o.prompt, negative: o.negative, seed: o.seed, width: o.width, height: o.height, frames: o.frames, image, prefix: findNode(workflow, "SAVE") ? prefix : undefined });
   const started = Date.now();
   const queued = await (await call(`${base}/prompt`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: wf, client_id: randomUUID() }) })).json();
   if (!queued.prompt_id) throw new Error(`ComfyUI did not queue the workflow: ${JSON.stringify(queued.node_errors || queued.error || queued)}`);
@@ -114,12 +121,12 @@ export async function run(o, log = console.log) {
     if (entry && entry.status && entry.status.completed) {
       const save = findNode(wf, "SAVE");
       const img = pickImage(entry, save && save.id);
-      if (!img) throw new Error("the workflow finished but saved no image");
+      if (!img) throw new Error("the workflow finished but saved no image or video");
       const q = new URLSearchParams({ filename: img.filename, subfolder: img.subfolder || "", type: img.type || "output" });
       const bytes = Buffer.from(await (await call(`${base}/view?${q}`)).arrayBuffer());
       writeFileSync(o.out, bytes);
       const seconds = Number(((Date.now() - started) / 1000).toFixed(1));
-      const record = { file: o.out, engine: "comfyui", model: basename(o.workflow).replace(/\.api\.json$|\.json$/, ""), prompt: o.prompt ?? null, negative: o.negative ?? null, input_images: o.image ? [o.image] : [], seed: o.seed ?? null, width: o.width ?? null, height: o.height ?? null, seconds, cost: "local", at: new Date().toISOString() };
+      const record = { file: o.out, engine: "comfyui", model: basename(o.workflow).replace(/\.api\.json$|\.json$/, ""), prompt: o.prompt ?? null, negative: o.negative ?? null, input_images: o.image ? [o.image] : [], seed: o.seed ?? null, width: o.width ?? null, height: o.height ?? null, frames: o.frames ?? null, seconds, cost: "local", at: new Date().toISOString() };
       if (o.log) appendFileSync(o.log, JSON.stringify(record) + "\n");
       log(JSON.stringify(record));
       return record;
