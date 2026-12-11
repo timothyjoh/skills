@@ -29,9 +29,17 @@ const NO_TEXT = "No text, no lettering, no caption boxes, no speech bubbles, no 
 // A line that says what a sign or card reads needs that writing, so the sign clause is dropped.
 const NO_TEXT_BUT_SIGNS = "No other text, no caption boxes, no speech bubbles, no logos.";
 const noText = (line) => (/\bread(s|ing)?\b/i.test(line.text) ? NO_TEXT_BUT_SIGNS : NO_TEXT);
-// Without a count MOSS sometimes draws a lone character twice.
-const COUNT = ["No people in the picture.", "Only one person in the picture.", "Exactly two people in the picture."];
-export const countSentence = (n) => COUNT[n] ?? "";
+// Without a count MOSS sometimes draws a lone character twice. The count names who is in the
+// picture: "two people" with a cat in the shot drew two men and two cats.
+export const countSentence = (names) =>
+  names.length === 0 ? "No people in the picture."
+  : names.length === 1 ? `Only ${names[0]} in the picture, drawn once.`
+  : names.length === 2 ? `Only ${names[0]} and ${names[1]} in the picture, each drawn once.`
+  : "";
+// Characters who touch (one held, carried, on a shoulder) cannot sit in two separate layout boxes:
+// each box drew its own copy of the held one.
+const TOUCH = /\b(?:clutch\w*|clamp\w*|cradl\w*|cling\w*|hold(?:s|ing)?|carr(?:y|ies|ying)|hug(?:s|ging)?|shoulders?|lap|in (?:his|her|their) (?:\w+ )?arms|bit(?:es|ing)|hands \w+ an? )\b/i;
+export const touching = (text) => TOUCH.test(text);
 const SIZE = { "16:9": [1344, 768], "9:16": [768, 1344] };
 
 const wearsSentence = /\s*(?:He|She|They|It) wears?\b[^.]*\./g;
@@ -121,10 +129,11 @@ export function panelCall(story, scene, line, kit, style, aspect = "16:9") {
   const action = readable(line.text, kit);
   const seed = who.length ? identities[who[0]].seed : seedOf(line.id);
   const [w, h] = SIZE[aspect];
-  if (who.length === 2) {
+  const names = who.map((cid) => identities[cid].name);
+  if (who.length === 2 && !touching(line.text)) {
     const boxes = aspect === "16:9" ? [[120, 120, 620, 768], [720, 100, 1240, 768]] : [[24, 380, 400, 1344], [368, 360, 744, 1344]];
     return { who, call: { tool: "generate_layout_image", args: {
-      caption: `${st.before}. ${cap(where)}. ${countSentence(2)} ${action} ${cap(st.after)}. ${noText(line)}`,
+      caption: `${st.before}. ${cap(where)}. ${countSentence(names)} ${action} ${cap(st.after)}. ${noText(line)}`,
       width: w, height: h, seed,
       items: [
         { label: "object", caption: cap(where), box: [0, 0, w, h] },
@@ -135,7 +144,7 @@ export function panelCall(story, scene, line, kit, style, aspect = "16:9") {
   }
   const people = who.map((cid) => id(cid)).join(" ");
   // The count goes before the action: at the end it lost to "dynamic framing" and a figure was drawn twice.
-  const prompt = `${st.before}. ${cap(where)}. ${countSentence(who.length)} ${action} ${people} ${cap(st.after)}. ${noText(line)}`.replace(/\s+/g, " ");
+  const prompt = `${st.before}. ${cap(where)}. ${countSentence(names)} ${action} ${people} ${cap(st.after)}. ${noText(line)}`.replace(/\s+/g, " ");
   return { who, call: { tool: "generate_image", args: { prompt, aspect_ratio: aspect, size: "large", seed } } };
 }
 
@@ -174,6 +183,7 @@ function parseArgs(argv) {
     if (["--style", "--scene", "--chapter", "--aspect", "--quality"].includes(k)) a[k.slice(2)] = argv[++i];
     else if (k === "--styles") a.styles = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--refresh") a.refresh = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
+    else if (k === "--accept") a.accept = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--reseed") a.reseed = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--trial") a.trial = true;
     else if (k === "--init") a.init = true;
@@ -200,7 +210,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;ma
 function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help || !a.folder) {
-    console.log("Usage: node story-panels.mjs <story-folder> (--init | --refresh slug[,slug] | --trial --scene S01 | --style NAME [--chapter C01 | --scene S01]) [--aspect 16:9|9:16] [--quality draft|standard|high] [--force] [--dry-run]");
+    console.log("Usage: node story-panels.mjs <story-folder> (--init | --refresh slug[,slug] | --trial --scene S01 | --style NAME [--chapter C01 | --scene S01]) [--aspect 16:9|9:16] [--quality draft|standard|high] [--reseed L0010,..] [--accept L0010,..] [--force] [--dry-run]");
     process.exit(a.help ? 0 : 2);
   }
   const folder = resolve(a.folder);
@@ -238,6 +248,7 @@ function main() {
   const items = visualLines(story, { scene: a.scene, chapter: a.chapter, chapters });
   if (!items.length) { console.error("no visual lines in that selection"); process.exit(2); }
   if (a.reseed && a.reseed.some((id) => !items.some((x) => x.line.id === id))) { console.error("--reseed names a line outside this selection"); process.exit(2); }
+  if (a.accept && a.accept.some((id) => !items.some((x) => x.line.id === id))) { console.error("--accept names a line outside this selection"); process.exit(2); }
 
   const suffix = a.aspect === "9:16" ? "-vertical" : "";
   const jobs = [];
@@ -253,7 +264,9 @@ function main() {
       if (a.quality !== "standard") call.args.quality = a.quality;
       const hash = createHash("sha1").update(JSON.stringify(call)).digest("hex").slice(0, 12);
       const out = join(dir, `${line.id}.png`);
-      const fresh = existsSync(out) && record[line.id]?.hash === hash;
+      // --accept keeps a panel you checked when only the prompt wording changed: it is stamped
+      // with the new prompt instead of drawn again.
+      const fresh = existsSync(out) && (record[line.id]?.hash === hash || !!a.accept?.includes(line.id));
       jobs.push({ style, dir, recordFile, line, scene, who, call, hash, out, take, todo: a.force || !fresh });
     }
   }

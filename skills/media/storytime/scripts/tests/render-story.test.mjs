@@ -82,3 +82,31 @@ test("a remade reference changes the hash of the lines that use it", () => {
   const b = jobsFor(story(), kits, { audioDir: "/a", stamp: () => "120:2" }).jobs.find((j) => j.id === "L0020");
   assert.notEqual(a.hash, b.hash);
 });
+
+test("a render stopped partway keeps the clips it finished", async () => {
+  const { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, chmodSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "storytime-stop-"));
+  writeFileSync(join(dir, "story.json"), JSON.stringify(story()));
+  writeFileSync(join(dir, "chapters.json"), JSON.stringify({ chapters: [{ id: "C01", first_line: "L0010", last_line: "L0070" }] }));
+  // A stand-in for tts-voice: writes the first clip, then stops as if killed.
+  const tts = join(dir, "fake-tts.cjs");
+  writeFileSync(tts, `#!/usr/bin/env node
+const fs = require("node:fs");
+const jobs = fs.readFileSync(process.argv[3], "utf8").trim().split("\\n").map((x) => JSON.parse(x));
+fs.appendFileSync(${JSON.stringify(join(dir, "calls.log"))}, jobs.length + "\\n");
+if (process.env.WRITE_ONE) { fs.mkdirSync(require("node:path").dirname(jobs[0].out), { recursive: true }); fs.writeFileSync(jobs[0].out, "clip"); }
+process.exit(1);
+`);
+  chmodSync(tts, 0o755);
+  const run = (env) => spawnSync(process.execPath, [new URL("../render-story.mjs", import.meta.url).pathname, dir, "--fallback-voice", "default", "--cpu"],
+    { env: { ...process.env, STORYTIME_TTS: tts, ...env }, encoding: "utf8" });
+  run({ WRITE_ONE: "1" });
+  const clips = readdirSync(join(dir, "audio", "lines"));
+  assert.equal(clips.length, 1);
+  run({});
+  assert.ok(existsSync(join(dir, "audio", "lines", clips[0])), "the finished clip was deleted as changed");
+  assert.deepEqual(readFileSync(join(dir, "calls.log"), "utf8").trim().split("\n").map(Number), [4, 3]);
+});

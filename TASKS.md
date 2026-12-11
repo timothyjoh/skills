@@ -37,9 +37,13 @@ DCC run log (story folder `~/wrk/stories/dcc/`, draft files in `~/wrk/stories/dc
 - [x] voice-kit: 18 references, 7 voices, 10 to 16 s each.
 - [x] Fixed in story-panels: a first name shared by several characters put all of them in every panel that used the word; an ID with an underscore never matched. Tests added; changeset.
 - [x] Found: visual lines that describe a character ("the cat") instead of naming them get no identity in the panel. Rewrote 40 visual lines to name characters by ID. Orchestrator and screenplay SKILL: visual lines must name every cast character by ID.
-- [ ] storytime: 508 lines (~9 s each), running with --verify
-- [ ] story-panels cinematic: 62 panels, running alongside the audio
-- [ ] story-player
+- [x] storytime bug found: the first render hit the 2-hour background limit at 480 of 508 clips; the rerun deleted all 480 as changed, because the manifest was written only at the end. Fixed (hashes recorded before the batch; tts-voice writes clip then renames), test fails without the fix; changeset
+- [x] storytime: 508 clips in 5135 s (about 10 s per line), 12 chapter MP3s, 52.8 min total; verify 499/508 heard as written. 6 likely real misses redone with new seeds: 503/508 after. Left after two tries: L0850 (a name heard as a rhyming word) and L5670 (two words heard as one); the other 3 are whisper spelling only (an abbreviation, a made-up word, a plural). Player rebuilt
+- [x] story-panels cinematic: 62 panels drawn. Review: 22 failed (a held animal drawn twice from two layout boxes; "two people" in the count drew a second man beside an animal; unnamed "a cat" drew a random cat; floating game text lettered as gibberish; a neon sign in the setting lettered with character names)
+- [x] Fixed in story-panels: count sentence names who is in the picture; touching characters share one prompt; `--accept` keeps checked panels after a wording change. Test and changeset. Story side: named the animal by ID, reworded floating text as blank light, sign in the setting made wordless
+- [x] Redrew the 22: 12 passed. The other 10 still had one extra copy of a character after two seeds; 8 fixed with edit_image masks, 1 kept from the first draw (a stray fur patch), 1 keeps a faint ghost of a second cat. First mask pass missed because one-character panels are 1024x576 and layout panels 1344x768; noted in story-panels SKILL.md
+- [ ] Orchestrator idea: after drawing, a review pass that lists panels with a doubled character before the human sees them; MOSS doubles figures often when one character is held by another
+- [x] story-player: built, 12 chapter pages; headless screenshot of C01 checked
 
 Build order:
 - [x] Shared format: `skills/writing/screenplay/references/story-format.md` (story.json is the truth; scenes live inside it; line IDs in steps of 10; emotion + intensity; casting-options.json schema; project.json sketched)

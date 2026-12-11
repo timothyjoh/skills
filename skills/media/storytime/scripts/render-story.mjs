@@ -209,6 +209,10 @@ function main() {
   if (todo.length) {
     const tts = process.env.STORYTIME_TTS || join(HERE, "..", "..", "tts-voice", "scripts", "tts-voice.sh");
     if (!existsSync(tts)) { console.error(`error: tts-voice.sh not found at ${tts}. Install tts-voice beside storytime, or set STORYTIME_TTS.`); process.exit(3); }
+    // Record each clip's hash before rendering: a run that is stopped partway keeps the clips it
+    // finished, instead of the next run deleting them as changed.
+    for (const j of todo) manifest.lines[j.id] = { hash: j.hash, take: takes[j.id] || 0, speaker: j.speaker, emotion: j.emotion };
+    writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
     const jobsFile = join(audioDir, "jobs.jsonl");
     writeFileSync(jobsFile, todo.map((j) => JSON.stringify({ text: j.text, out: j.out, ref: j.ref, exaggeration: j.exaggeration, cfg_weight: j.cfg_weight, temperature: j.temperature, seed: j.seed })).join("\n") + "\n");
     const started = Date.now();

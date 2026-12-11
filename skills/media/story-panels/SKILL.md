@@ -62,7 +62,7 @@ node <skill-folder>/scripts/story-panels.mjs stories/<slug> --style cinematic --
 
 Panels go to `panels/<style>/<line-id>.png` (`panels/<style>-vertical/` for 9:16) with `panels.json` recording each panel's call and seed. A panel is drawn again only when its prompt changes (an edited identity, setting or line) or with `--force`. `--dry-run` lists what would be drawn and prints the first prompt; `--quality draft` is about 25% faster.
 
-A line naming one character uses that character's seed; two characters get a layout image with one box each, so their traits do not swap. Three or more share one prompt and may blend; keep such visual lines to a group seen from a distance.
+A line naming one character uses that character's seed; two characters get a layout image with one box each, so their traits do not swap. Two characters who touch (one held, carried or on a shoulder) share one prompt instead, because two boxes draw the held one twice. Every prompt names who is in the picture and says to draw each once. Name an animal character by ID in the visual line too; "a cat" draws a random cat. Three or more share one prompt and may blend; keep such visual lines to a group seen from a distance.
 
 ## 4. Check the panels
 
@@ -72,7 +72,7 @@ Open each chapter's panels in order (or the player, once built) and check:
 - Each character matches the identity and the scene's outfit; a haircut shows after it happens, not before.
 - No text, captions or speech bubbles crept in.
 
-To fix one panel, edit its visual line in `story.json` (rebuild the screenplay) or the identity, then rerun; only changed panels are drawn. For a panel that is right except one area, use `moss-image`'s `edit_image` with a mask box and save over the file. After two failed tries, keep the best and name the defect in the report.
+To fix one panel, edit its visual line in `story.json` (rebuild the screenplay) or the identity, then rerun; only changed panels are drawn. `--reseed L0550,L1010` draws those panels again with a new seed (a doubled figure, a wrong pose). When a change to a setting or to this script rewords prompts for panels you already checked, `--accept` with their line IDs keeps those images and records the new prompt, so only the rest are drawn. For a panel that is right except one area (most often an extra copy of a character), use `moss-image`'s `edit_image` with a mask box and save over the file. Mask boxes are in the panel's own pixels, and panel sizes differ (a one-character panel is 1024x576, a layout panel 1344x768), so read the size first. Pass `max_side` equal to the panel's width, or the edit comes back smaller. Describe the masked area as empty background; keep the box off faces, or the face is repainted too. After two failed tries, keep the best and name the defect in the report.
 
 ## Report
 

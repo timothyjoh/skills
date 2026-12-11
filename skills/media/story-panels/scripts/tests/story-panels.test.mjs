@@ -56,9 +56,8 @@ test("one character: generate_image with style, setting, names and the scene out
   const { call } = panelCall(s, s.scenes[0], s.scenes[0].lines[0], kit, "comic");
   assert.equal(call.tool, "generate_image");
   assert.equal(call.args.seed, kit.characters.ROSA.seed);
-  assert.match(call.args.prompt, /^Bold American comic art illustration\. Indoors, vance bakery, day\. Only one person in the picture\. Rosa Vance counts coins/);
+  assert.match(call.args.prompt, /^Bold American comic art illustration\. Indoors, vance bakery, day\. Only Rosa Vance in the picture, drawn once\. Rosa Vance counts coins/);
   assert.match(call.args.prompt, /She wears a blue dress\./);
-  assert.match(call.args.prompt, /Only one person in the picture\./);
   assert.match(call.args.prompt, /no caption boxes/);
   const empty = panelCall(s, s.scenes[0], s.scenes[0].lines[2], kit, "comic").call;
   assert.match(empty.args.prompt, /no signs with writing/);
@@ -88,6 +87,20 @@ test("two characters: a layout image with one box each, and the look's own base"
   assert.doesNotMatch(rosa.caption, /Long red hair/);
   assert.match(rosa.caption, /hair cut short/);
   assert.match(rosa.caption, /^Rosa Vance: Hazel eyes\. /, "the name once, then the hair-free base");
+});
+
+test("two characters who touch share one prompt, and the count names them", () => {
+  const s = story();
+  const kit = initIdentities(s);
+  const apart = panelCall(s, s.scenes[1], s.scenes[1].lines[0], kit, "comic").call;
+  assert.match(apart.args.caption, /Only Rosa Vance and Theo Vance in the picture, each drawn once\./);
+  const held = panelCall(s, s.scenes[1], { id: "L0050", kind: "visual", text: "Theo carries ROSA in his arms." }, kit, "comic").call;
+  assert.equal(held.tool, "generate_image", "two boxes drew the held one twice");
+  assert.match(held.args.prompt, /Only Rosa Vance and Theo Vance in the picture, each drawn once\./);
+  assert.match(held.args.prompt, /Hazel eyes/);
+  assert.match(held.args.prompt, /gray overcoat/);
+  for (const t of ["ROSA sits on Theo's shoulder.", "Theo clutches ROSA to his chest.", "ROSA hands Theo a letter."])
+    assert.equal(panelCall(s, s.scenes[1], { id: "L0060", kind: "visual", text: t }, kit, "comic").call.tool, "generate_image", t);
 });
 
 test("selection by scene or chapter, and gaps over a minute", () => {

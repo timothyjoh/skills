@@ -85,10 +85,16 @@ def main():
             if j["out"].endswith(".mp3"):
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                     ta.save(tmp.name, wav, model.sr)
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, j["out"]], check=True)
+                part = j["out"][:-4] + ".part.mp3"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, part], check=True)
+                os.replace(part, j["out"])
                 os.unlink(tmp.name)
             else:
-                ta.save(j["out"], wav, model.sr)
+                # Write beside the target and rename, so a stopped batch never leaves half a clip
+                # that the next run would skip as finished.
+                part = j["out"][:-4] + ".part.wav"
+                ta.save(part, wav, model.sr)
+                os.replace(part, j["out"])
             print(json.dumps({"out": j["out"], "status": "done", "audio_s": round(wav.shape[-1] / model.sr, 2),
                               "render_s": round(time.time() - started, 1)}), file=report, flush=True)
         except Exception as e:  # report and keep going; the batch can be rerun to retry
