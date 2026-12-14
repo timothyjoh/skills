@@ -93,7 +93,7 @@ class VoiceLibrary(unittest.TestCase):
         args = argparse.Namespace(wav=src, source="recorded", voice="Grandpa", emotion="warm", trim=11.0,
                                   language="en-us", gender="male", age=None, accent=None, description=None,
                                   origin="Tim's recording, with consent", license=None, script=None,
-                                  tag=["gravelly"], force=False)
+                                  tag=["gravelly"], force=False, lang=None)
         vl.cmd_add(args)
         out = os.path.join(self.root, "recorded", "Grandpa", "warm.wav")
         with wave.open(out, "rb") as w:
@@ -104,6 +104,50 @@ class VoiceLibrary(unittest.TestCase):
         self.assertEqual(c["references"]["warm"]["seconds"], 11.0)
         with self.assertRaises(SystemExit):  # exists, no --force
             vl.cmd_add(args)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_add_in_another_language_goes_to_its_subfolder(self):
+        src = os.path.join(self.root, "..", os.path.basename(self.root) + "-ja.wav")
+        silent_wav(src, 10.0)
+        self.addCleanup(os.remove, src)
+        args = argparse.Namespace(wav=src, source="inworld", voice="Luna", emotion="neutral", trim=None,
+                                  language=None, gender=None, age=None, accent=None, description=None,
+                                  origin="test", license=None, script=None, tag=None, force=False, lang="ja-JP")
+        vl.cmd_add(args)
+        out = os.path.join(self.root, "inworld", "Luna", "ja", "neutral.wav")
+        self.assertTrue(os.path.exists(out))
+        self.assertEqual(vl.read_card(os.path.dirname(out))["language"], "ja-JP")
+        self.assertEqual(vl.resolve("Luna", lang="ja"), out)
+
+    def test_language_subfolders_list_and_resolve(self):
+        luna = os.path.join(self.root, "inworld", "Luna")
+        silent_wav(os.path.join(luna, "ja", "neutral.wav"))
+        silent_wav(os.path.join(luna, "ja", "happy.wav"))
+        card(os.path.join(luna, "ja"), source="inworld", voice="Luna", language="ja-jp")
+        silent_wav(os.path.join(luna, "script-1a2b3c4d", "neutral.wav"))  # custom script: not listed
+        entries = [v for v in vl.scan() if v["voice"] == "Luna" and v["source"] == "inworld"]
+        self.assertEqual([v["id"] for v in entries], ["inworld/Luna", "inworld/Luna/ja"])
+        ja = entries[1]
+        self.assertEqual((ja["lang"], ja["language"], ja["gender"]), ("ja", "ja-jp", "female"))  # gender from the voice card
+        self.assertEqual(sorted(ja["references"]), ["happy", "neutral"])
+        # No language: the voice folder, as before. A language: its folder, or the voice folder when it speaks it.
+        self.assertTrue(vl.resolve("Luna").endswith(os.path.join("Luna", "neutral.wav")))
+        self.assertTrue(vl.resolve("Luna", "happy", lang="ja").endswith(os.path.join("Luna", "ja", "happy.wav")))
+        self.assertTrue(vl.resolve("inworld/Luna/ja", "happy").endswith(os.path.join("ja", "happy.wav")))
+        self.assertTrue(vl.resolve("Luna", "sad", lang="en-US").endswith(os.path.join("Luna", "sad.wav")))
+        with self.assertRaises(SystemExit):
+            vl.resolve("Luna", "happy")  # only the Japanese folder has happy
+        with self.assertRaises(SystemExit):
+            vl.resolve("Luna", lang="es")
+        pick = lambda **kw: [v["id"] for v in vl.scan() if vl.matches(v, filters(**kw))]
+        self.assertEqual(pick(lang="ja"), ["inworld/Luna/ja"])
+
+    def test_voice_with_only_a_language_folder(self):
+        silent_wav(os.path.join(self.root, "inworld", "Hina", "ja", "neutral.wav"))
+        self.assertIn("inworld/Hina/ja", [v["id"] for v in vl.scan()])
+        with self.assertRaises(SystemExit):
+            vl.resolve("Hina")
+        self.assertTrue(vl.resolve("Hina", lang="ja").endswith(os.path.join("Hina", "ja", "neutral.wav")))
 
 
 if __name__ == "__main__":

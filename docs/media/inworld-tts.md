@@ -38,7 +38,7 @@ Inworld removed it. On 2026-11-29 the refresh found 305 new voices and 7 removed
 The library already had it, which is the point. A reference is remade only when its recipe changes (another model, or new steering for that emotion) or when you pass `--force`, for example after you disliked a take.
 
 **Does it work for other languages?**
-Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly.
+Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly. Any voice, a Japanese one included, can still read the English reference script for Chatterbox. `--reference Hina --language ja` keeps the same references in Japanese, in the voice's `ja/` folder, for when a project needs them; English and Japanese have built-in scripts, and another language needs a `--script` once.
 
 **Can it use the 1.5 models?**
 Yes, with `--model inworld-tts-1.5-max` or `inworld-tts-1.5-mini`, but Inworld has deprecated them. `--model inworld-tts-2-flash` is the cheaper, faster option; it ignores instructions and still plays sounds.

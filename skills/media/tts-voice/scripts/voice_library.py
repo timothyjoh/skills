@@ -4,6 +4,7 @@
 Layout (root: $VOICE_LIBRARY, default ~/.config/voice-kit):
   <source>/<voice>/<emotion>.wav     mono 24 kHz, about 10 s
   <source>/<voice>/voice.json        the voice's card (format: references/voice-library.md)
+  <source>/<voice>/<lang>/           the same voice in another language (ja, es): WAVs and its own card
   <dir>/<name>.wav                   flat legacy folders such as _supercuts: neutral only, no card
 
 Makers write cards (the inworld-tts skill, or `add` here); this script only lists, resolves
@@ -14,12 +15,22 @@ import argparse
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import wave
 
 CARD = "voice.json"
+
+# A language subfolder is a lower-case BCP-47 primary subtag (ja, es, yue); script-<hash>
+# folders and anything else are not scanned.
+LANG_DIR = re.compile(r"^[a-z]{2,3}$")
+
+
+def lang_key(tag):
+    """Primary language subtag, lower case: en-US and en_us are both en."""
+    return (tag or "").replace("_", "-").split("-")[0].lower()
 
 
 def die(msg, code=1):
@@ -71,26 +82,51 @@ def scan(root=None):
             if name.endswith(".wav") and os.path.isfile(p):
                 voice = name[:-4]
                 voice = voice[:-9] if voice.endswith("-supercut") else voice
-                voices.append({"source": source, "voice": voice, "flat": True, "tags": [],
+                voices.append({"source": source, "voice": voice, "id": f"{source}/{voice}", "flat": True, "tags": [],
                                "references": {"neutral": {"path": p, "seconds": wav_seconds(p)}}})
         for voice in sorted(os.listdir(sdir)):
             vdir = os.path.join(sdir, voice)
             if not os.path.isdir(vdir):
                 continue
-            card = read_card(vdir)
-            refs = {}
-            for name in sorted(os.listdir(vdir)):
-                if name.endswith(".wav") and not name.endswith(".part.wav"):
-                    e = name[:-4]
-                    entry = (card.get("references") or {}).get(e) or {}
-                    p = os.path.join(vdir, name)
-                    refs[e] = {**entry, "path": p, "seconds": entry.get("seconds") or wav_seconds(p)}
-            if not refs:
-                continue
-            voices.append({**{k: v for k, v in card.items() if k != "references"},
-                           "source": source, "voice": voice, "tags": card.get("tags") or [],
-                           "references": refs})
+            top = folder_entry(source, voice, vdir)
+            if top:
+                voices.append(top)
+            for lang in sorted(os.listdir(vdir)):
+                if LANG_DIR.match(lang) and os.path.isdir(os.path.join(vdir, lang)):
+                    sub = folder_entry(source, voice, os.path.join(vdir, lang), lang, parent=top or read_card(vdir))
+                    if sub:
+                        voices.append(sub)
     return voices
+
+
+def folder_entry(source, voice, folder, lang=None, parent=None):
+    """One library entry: a voice folder, or one of its language subfolders (lang set).
+
+    A language folder inherits the voice's card fields (gender, tags) and overrides them
+    with its own card; its language defaults to the folder name.
+    """
+    card = read_card(folder)
+    refs = {}
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".wav") and not name.endswith(".part.wav"):
+            e = name[:-4]
+            entry = (card.get("references") or {}).get(e) or {}
+            p = os.path.join(folder, name)
+            refs[e] = {**entry, "path": p, "seconds": entry.get("seconds") or wav_seconds(p)}
+    if not refs:
+        return None
+    keep = ("references", "native_language", "script", "id")
+    base = {k: v for k, v in (parent or {}).items() if k not in keep} if lang else {}
+    out = {**base, **{k: v for k, v in card.items() if k != "references"}, "source": source, "voice": voice}
+    if lang:
+        out["lang"] = lang
+        out.setdefault("language", lang)
+        if lang_key(out["language"]) != lang:
+            out["language"] = lang
+    out["id"] = "/".join([source, voice] + ([lang] if lang else []))
+    out["tags"] = out.get("tags") or []
+    out["references"] = refs
+    return out
 
 
 def matches(v, args):
@@ -120,7 +156,7 @@ def cmd_list(args):
     else:
         for v in voices:
             meta = " ".join(x for x in [v.get("language"), (v.get("gender") or "")[:1], v.get("age")] if x)
-            print(f"{v['source'] + '/' + v['voice']:28s} {meta:16s} {', '.join(v['references'])}"
+            print(f"{v.get('id') or v['source'] + '/' + v['voice']:28s} {meta:16s} {', '.join(v['references'])}"
                   + (f"  | {', '.join(v['tags'])}" if v["tags"] else ""))
             if args.long:
                 if v.get("description"):
@@ -131,14 +167,33 @@ def cmd_list(args):
     print(f"{len(voices)} voices, {n} references in {root_dir()}", file=sys.stderr)
 
 
-def resolve(name, emotion="neutral", source=None, voices=None):
-    """Path of a voice's reference. name is VOICE or SOURCE/VOICE; case-insensitive."""
-    if "/" in name and not source:
-        source, name = name.split("/", 1)
+def resolve(name, emotion="neutral", source=None, voices=None, lang=None):
+    """Path of a voice's reference. name is VOICE, SOURCE/VOICE or SOURCE/VOICE/LANG; case-insensitive.
+
+    Without lang, only the voice folder itself (and flat files) answer, as before languages
+    existed. With lang, an entry answers when its language has that primary subtag: the
+    voice folder for its own language (en for an English card), or a <lang>/ subfolder.
+    """
+    parts = name.split("/")
+    if len(parts) == 3:
+        source, name, lang = source or parts[0], parts[1], lang or parts[2]
+    elif len(parts) == 2 and not source:
+        source, name = parts
     hits = [v for v in (voices if voices is not None else scan())
             if v["voice"].lower() == name.lower() and (not source or v["source"].lower() == source.lower())]
     if not hits:
         die(f"no voice {name!r} in the library{' under ' + source if source else ''}; run list", 4)
+    if lang:
+        in_lang = [v for v in hits if lang_key(v.get("lang") or v.get("language")) == lang_key(lang)]
+        if not in_lang:
+            have = sorted({lang_key(v.get("lang") or v.get("language")) or "unknown" for v in hits})
+            die(f"{name} has no {lang} references (languages: {', '.join(have)}). Make them with their source "
+                f"(inworld-tts --reference {name} --language {lang_key(lang)} for Inworld voices)", 5)
+        hits = in_lang
+    else:
+        hits = [v for v in hits if not v.get("lang")]
+        if not hits:
+            die(f"{name} has references only in another language; pass --lang", 5)
     with_emotion = [v for v in hits if emotion in v["references"]]
     if not with_emotion:
         have = "; ".join(f"{v['source']}/{v['voice']}: {', '.join(v['references'])}" for v in hits)
@@ -152,7 +207,7 @@ def resolve(name, emotion="neutral", source=None, voices=None):
 
 
 def cmd_path(args):
-    print(resolve(args.name, args.emotion, args.source))
+    print(resolve(args.name, args.emotion, args.source, lang=args.lang))
 
 
 def cmd_add(args):
@@ -161,6 +216,10 @@ def cmd_add(args):
     if not shutil.which("ffmpeg"):
         die("ffmpeg is needed to add a reference (it converts to mono 24 kHz WAV)")
     folder = os.path.join(root_dir(), args.source, args.voice)
+    if args.lang and lang_key(args.lang) != lang_key(read_card(folder).get("language") or "en"):
+        # Another language than the voice folder's own: its own subfolder and card.
+        folder = os.path.join(folder, lang_key(args.lang))
+        args.language = args.language or args.lang
     out = os.path.join(folder, f"{args.emotion}.wav")
     if os.path.exists(out) and not args.force:
         die(f"{out} exists; pass --force to replace it", 3)
@@ -211,6 +270,7 @@ def main():
     pa.add_argument("name", help="VOICE or SOURCE/VOICE")
     pa.add_argument("--emotion", default="neutral")
     pa.add_argument("--source")
+    pa.add_argument("--lang", help="the references' language (ja, es); default the voice folder's own")
     pa.set_defaults(fn=cmd_path)
 
     ad = sub.add_parser("add", help="import a WAV or MP3 as a reference, with its card")
@@ -219,6 +279,7 @@ def main():
     ad.add_argument("--voice", required=True, help="the voice's name within that source")
     ad.add_argument("--emotion", default="neutral")
     ad.add_argument("--trim", type=float, help="keep only the first N seconds")
+    ad.add_argument("--lang", help="what the recording speaks, when not the voice's own language: kept in <voice>/<lang>/")
     for key in ("language", "gender", "age", "accent", "description", "origin", "license", "script"):
         ad.add_argument(f"--{key}")
     ad.add_argument("--tag", action="append")

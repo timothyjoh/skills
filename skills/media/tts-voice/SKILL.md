@@ -55,6 +55,8 @@ python3 scripts/voice_library.py add take3.wav --source recorded --voice Grandpa
 
 `--voice NAME` and `path NAME` match the voice name in any source, case-insensitive; name the source (`inworld/Luna`) when two sources have the same name. A missing emotion is an error that lists the emotions the voice has, rather than a silent fall back to another mood.
 
+A voice's references in another language sit in a subfolder named by the language (`inworld/Hina/ja/`), with their own card, and list as their own row (`inworld/Hina/ja`). A name without a language resolves to the voice folder itself, as always; `path Hina --lang ja` or `path inworld/Hina/ja` picks the subfolder, and `add --lang ja` files a recording there. The local Chatterbox model is English only, so other-language references are for other tools and retakes, not for `tts-voice.sh`.
+
 How voices get in:
 
 - **Inworld voices**: the `inworld-tts` skill makes them on first use (`inworld-tts.sh --reference Luna --emotion sad`), steered into each mood, and fills the card from its catalog. Never pre-make a whole catalog.

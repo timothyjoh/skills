@@ -10,6 +10,7 @@ Root: `$VOICE_LIBRARY`, default `~/.config/voice-kit` under the user's home on e
 <root>/
   <source>/<voice>/<emotion>.wav    one reference per mood
   <source>/<voice>/voice.json       the voice's card
+  <source>/<voice>/<lang>/          the same voice in another language: <emotion>.wav and its own voice.json
   <dir>/<name>.wav                  flat legacy folder (such as _supercuts): neutral only, no card
 ```
 
@@ -17,6 +18,7 @@ Root: `$VOICE_LIBRARY`, default `~/.config/voice-kit` under the user's home on e
 - `<voice>` is the source's own name or ID for the voice, as its engine spells it.
 - `<emotion>` is one of `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`, `whisper`, or another lower-case word a story uses. Every voice should have `neutral`.
 - WAVs are mono, 24 kHz, about 8 to 16 seconds of one speaker with no music or other voices. Chatterbox reads only about the first 10 seconds.
+- `<lang>` is a lower-case primary language subtag (`ja`, `es`, `yue`): the voice speaking a language other than the one its own folder's references speak. Its card has the same fields; fields it leaves out (gender, tags) come from the voice's card. Other subfolders, such as a maker's `script-<hash>/` for a custom script, are not cataloged.
 - Write a WAV to `<emotion>.wav.part.wav` first and rename it, so a half-written file is never read. The scanner skips `.part.wav`.
 
 ## voice.json
@@ -47,7 +49,8 @@ Root: `$VOICE_LIBRARY`, default `~/.config/voice-kit` under the user's home on e
 | Field | Required | Meaning |
 |---|---|---|
 | `version`, `source`, `voice` | yes | `source` and `voice` match the folder names. |
-| `language`, `gender`, `age`, `accent`, `tags`, `description` | no | What `list` filters and searches. `language` is a BCP-47 tag in lower case; `gender` is `male`, `female` or `neutral`. |
+| `language`, `gender`, `age`, `accent`, `tags`, `description` | no | What `list` filters and searches. `language` is what the references speak, a BCP-47 tag in lower case; `gender` is `male`, `female` or `neutral`. |
+| `native_language` | no | The voice's own language when its references speak another (a Japanese voice reading the English script). |
 | `origin` | strongly advised | Where the voice came from and, for a real person, that they agreed to be cloned. |
 | `license` | no | Terms that limit use, when known. |
 | `script` | no | The words the references read, when they all read the same script. |
@@ -57,5 +60,5 @@ A WAV without a card, or without an entry in `references`, still lists and resol
 
 ## Makers
 
-- `inworld-tts` writes `inworld/<VoiceId>/`, filling the card from its voice catalog and remaking a reference only when its recipe (model, steering, delivery) changed.
-- `voice_library.py add FILE --source S --voice V [--emotion E] [--trim N] [--origin ...]` imports any recording or another engine's output: it converts to mono 24 kHz, keeps the first N seconds if asked, and merges the card.
+- `inworld-tts` writes `inworld/<VoiceId>/` (English script) and, with `--language`, `inworld/<VoiceId>/<lang>/`, filling the card from its voice catalog and remaking a reference only when its recipe (model, steering, delivery) changed.
+- `voice_library.py add FILE --source S --voice V [--emotion E] [--lang L] [--trim N] [--origin ...]` imports any recording or another engine's output: it converts to mono 24 kHz, keeps the first N seconds if asked, and merges the card.

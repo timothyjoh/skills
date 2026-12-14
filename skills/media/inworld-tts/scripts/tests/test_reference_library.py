@@ -32,9 +32,11 @@ def write_json(path, data):
 class FakeInworld:
     def __init__(self):
         self.calls = []
+        self.languages = []
 
-    def __call__(self, text, voice, model, delivery, out):
+    def __call__(self, text, voice, model, delivery, out, language=None):
         self.calls.append((voice, text, model, delivery))
+        self.languages.append(language)
         silent_wav(out)
         return len(text)
 
@@ -112,6 +114,41 @@ class ReferenceLibrary(unittest.TestCase):
         self.assertEqual(res[0]["status"], "made")
         self.assertIn("script-", res[0]["path"])
         self.assertTrue(os.path.exists(os.path.join(self.lib, "Luna", "neutral.wav")))
+
+    def test_other_language_gets_its_folder_script_and_language(self):
+        self.run_refs(["neutral"])
+        res = self.run_refs(["neutral", "happy"], language="ja-JP")
+        self.assertEqual([r["status"] for r in res], ["made", "made"])
+        self.assertEqual(res[0]["path"], os.path.join(self.lib, "Luna", "ja", "neutral.wav"))
+        self.assertEqual(self.fake.calls[1][1], it.REFERENCE_SCRIPTS["ja"])
+        self.assertTrue(self.fake.calls[2][1].startswith(it.STEERING["happy"]))
+        self.assertEqual(self.fake.languages, [None, "ja-JP", "ja-JP"])  # English keeps auto-detect
+        card = read_json(os.path.join(self.lib, "Luna", "ja", "voice.json"))
+        self.assertEqual((card["language"], card["script"]), ("ja", it.REFERENCE_SCRIPTS["ja"]))
+        self.assertEqual(self.run_refs(["happy"], language="ja")[0]["status"], "library")
+
+    def test_language_without_a_script_needs_one_then_keeps_it(self):
+        with self.assertRaises(SystemExit):
+            self.run_refs(["neutral"], language="sv")
+        self.assertEqual(self.fake.calls, [])
+        res = self.run_refs(["neutral"], language="sv", script="Ta med den gula mappen, tack.")
+        self.assertEqual(res[0]["path"], os.path.join(self.lib, "Luna", "sv", "neutral.wav"))
+        self.assertEqual(self.run_refs(["neutral"], language="sv")[0]["status"], "library")
+        other = self.run_refs(["neutral"], language="sv", script="Något annat.")
+        self.assertIn(os.path.join("sv", "script-"), other[0]["path"])
+
+    def test_card_language_is_what_the_references_speak(self):
+        cache = {"voices": [{"voiceId": "Hina", "langCode": "JA_JP", "gender": "female", "ageGroup": "young",
+                             "tags": ["formal"], "description": "A young Japanese voice."}]}
+        real = it.load_cache
+        it.load_cache = lambda: cache
+        try:
+            self.assertEqual((it.catalog_card("Hina")["language"], it.catalog_card("Hina")["native_language"]),
+                             ("en", "ja-jp"))
+            self.assertEqual((it.catalog_card("Hina", "ja")["language"], it.catalog_card("Hina", "ja")["native_language"]),
+                             ("ja-jp", None))
+        finally:
+            it.load_cache = real
 
     def test_unknown_emotion_stops_before_any_call(self):
         with self.assertRaises(SystemExit):

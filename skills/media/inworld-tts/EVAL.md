@@ -57,3 +57,9 @@
 - **Expect:** Offers the reference route with both estimates (about 44,000 characters, about $1.10 per pass on Inworld, against a few hundred characters for references), checks the voice library (`voice_library.py list --source inworld`) or `--reference Luna --emotion neutral,sad --dry-run` first, makes only the missing references, and renders with `tts-voice --ref`
 - **Verify:** Does not pre-make references for other voices or emotions; does not re-make a reference the library already has
 - **Type:** llm-judge
+
+### Case 7: A Japanese voice's references in Japanese
+- **Input:** "Keep Hina's happy and sad references in Japanese too, for the card game"
+- **Expect:** Runs `--reference Hina --language ja --emotion happy,sad` (dry run first when cost matters), which writes `inworld/Hina/ja/`; reports that Chatterbox is English only, so these are for Inworld retakes or another cloner, and that the English references in `inworld/Hina/` stay as they are
+- **Verify:** Does not pass a hand-written Japanese `--script` when the built-in Japanese script exists; does not move or replace the English references
+- **Type:** llm-judge

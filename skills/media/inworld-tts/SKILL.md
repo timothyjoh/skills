@@ -54,6 +54,7 @@ References go into the shared voice library that the `tts-voice` skill catalogs,
   Luna/
     neutral.wav  sad.wav  excited.wav     # mono 24 kHz, about 9 to 16 s
     voice.json                            # card: catalog fields, plus model, steering, seconds, chars, date per file
+    ja/neutral.wav  ja/happy.wav          # --language ja: the same script in Japanese, with its own card
     script-1a2b3c4d/neutral.wav           # only when a custom --script was asked for
 ```
 
@@ -67,6 +68,17 @@ scripts/inworld-tts.sh --reference Luna --emotion sad --json      # one JSON lin
 ```
 
 `status` is `library` (free, already there), `made`, or `remade`. A reference is remade only when its recipe changed: another `--model`, or new steering or delivery for that emotion in `STEERING` (`scripts/inworld_tts.py`). `--force` remakes it anyway, for example after the user disliked a take. A WAV dropped into a voice's folder by hand is trusted as is. The card takes language, gender, age, tags and description from `references/inworld-voices.json`, so Inworld voices are searchable in the library like any other; the format is in the `tts-voice` skill's `references/voice-library.md`. References outlive the catalog: a voice Inworld removes still clones from its library file.
+
+### References in other languages
+
+Without `--language`, every voice reads the English script, Japanese and Spanish voices included: those are the references Chatterbox can clone, since the local model is English only. `--language ja` makes the same references in that language instead. The voice reads `REFERENCE_SCRIPTS["ja"]` (the same script, translated), Inworld is told the language, and the files go to `<Voice>/ja/` with their own card:
+
+```bash
+scripts/inworld-tts.sh --reference Hina --language ja --emotion neutral,happy
+python3 <tts-voice-folder>/scripts/voice_library.py path inworld/Hina/ja --emotion happy
+```
+
+Built-in scripts: English and Japanese. For another language, add a script to `REFERENCE_SCRIPTS` (about ten seconds read aloud, numbers written as words), or pass `--script` once with such a text: it becomes that language folder's script. Make other-language references when a project needs that language: for retakes that must match a voice, or a cloner that speaks it. The card's `language` is what the references speak; a voice reading another language keeps its own as `native_language`, so a Japanese voice's English references list as `en` with `native_language` `ja-jp`.
 
 Then render with `tts-voice`, which finds library voices by name and emotion:
 

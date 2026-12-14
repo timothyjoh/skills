@@ -377,6 +377,15 @@ REFERENCE_SCRIPT = (
     "Please bring the yellow folder, two pens, and your badge to the fourth floor. "
     "Did the train leave at a quarter past six, or seven? Thank you, I'll check the weather report.")
 
+# The same script in other languages, so a voice's references in each language compare.
+# References in another language live in <voice>/<lang>/ (the primary subtag: ja, es).
+# To add a language, add its script here: about ten seconds read aloud, numbers as words.
+REFERENCE_SCRIPTS = {
+    "en": REFERENCE_SCRIPT,
+    "ja": ("黄色いフォルダーと、ペンを二本、それから社員証を四階まで持ってきてください。"
+           "電車は六時十五分に出ましたか、それとも七時でしたか？ありがとうございます、天気予報を確認しておきますね。"),
+}
+
 # TTS-2 steering per emotion; neutral uses the stable delivery and no steering. Judged by
 # ear after Chatterbox cloning (Dec 2026): excited, sad, happy, angry, afraid and whisper
 # carry over; "[say warmly, with gentle affection]" sounded neutral, so warm is stronger.
@@ -399,24 +408,49 @@ def library_dir():
     return os.path.join(os.path.expanduser(os.environ.get("VOICE_LIBRARY") or "~/.config/voice-kit"), "inworld")
 
 
-def catalog_card(voice):
-    """Card fields for a voice from the shipped Inworld catalog, so the library can search them."""
+def lang_key(tag):
+    """The folder a language's references live in: its primary subtag, lower case. English is the voice folder."""
+    return (tag or "en").replace("_", "-").split("-")[0].lower()
+
+
+def catalog_card(voice, lang="en"):
+    """Card fields for a voice from the shipped Inworld catalog, so the library can search them.
+
+    language is what the references speak. A voice speaking a language other than its own
+    (a Japanese voice reading the English script) keeps its own as native_language.
+    """
     try:
         hit = next((v for v in load_cache()["voices"] if v["voiceId"] == voice), None)
     except SystemExit:
         hit = None
     if not hit:
-        return {}
-    return {"language": hit["langCode"].replace("_", "-").lower(), "gender": hit["gender"].lower() or None,
-            "age": hit["ageGroup"].lower() or None, "tags": hit["tags"], "description": hit["description"]}
+        return {"language": lang} if lang != "en" else {}
+    native = hit["langCode"].replace("_", "-").lower()
+    language = native if lang_key(native) == lang else lang
+    return {"language": language, "native_language": native if language != native else None,
+            "gender": hit["gender"].lower() or None, "age": hit["ageGroup"].lower() or None,
+            "tags": hit["tags"], "description": hit["description"]}
 
 
-def voice_dir(lib, voice, script=REFERENCE_SCRIPT):
-    # A custom script gets its own subfolder, so it never replaces the shared references.
-    base = os.path.join(lib, voice)
-    if script != REFERENCE_SCRIPT:
+def voice_dir(lib, voice, script=None, language=None):
+    """Where references for this voice, language and script live, and the script read there.
+
+    English references sit in the voice folder, other languages in <voice>/<lang>/. A
+    language folder reads its built-in script; for a language without one, the first
+    --script asked for becomes that folder's script. Any other custom script gets its own
+    script-<hash> subfolder, so it never replaces the shared references.
+    """
+    lang = lang_key(language)
+    base = os.path.join(lib, voice) if lang == "en" else os.path.join(lib, voice, lang)
+    home = REFERENCE_SCRIPTS.get(lang) or read_index(base).get("script")
+    if script is None:
+        if not home:
+            die(f"no built-in reference script for {lang!r}; pass --script with about ten seconds of neutral "
+                f"text in that language (it becomes {voice}/{lang}/'s script), or add one to REFERENCE_SCRIPTS")
+        script = home
+    if home and script != home:
         base = os.path.join(base, "script-" + hashlib.sha1(script.encode()).hexdigest()[:8])
-    return base
+    return base, script
 
 
 def reference_request(emotion, script=REFERENCE_SCRIPT):
@@ -459,7 +493,7 @@ def write_index(folder, index):
     os.replace(tmp, os.path.join(folder, CARD))
 
 
-def make_reference(text, voice, model, delivery, out):
+def make_reference(text, voice, model, delivery, out, language=None):
     """Synthesize text with Inworld and save it as mono 24 kHz WAV (Chatterbox's rate)."""
     if not shutil.which("ffmpeg"):
         die("ffmpeg is needed to make references (mono 24 kHz WAV); install it and retry")
@@ -467,7 +501,7 @@ def make_reference(text, voice, model, delivery, out):
         raw = os.path.join(tmp, "raw.wav")
         args = argparse.Namespace(format="wav", output=raw, speed=None, voice=voice, model=model,
                                   delivery=delivery if model.startswith("inworld-tts-2") else None,
-                                  language=None, reasoning=False, reasoning_context=None)
+                                  language=language, reasoning=False, reasoning_context=None)
         _, chars = synthesize(args, text)
         part = out + ".part.wav"
         r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ac", "1", "-ar", "24000", part],
@@ -478,17 +512,19 @@ def make_reference(text, voice, model, delivery, out):
     return chars
 
 
-def ensure_references(voice, emotions, model=DEFAULT_MODEL, script=REFERENCE_SCRIPT,
+def ensure_references(voice, emotions, model=DEFAULT_MODEL, script=None, language=None,
                       force=False, dry_run=False, lib=None, make=make_reference, emit=None):
     """Return one result per emotion, making only the references the library lacks.
 
-    Library hits are reported (through emit) before anything is made, so a failure at
-    Inworld, such as a missing key, still hands back every reference already on disk.
+    language picks the folder and the script (English when None). Library hits are
+    reported (through emit) before anything is made, so a failure at Inworld, such as a
+    missing key, still hands back every reference already on disk.
     """
     unknown = [e for e in emotions if e not in STEERING]
     if unknown:
         die(f"unknown emotion {', '.join(unknown)}; use one of {', '.join(STEERING)}")
-    folder = voice_dir(lib or library_dir(), voice, script)
+    lang = lang_key(language)
+    folder, script = voice_dir(lib or library_dir(), voice, script, language)
     card = read_index(folder)
     refs = card.get("references", {})
     emit = emit or (lambda r: None)
@@ -499,7 +535,7 @@ def ensure_references(voice, emotions, model=DEFAULT_MODEL, script=REFERENCE_SCR
         path = os.path.join(folder, f"{emotion}.wav")
         have = os.path.exists(path)
         entry = refs.get(emotion)
-        res = {"voice": voice, "emotion": emotion, "path": path, **want, "chars": u16(text)}
+        res = {"voice": voice, "language": lang, "emotion": emotion, "path": path, **want, "chars": u16(text)}
         if have and not force and is_current(entry, want):
             res.update(status="library", seconds=(entry or {}).get("seconds") or wav_seconds(path), chars=0)
         elif dry_run:
@@ -511,13 +547,15 @@ def ensure_references(voice, emotions, model=DEFAULT_MODEL, script=REFERENCE_SCR
         emit(res)
     for res, text, have in to_make:
         os.makedirs(folder, exist_ok=True)
-        billed = make(text, voice, model, res["delivery"], res["path"])
+        # English keeps auto-detect, as every reference made before languages existed did.
+        billed = make(text, voice, model, res["delivery"], res["path"],
+                      language=None if lang == "en" else (language or lang))
         seconds = wav_seconds(res["path"])
         refs[res["emotion"]] = {"file": f"{res['emotion']}.wav", "model": model, "steering": res["steering"],
                                 "delivery": res["delivery"], "seconds": seconds, "chars": billed,
                                 "made": datetime.date.today().isoformat()}
         # After every file, so an interrupted run keeps what it paid for.
-        card = {**catalog_card(voice), **{k: v for k, v in card.items() if k != "references"},
+        card = {**catalog_card(voice, lang), **{k: v for k, v in card.items() if k != "references"},
                 "version": 1, "source": "inworld", "voice": voice, "script": script,
                 "origin": "Inworld TTS system voice, synthesized by the inworld-tts skill", "references": refs}
         write_index(folder, {k: v for k, v in card.items() if v is not None})
@@ -536,9 +574,10 @@ def reference_command(args):
 
     def emit(r):
         print(json.dumps(r, ensure_ascii=False) if args.json else r["path"], flush=True)
-        print(f"{r['voice']}/{r['emotion']}: {notes[r['status']]}", file=sys.stderr)
+        where = r["voice"] if r["language"] == "en" else f"{r['voice']}/{r['language']}"
+        print(f"{where}/{r['emotion']}: {notes[r['status']]}", file=sys.stderr)
 
-    results = ensure_references(args.reference, emotions, args.model, args.script or REFERENCE_SCRIPT,
+    results = ensure_references(args.reference, emotions, args.model, args.script, args.language,
                                 force=args.force, dry_run=args.dry_run, emit=emit)
     cost = sum(r["chars"] for r in results if r["status"] != "library")
     verb = "would bill about" if args.dry_run else "billed"
@@ -555,7 +594,8 @@ def main():
     p.add_argument("--model", default=DEFAULT_MODEL, choices=MODELS, help=f"model (default {DEFAULT_MODEL})")
     p.add_argument("--delivery", choices=["stable", "balanced", "creative"], help="TTS-2 only; default balanced")
     p.add_argument("--speed", type=float, help="speaking rate 0.5 to 1.5 (default 1.0)")
-    p.add_argument("--language", help="BCP-47 tag such as en-GB; default auto-detect")
+    p.add_argument("--language", help="BCP-47 tag such as en-GB; default auto-detect. With --reference: the "
+                   "references' language (built-in scripts: " + ", ".join(REFERENCE_SCRIPTS) + "), kept in <voice>/<lang>/")
     p.add_argument("--reasoning", action="store_true", help="TTS-2 writes its own steering instruction")
     p.add_argument("--reasoning-context", help="scene or character notes for --reasoning (600 chars max)")
     p.add_argument("--format", choices=["mp3", "wav"], default="mp3")
@@ -576,7 +616,8 @@ def main():
     p.add_argument("--reference", metavar="VOICE",
                    help="print the library path of a Chatterbox reference for VOICE, making it first if missing")
     p.add_argument("--emotion", help="with --reference: comma-separated emotions (default neutral)")
-    p.add_argument("--script", help="with --reference: a custom script (kept in its own subfolder)")
+    p.add_argument("--script", help="with --reference: a custom script (kept in its own subfolder; for a "
+                   "--language without a built-in script, it becomes that language's script)")
     p.add_argument("--force", action="store_true", help="with --reference: remake even if the library has it")
     p.add_argument("--dry-run", action="store_true", help="with --reference: say what would be made, make nothing")
     args = p.parse_args()

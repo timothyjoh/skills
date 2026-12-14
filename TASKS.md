@@ -253,3 +253,14 @@ Decisions (Tim, 2026-12-10):
 - [x] Tim (Dec 11): Illustrious-XL v2.0 deleted from Compy-z13 (6.5 GB freed; WAI v8 is the only checkpoint now); no turnaround-wording retest; no more reference-image rounds
 - [x] On Compy-z13: video through ComfyUI (Dec 11). `minimax-h3-i2v` (4-step LoRA, about 25 min per 5 s clip at 1344x768, 11 at 960x544, nearly all 128 GB) and `minimax-h3-i2v-20step` (less brightening) in gen-media. 2 of 5 clips good, 2 usable, 1 failed in its last second (light flare)
 - [ ] Tim: watch `~/wrk/film-tests-from-compy/video/last-lamp/cut/last-lamp-v1.mp4` cold and add your notes (mouths, sound, pacing) before any regenerating
+
+# Voice library: language subfolders (2026-12-14)
+
+Tim: references in a voice's other languages go in `<source>/<voice>/<lang>/`, listed and resolved like any reference.
+- [x] inworld-tts: `--reference V --language ja` uses a built-in script per language, writes `<V>/ja/`, passes the language to Inworld; top-level card language is the script's language, `native_language` the voice's
+- [x] tts-voice voice_library.py: scan `<voice>/<lang>/`, list as `inworld/V/ja`, `path` takes `--lang` or SOURCE/VOICE/LANG; no `--lang` keeps the top-level folder
+- [x] Tests for both; run all voice tests
+- [x] Docs: voice-library.md, both SKILL.md files, docs/media pages, changeset
+- [x] Move the four `script-324a83ae/` Japanese sets to `ja/`; check they read as library hits
+- [x] boardfun docs/voices.md: new paths; commit docs/voices.md and docs/README.md
+- [x] Commit skills repo

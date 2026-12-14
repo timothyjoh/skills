@@ -26,6 +26,9 @@ Mostly with the reference: a reference recorded in an excited mood makes every l
 **How do I add a voice I recorded, or one from another TTS engine?**
 `python3 scripts/voice_library.py add take.wav --source recorded --voice Grandpa --origin "..."`. It converts the file to mono 24 kHz and writes the card. Add a recording made in a mood with `--emotion sad` and so on. Say in `--origin` where the voice came from, and for a real person that they agreed.
 
+**Where do a voice's recordings in another language go?**
+In a subfolder named by the language, such as `inworld/Hina/ja/`. `list` shows it as its own row, and `voice_library.py path Hina --lang ja` finds it. Chatterbox speaks English only, so these are kept for other tools and retakes.
+
 **Why does `--voice Luna` say it is ambiguous?**
 Two sources have a voice with that name. Name the source: `--voice inworld/Luna`.
 
