@@ -78,7 +78,7 @@ scripts/inworld-tts.sh --reference Hina --language ja --emotion neutral,happy
 python3 <tts-voice-folder>/scripts/voice_library.py path inworld/Hina/ja --emotion happy
 ```
 
-Built-in scripts: English and Japanese. For another language, add a script to `REFERENCE_SCRIPTS` (about ten seconds read aloud, numbers written as words), or pass `--script` once with such a text: it becomes that language folder's script. Make other-language references when a project needs that language: for retakes that must match a voice, or a cloner that speaks it. The card's `language` is what the references speak; a voice reading another language keeps its own as `native_language`, so a Japanese voice's English references list as `en` with `native_language` `ja-jp`.
+Built-in scripts: English, Japanese and Russian. For another language, add a script to `REFERENCE_SCRIPTS` (about ten seconds read aloud, numbers written as words), or pass `--script` once with such a text: it becomes that language folder's script. Make other-language references when a project needs that language: for retakes that must match a voice, or a cloner that speaks it. The card's `language` is what the references speak; a voice reading another language keeps its own as `native_language`, so a Japanese voice's English references list as `en` with `native_language` `ja-jp`.
 
 Then render with `tts-voice`, which finds library voices by name and emotion:
 
