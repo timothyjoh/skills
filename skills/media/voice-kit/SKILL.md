@@ -1,17 +1,19 @@
 ---
 name: voice-kit
-description: Make the reference recordings Chatterbox clones from, one per character per emotion, using each character's cast Inworld voice. Reads a screenplay's story.json for the emotions each character speaks with and casting-options.json for the chosen voice, then writes voices/<slug>/<emotion>.wav, a voice-kit.json per character and a listening page. Use when a story needs its voice references made or remade, when the user asks for emotional voice references, a voice kit, or reference WAVs for Chatterbox from Inworld voices, or when storytime or graphic-novel needs voices/ before rendering dialogue.
+description: Fill a story's voices/ folder with the reference recordings Chatterbox clones from, one per character per emotion, using each character's cast Inworld voice. Reads a screenplay's story.json for the emotions each character speaks with and casting-options.json for the chosen voice, takes each reference from the shared voice library through the inworld-tts skill (made at Inworld only the first time any story needs it), then writes voices/<slug>/<emotion>.wav, a voice-kit.json per character and a listening page. Use when a story needs its voice references made or remade, when the user asks for emotional voice references, a voice kit, or reference WAVs for Chatterbox from Inworld voices, or when storytime or graphic-novel needs voices/ before rendering dialogue.
 ---
 
 # Voice kit
 
 Chatterbox copies the mood of its reference recording into every line it renders: an excited reference makes every line excited, a sad one slows every line. So each character gets one reference per emotion they speak with, all made from the same Inworld voice reading the same neutral script, steered into each mood. Chatterbox then renders the whole story locally from these files, picking the reference by each line's emotion.
 
+The references themselves live in the shared voice library (`~/.config/voice-kit/inworld/<Voice>/<emotion>.wav`), which `inworld-tts` fills (see its "Inworld references, Chatterbox renders" section) and `tts-voice` catalogs alongside voices from other sources. This skill asks the library for each character's voice and emotions, so a voice and mood any earlier story already used costs nothing, and copies the files into the story so the story folder stands on its own.
+
 ## Prerequisites
 
 - Node 20 or newer and `ffmpeg` (with `ffprobe`).
 - The `inworld-tts` skill installed beside this one; `scripts/voice-kit.mjs` calls `../inworld-tts/scripts/inworld-tts.sh`. Set `VOICE_KIT_INWORLD` to use a copy elsewhere.
-- An Inworld API key in `INWORLD_API_KEY`. The script fails with that name when it is missing; never write the key to a file.
+- An Inworld API key in `INWORLD_API_KEY`, only when the library lacks a reference. The script reports that name when it is missing, and still copies everything the library has; never write the key to a file.
 
 Resolve `scripts/voice-kit.mjs` from this skill folder.
 
@@ -27,7 +29,7 @@ Without a story, pass `--voice` for each voice and `--emotions neutral,sad,...`;
 node <skill-folder>/scripts/voice-kit.mjs stories/<slug> --dry-run
 ```
 
-It lists every reference it will make (each speaker gets `neutral` plus every emotion their lines use), the voice and steering for each, and the characters of Inworld text it will send. About 180 characters per reference; Inworld TTS-2 costs about $25 per million characters, so a whole cast costs cents. References already on disk are skipped.
+It lists every reference the story needs (each speaker gets `neutral` plus every emotion their lines use) and, for each, whether it comes from the library or must be made at Inworld, with the characters to be billed. About 200 characters per new reference; Inworld TTS-2 costs about $25 per million characters, so even a new cast costs cents. References already in the story are skipped, unless the character was recast to another voice.
 
 ## 3. Make the references
 
@@ -35,24 +37,14 @@ It lists every reference it will make (each speaker gets `neutral` plus every em
 node <skill-folder>/scripts/voice-kit.mjs stories/<slug>
 ```
 
-It writes `voices/<slug>/<emotion>.wav` (mono, 24 kHz), `voices/<slug>/voice-kit.json` and `voices/index.html`. Rerun after a failure to retry only the missing files; `--force` remakes all of them, `--only <slug>` limits it to one character, `--emotions a,b` replaces the story's list, `--script "..."` replaces the reference script.
+It writes `voices/<slug>/<emotion>.wav` (mono, 24 kHz), `voices/<slug>/voice-kit.json` and `voices/index.html`. Rerun after a failure to retry only the missing files. `--only <slug>` limits it to one character, `--emotions a,b` replaces the story's list. `--force` remakes the references at Inworld (billed) and replaces the library copies, so later stories get the new take too; use it when the user disliked a reference. `--script "..."` reads a different script; those references sit in their own library subfolder and never replace the shared ones.
 
-Steering per emotion (Inworld TTS-2 tags in front of the script; `neutral` uses the stable delivery and no tag):
-
-| Emotion | Steering |
-|---|---|
-| warm | `[say with deep warmth and kindness, as if comforting a dear old friend]` |
-| happy | `[say happily, smiling as you speak]` |
-| excited | `[say excitedly, bursting with joy and energy]` |
-| sad | `[say sadly, voice heavy with grief, close to tears]` |
-| angry | `[say angrily, voice tight with fury]` |
-| afraid | `[say fearfully, voice shaking]` |
-| whisper | `[whisper]` |
+The emotions are `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid` and `whisper`. Their steering lives in `STEERING` in the inworld-tts skill's `scripts/inworld_tts.py`; an unknown emotion stops the run before anything is billed.
 
 ## 4. Check the references
 
-- Each file runs about 9 to 16 seconds. The script warns under 5 seconds; Chatterbox clones best from 8 to 12.
-- Transcribe each file when whisper.cpp is available (the `narrate` skill keeps one in `~/.cache/narrate/whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording and rerun that file with `--force --only <slug> --emotions <emotion>`.
+- Each file runs about 9 to 16 seconds. The library warns under 5 seconds; Chatterbox clones best from 8 to 12.
+- Transcribe each file when whisper.cpp is available (the `narrate` skill keeps one in `~/.cache/narrate/whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording in `STEERING` and rerun that file with `--only <slug> --emotions <emotion>` (changed steering is remade by itself).
 - Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case), `sad` slower (about a third) and `warm` a little slower (15 to 25%). A milder warm cue ("say warmly, with gentle affection") came out sounding neutral after cloning, so keep the strong one. Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
 
 ## voice-kit.json
@@ -61,16 +53,18 @@ Steering per emotion (Inworld TTS-2 tags in front of the script; `neutral` uses 
 {
   "version": 1, "character": "ROSA", "slug": "rosa-vance",
   "engine": "inworld", "voice": "Luna", "model": "inworld-tts-2",
-  "script": "Please bring the yellow folder, ...",
+  "script": "default",
   "references": {
-    "neutral": {"file": "neutral.wav", "steering": null, "delivery": "stable", "seconds": 10.0},
-    "sad": {"file": "sad.wav", "steering": "[say sadly, ...]", "delivery": "balanced", "seconds": 15.7}
+    "neutral": {"file": "neutral.wav", "steering": null, "delivery": "stable", "seconds": 10.0,
+                "library": "<library>/Luna/neutral.wav"},
+    "sad": {"file": "sad.wav", "steering": "[say sadly, ...]", "delivery": "balanced", "seconds": 15.7,
+            "library": "<library>/Luna/sad.wav"}
   }
 }
 ```
 
-A renderer picks `references[line.emotion]`, falling back to `neutral`.
+A renderer picks `references[line.emotion]`, falling back to `neutral`, and reads the story's own copy (`file`); `library` records where it came from.
 
 ## Report
 
-Give the folder, each character's voice and emotions with file lengths, the Inworld characters used, anything that failed or read a tag aloud, and the path of `voices/index.html`. Offer the next step: rendering the dialogue with storytime.
+Give the folder, each character's voice and emotions with file lengths, which came from the library and which were made, the Inworld characters billed, anything that failed or read a tag aloud, and the path of `voices/index.html`. Offer the next step: rendering the dialogue with storytime.

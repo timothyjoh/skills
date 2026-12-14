@@ -2,13 +2,15 @@
 
 `tts-voice` turns text into speech on your own machine, free and offline, and can clone a voice from a short reference recording. Under the hood it runs ResembleAI's Chatterbox model from a local install. A voice is nothing more than a WAV file in a folder: add `alice.wav` and `--voice alice` exists.
 
+It also keeps a **voice library**: one folder of reference recordings from any source (Inworld voices, other TTS engines, your own recordings), one WAV per voice per emotion, each voice with a small card saying its language, gender, tags and where it came from. `voice_library.py list` searches it, `add` imports a recording, and `--voice Luna --emotion sad` clones from the right file. A voice you found or paid for once is there for every later project.
+
 ## When to reach for it
 
 Type `/tts-voice`, or the agent reaches for it when you want narration audio, a character voice, or text read aloud. [storytime](./storytime.md) and [browser-tour](./browser-tour.md) both use it, and the baseline build in [video-lineup](./video-lineup.md) narrates with it.
 
 ## Prerequisites
 
-A Python 3.11 venv holding `chatterbox-tts`, found at `$CHATTERBOX_REPO/.venv` (or named directly with `CHATTERBOX_PYTHON`), and a folder of reference WAVs pointed at by `CHATTERBOX_VOICES_DIR`. The skill brings its own runner script, so no separate adapter is needed. Reference voices are not shipped; `--voice default` works with none present, and `--ref` takes an ad-hoc WAV. `ffmpeg` for mp3 output. The first uncached run downloads a few gigabytes of model weights. The skill checks the Python environment before synthesis and includes setup commands.
+A Python 3.11 venv holding `chatterbox-tts`, found at `$CHATTERBOX_REPO/.venv` (or named directly with `CHATTERBOX_PYTHON`), and the voice library at `~/.config/voice-kit` (`VOICE_LIBRARY` moves it; `CHATTERBOX_VOICES_DIR` still names a flat folder of WAVs, by default `~/wrk/tts-voice-samples/_supercuts`). The skill brings its own runner script, so no separate adapter is needed. Reference voices are not shipped; `--voice default` works with none present, and `--ref` takes an ad-hoc WAV. `ffmpeg` for mp3 output. The first uncached run downloads a few gigabytes of model weights. The skill checks the Python environment before synthesis and includes setup commands.
 
 ## Common questions
 
@@ -21,8 +23,20 @@ Synthesis runs on CPU by default. Pass `--mps` on Apple Silicon, and keep each c
 **How do I make a line sound more excited or sadder?**
 Mostly with the reference: a reference recorded in an excited mood makes every line excited. `--exaggeration` (0.25 to 2.0, default 0.5) then adds energy on top; pair 0.7 or more with `--cfg 0.3`. `--seed` makes a take repeatable.
 
+**How do I add a voice I recorded, or one from another TTS engine?**
+`python3 scripts/voice_library.py add take.wav --source recorded --voice Grandpa --origin "..."`. It converts the file to mono 24 kHz and writes the card. Add a recording made in a mood with `--emotion sad` and so on. Say in `--origin` where the voice came from, and for a real person that they agreed.
+
+**Why does `--voice Luna` say it is ambiguous?**
+Two sources have a voice with that name. Name the source: `--voice inworld/Luna`.
+
 **How do I voice a whole script quickly?**
 Use `--batch` with a file of lines. The model loads once instead of once per line, finished lines are skipped on a rerun, and each line can have its own reference and settings.
+
+## It's working if
+
+- `--list-voices` lists `default`, then every library voice as `source/voice` with its emotions.
+- `--voice NAME --emotion E` clones from that voice's file for that mood, or fails naming the emotions it has.
+- `voice_library.py add` writes a mono 24 kHz WAV and a `voice.json` that `list --long` shows.
 
 ## Check the result
 

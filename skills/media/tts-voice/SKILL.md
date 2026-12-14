@@ -1,6 +1,6 @@
 ---
 name: tts-voice
-description: Local text-to-speech with zero-shot voice cloning from a reference WAV, or the model's default voice. Free, fully offline, no API key (ResembleAI Chatterbox under the hood). Use when the user wants speech from text, a character or cloned voice, narration audio, or offline TTS.
+description: Local text-to-speech with zero-shot voice cloning from a reference WAV, or the model's default voice. Free, fully offline, no API key (ResembleAI Chatterbox under the hood). Keeps a voice library that catalogs reference recordings from any source (Inworld, other TTS engines, the user's own recordings) per voice and emotion, searchable by language, gender, tags and mood. Use when the user wants speech from text, a character or cloned voice, narration audio, or offline TTS, or wants to add, find, list or catalog voice samples or reference recordings.
 metadata:
   hermes:
     tags: [tts, audio, voice, local, voice-cloning]
@@ -9,16 +9,17 @@ metadata:
 
 # TTS Voice (local, Chatterbox)
 
-Text in, MP3 or WAV out, on your own machine. A **voice** is any WAV file in a voices directory: drop `alice.wav` in and `--voice alice` clones it. `--voice default` uses the model's built-in voice and needs no reference at all.
+Text in, MP3 or WAV out, on your own machine. A **voice** is a reference WAV in the [voice library](#the-voice-library): `--voice Luna --emotion sad` clones Luna from her sad reference. A flat `alice.wav` in the voices folder still works as `--voice alice`. `--voice default` uses the model's built-in voice and needs no reference at all.
 
 ## Setup
 
 | What | Default | Override |
 |---|---|---|
 | A folder with a Python 3.11 venv in `.venv` holding the `chatterbox-tts` pip package (the package needs an older Python than a current default) | `~/wrk/opc/resemble-ai-chatterbox` | `CHATTERBOX_REPO`, or `CHATTERBOX_PYTHON` for the venv's Python itself |
-| A directory of reference WAVs, one per voice (`NAME.wav`, or `NAME-supercut.wav`) | `~/wrk/tts-voice-samples/_supercuts` | `CHATTERBOX_VOICES_DIR` |
+| The voice library: `<source>/<voice>/<emotion>.wav` plus a `voice.json` card per voice | `~/.config/voice-kit` | `VOICE_LIBRARY` |
+| A flat folder of reference WAVs, one per voice (`NAME.wav`, or `NAME-supercut.wav`), checked first for a plain `--voice NAME` | `~/wrk/tts-voice-samples/_supercuts` | `CHATTERBOX_VOICES_DIR` |
 
-Reference WAVs are not shipped with this skill. A 10 to 30 second clean recording of one speaker is enough. `ffmpeg` is needed for mp3 output; `ffprobe` checks duration for either output format. Both are supplied by the ffmpeg package.
+Reference WAVs are not shipped with this skill. A 10 to 30 second clean recording of one speaker is enough. `scripts/voice_library.py` (the catalog) needs `python3` only; its `add` needs `ffmpeg`. `ffmpeg` is needed for mp3 output; `ffprobe` checks duration for either output format. Both are supplied by the ffmpeg package.
 
 Before synthesis, resolve `scripts/tts-voice.sh` from this skill folder. It runs `scripts/chatterbox-run.py` with the venv's Python, so the venv is all it needs. Check that `$CHATTERBOX_REPO/.venv/bin/python` (or `$CHATTERBOX_PYTHON`) is executable, using the default path when the variable is unset. If it is missing, report the exact path.
 
@@ -27,9 +28,10 @@ For a folder without the environment, create a Python 3.11 venv there (`python3.
 ## Quick start
 
 ```bash
-scripts/tts-voice.sh --list-voices                     # default + every WAV in the voices dir
+scripts/tts-voice.sh --list-voices                     # default + the whole voice library
 scripts/tts-voice.sh "Hello"                           # mp3, cpu, default voice
 scripts/tts-voice.sh "Hello" --voice glados            # clone from glados.wav
+scripts/tts-voice.sh "No!" --voice inworld/Luna --emotion sad   # a library voice in a mood
 scripts/tts-voice.sh "Hello" --ref /path/ref.wav       # ad-hoc cloning
 scripts/tts-voice.sh "Hello" --format wav              # wav only
 scripts/tts-voice.sh "Hello" --mps                     # Apple Silicon GPU, faster
@@ -37,6 +39,31 @@ scripts/tts-voice.sh "Hello" -o /tmp/out.mp3           # explicit output path
 scripts/tts-voice.sh "Oh, Theo!" --ref happy.wav --exaggeration 0.7 --cfg 0.3 --seed 7
 scripts/tts-voice.sh --batch jobs.jsonl --mps          # many lines, one model load
 ```
+
+## The voice library
+
+One folder of reference recordings from every source, so a voice found or paid for once is reused everywhere. Each voice lives at `<source>/<voice>/`, with one WAV per emotion and a `voice.json` card (language, gender, tags, description, origin, and how each file was made). Read [references/voice-library.md](references/voice-library.md) before writing a card by hand or teaching another engine to fill the library.
+
+```bash
+python3 scripts/voice_library.py list                              # every voice and its emotions
+python3 scripts/voice_library.py list --lang en --gender female --tag calm --long
+python3 scripts/voice_library.py list --emotion sad                # voices that already have a sad reference
+python3 scripts/voice_library.py path Luna --emotion sad           # the WAV to pass as --ref
+python3 scripts/voice_library.py add take3.wav --source recorded --voice Grandpa \
+  --emotion warm --trim 12 --gender male --tag gravelly --origin "Tim's recording of his dad, with consent"
+```
+
+`--voice NAME` and `path NAME` match the voice name in any source, case-insensitive; name the source (`inworld/Luna`) when two sources have the same name. A missing emotion is an error that lists the emotions the voice has, rather than a silent fall back to another mood.
+
+How voices get in:
+
+- **Inworld voices**: the `inworld-tts` skill makes them on first use (`inworld-tts.sh --reference Luna --emotion sad`), steered into each mood, and fills the card from its catalog. Never pre-make a whole catalog.
+- **Anything else** (another TTS engine's output, a recording, a clip from a supercut): `add` converts it to mono 24 kHz, trims if asked, and writes the card. Pick a lower-case `--source` that says where it came from (`recorded`, `elevenlabs`, `qwen`). For a mood, add a recording made in that mood as that `--emotion`; the same speaker reading the same neutral script in each mood clones best.
+- **The flat folder** (`CHATTERBOX_VOICES_DIR`, by default `~/wrk/tts-voice-samples/_supercuts`): `--list-voices` lists it and a plain `--voice NAME` finds it, as neutral-only voices with no card. `add` one into the library to give it a card, make it searchable and add moods. A flat folder of WAVs placed inside the library is cataloged the same way.
+
+The library sits in `~/.config/voice-kit/` on every machine, so each machine builds its own from first use; copy the folder between machines to share what was already made or paid for.
+
+Set `--origin` on every voice: where it came from and, for a real person, that they agreed to be cloned. Ask the user before adding a real person's voice when that is unclear.
 
 ## Delivery settings
 
@@ -47,7 +74,7 @@ scripts/tts-voice.sh --batch jobs.jsonl --mps          # many lines, one model l
 | `--temperature` | 0.8 | Variation between takes. |
 | `--seed` | none | Set one to make a take repeatable; change it to get a different take of the same line. |
 
-The reference recording sets the mood more than any setting: an excited reference makes every line excited, a sad one slows every line. For one voice with several moods, record one reference per mood (the same voice reading the same neutral script in each mood) and pick the reference per line.
+The reference recording sets the mood more than any setting: an excited reference makes every line excited, a sad one slows every line. For one voice with several moods, record one reference per mood (the same voice reading the same neutral script in each mood) and pick the reference per line. The voice library keeps such references per voice and emotion; `--voice NAME --emotion E` picks one.
 
 ## Batch
 

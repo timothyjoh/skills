@@ -8,6 +8,7 @@ variable (the Base64 credentials from the Inworld Portal), never from a file.
 import argparse
 import base64
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -358,7 +359,191 @@ def synthesize(args, text):
     if not os.path.getsize(out):
         die(f"wrote an empty file at {out}")
     print(f"{chars} characters billed on {args.model}", file=sys.stderr)
-    print(out)
+    return out, chars
+
+
+# ── Reference library (Inworld once, Chatterbox for production) ──
+#
+# A reference is a short WAV of one Inworld voice reading a fixed neutral script in
+# one mood. Chatterbox clones the voice and copies the mood from it, so a whole story
+# renders locally for free from a few cents of Inworld. References go into the shared
+# voice library (the tts-voice skill catalogs it, alongside voices from other sources)
+# under inworld/<Voice>/, are made the first time something asks for them, and are
+# reused after that. Each voice folder holds a voice.json card in the library's format.
+
+# A neutral script with questions, a list, numbers spoken as words and a thank-you, about
+# ten seconds read aloud. Chatterbox listens to the first ten seconds or so of a reference.
+REFERENCE_SCRIPT = (
+    "Please bring the yellow folder, two pens, and your badge to the fourth floor. "
+    "Did the train leave at a quarter past six, or seven? Thank you, I'll check the weather report.")
+
+# TTS-2 steering per emotion; neutral uses the stable delivery and no steering. Judged by
+# ear after Chatterbox cloning (Dec 2026): excited, sad, happy, angry, afraid and whisper
+# carry over; "[say warmly, with gentle affection]" sounded neutral, so warm is stronger.
+STEERING = {
+    "neutral": None,
+    "warm": "[say with deep warmth and kindness, as if comforting a dear old friend]",
+    "happy": "[say happily, smiling as you speak]",
+    "excited": "[say excitedly, bursting with joy and energy]",
+    "sad": "[say sadly, voice heavy with grief, close to tears]",
+    "angry": "[say angrily, voice tight with fury]",
+    "afraid": "[say fearfully, voice shaking]",
+    "whisper": "[whisper]",
+}
+
+CARD = "voice.json"
+
+
+def library_dir():
+    """This source's folder in the shared voice library."""
+    return os.path.join(os.path.expanduser(os.environ.get("VOICE_LIBRARY") or "~/.config/voice-kit"), "inworld")
+
+
+def catalog_card(voice):
+    """Card fields for a voice from the shipped Inworld catalog, so the library can search them."""
+    try:
+        hit = next((v for v in load_cache()["voices"] if v["voiceId"] == voice), None)
+    except SystemExit:
+        hit = None
+    if not hit:
+        return {}
+    return {"language": hit["langCode"].replace("_", "-").lower(), "gender": hit["gender"].lower() or None,
+            "age": hit["ageGroup"].lower() or None, "tags": hit["tags"], "description": hit["description"]}
+
+
+def voice_dir(lib, voice, script=REFERENCE_SCRIPT):
+    # A custom script gets its own subfolder, so it never replaces the shared references.
+    base = os.path.join(lib, voice)
+    if script != REFERENCE_SCRIPT:
+        base = os.path.join(base, "script-" + hashlib.sha1(script.encode()).hexdigest()[:8])
+    return base
+
+
+def reference_request(emotion, script=REFERENCE_SCRIPT):
+    """The text and delivery Inworld is asked for: the steering tag leads the script."""
+    tag = STEERING[emotion]
+    return (f"{tag} {script}" if tag else script), ("stable" if emotion == "neutral" else "balanced")
+
+
+def is_current(entry, want):
+    """Whether a reference already in the library can be reused for this request.
+
+    entry: what references.json recorded when the file was made (None when the file was
+    dropped into the folder by hand). want: the same keys for this request (model,
+    steering, delivery). A stale reference is remade at Inworld and replaces the old file;
+    stories that copied the old one keep their copy.
+    """
+    if entry is None:
+        return True  # put there by hand: trust it
+    return all(entry.get(k) == want[k] for k in ("model", "steering", "delivery"))
+
+
+def wav_seconds(path):
+    with wave.open(path, "rb") as w:
+        return round(w.getnframes() / float(w.getframerate()), 1)
+
+
+def read_index(folder):
+    path = os.path.join(folder, CARD)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_index(folder, index):
+    tmp = os.path.join(folder, CARD + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(index, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, os.path.join(folder, CARD))
+
+
+def make_reference(text, voice, model, delivery, out):
+    """Synthesize text with Inworld and save it as mono 24 kHz WAV (Chatterbox's rate)."""
+    if not shutil.which("ffmpeg"):
+        die("ffmpeg is needed to make references (mono 24 kHz WAV); install it and retry")
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = os.path.join(tmp, "raw.wav")
+        args = argparse.Namespace(format="wav", output=raw, speed=None, voice=voice, model=model,
+                                  delivery=delivery if model.startswith("inworld-tts-2") else None,
+                                  language=None, reasoning=False, reasoning_context=None)
+        _, chars = synthesize(args, text)
+        part = out + ".part.wav"
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ac", "1", "-ar", "24000", part],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            die(f"ffmpeg could not convert the reference for {out}: {r.stderr.strip()}")
+        os.replace(part, out)
+    return chars
+
+
+def ensure_references(voice, emotions, model=DEFAULT_MODEL, script=REFERENCE_SCRIPT,
+                      force=False, dry_run=False, lib=None, make=make_reference, emit=None):
+    """Return one result per emotion, making only the references the library lacks.
+
+    Library hits are reported (through emit) before anything is made, so a failure at
+    Inworld, such as a missing key, still hands back every reference already on disk.
+    """
+    unknown = [e for e in emotions if e not in STEERING]
+    if unknown:
+        die(f"unknown emotion {', '.join(unknown)}; use one of {', '.join(STEERING)}")
+    folder = voice_dir(lib or library_dir(), voice, script)
+    card = read_index(folder)
+    refs = card.get("references", {})
+    emit = emit or (lambda r: None)
+    results, to_make = {}, []
+    for emotion in emotions:
+        text, delivery = reference_request(emotion, script)
+        want = {"model": model, "steering": STEERING[emotion], "delivery": delivery}
+        path = os.path.join(folder, f"{emotion}.wav")
+        have = os.path.exists(path)
+        entry = refs.get(emotion)
+        res = {"voice": voice, "emotion": emotion, "path": path, **want, "chars": u16(text)}
+        if have and not force and is_current(entry, want):
+            res.update(status="library", seconds=(entry or {}).get("seconds") or wav_seconds(path), chars=0)
+        elif dry_run:
+            res["status"] = "stale" if have and not force else "to-make"
+        else:
+            to_make.append((res, text, have))
+            continue
+        results[emotion] = res
+        emit(res)
+    for res, text, have in to_make:
+        os.makedirs(folder, exist_ok=True)
+        billed = make(text, voice, model, res["delivery"], res["path"])
+        seconds = wav_seconds(res["path"])
+        refs[res["emotion"]] = {"file": f"{res['emotion']}.wav", "model": model, "steering": res["steering"],
+                                "delivery": res["delivery"], "seconds": seconds, "chars": billed,
+                                "made": datetime.date.today().isoformat()}
+        # After every file, so an interrupted run keeps what it paid for.
+        card = {**catalog_card(voice), **{k: v for k, v in card.items() if k != "references"},
+                "version": 1, "source": "inworld", "voice": voice, "script": script,
+                "origin": "Inworld TTS system voice, synthesized by the inworld-tts skill", "references": refs}
+        write_index(folder, {k: v for k, v in card.items() if v is not None})
+        res.update(status="remade" if have else "made", seconds=seconds, chars=billed)
+        if seconds < 5:
+            print(f"warning: {res['path']} is {seconds}s; Chatterbox clones better from 8 to 12 s", file=sys.stderr)
+        results[res["emotion"]] = res
+        emit(res)
+    return [results[e] for e in emotions]
+
+
+def reference_command(args):
+    emotions = [e.strip() for e in (args.emotion or "neutral").split(",") if e.strip()]
+    notes = {"library": "in library", "made": "made", "remade": "remade (recipe changed)",
+             "to-make": "not in library yet", "stale": "in library, recipe changed"}
+
+    def emit(r):
+        print(json.dumps(r, ensure_ascii=False) if args.json else r["path"], flush=True)
+        print(f"{r['voice']}/{r['emotion']}: {notes[r['status']]}", file=sys.stderr)
+
+    results = ensure_references(args.reference, emotions, args.model, args.script or REFERENCE_SCRIPT,
+                                force=args.force, dry_run=args.dry_run, emit=emit)
+    cost = sum(r["chars"] for r in results if r["status"] != "library")
+    verb = "would bill about" if args.dry_run else "billed"
+    print(f"{sum(r['status'] == 'library' for r in results)} from the library; {verb} {cost} characters "
+          f"(about ${cost * 25 / 1e6:.4f} on TTS-2)", file=sys.stderr)
 
 
 def main():
@@ -385,9 +570,15 @@ def main():
                    help="require a use-case category; repeat for several")
     p.add_argument("--search", help="words that must all appear in ID, tags or description")
     p.add_argument("--long", action="store_true", help="with --list-voices: print descriptions")
-    p.add_argument("--json", action="store_true", help="with --list-voices: print JSON")
+    p.add_argument("--json", action="store_true", help="with --list-voices or --reference: print JSON")
     p.add_argument("--refresh-voices", action="store_true", help="rewrite the cache from the API")
     p.add_argument("--preview", metavar="VOICE", help="save Inworld's free preview clip of a voice")
+    p.add_argument("--reference", metavar="VOICE",
+                   help="print the library path of a Chatterbox reference for VOICE, making it first if missing")
+    p.add_argument("--emotion", help="with --reference: comma-separated emotions (default neutral)")
+    p.add_argument("--script", help="with --reference: a custom script (kept in its own subfolder)")
+    p.add_argument("--force", action="store_true", help="with --reference: remake even if the library has it")
+    p.add_argument("--dry-run", action="store_true", help="with --reference: say what would be made, make nothing")
     args = p.parse_args()
 
     if args.speed is not None and not 0.5 <= args.speed <= 1.5:
@@ -396,12 +587,15 @@ def main():
         return refresh_voices()
     if args.list_voices:
         return list_voices(args)
+    if args.reference:
+        return reference_command(args)
     if args.preview:
         return preview(args.preview, args.model, args.output)
     text = args.text if args.text is not None else ("" if sys.stdin.isatty() else sys.stdin.read())
     if not text.strip():
         die("no text provided (pass it as an argument or on stdin)")
-    synthesize(args, text)
+    out, _ = synthesize(args, text)
+    print(out)
 
 
 if __name__ == "__main__":

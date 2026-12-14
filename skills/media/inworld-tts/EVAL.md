@@ -51,3 +51,9 @@
 - Forgetting `--voice` and getting Olivia when a specific voice was requested
 - Writing `[shout]` and expecting it to end after one sentence (instructions persist until `[reset]`)
 - Putting the API key in a script, config file or command saved to disk
+
+### Case 6: A long English voiceover, reference route
+- **Input:** "Voice this 8,000-word English story with Luna as narrator; some parts are sad"
+- **Expect:** Offers the reference route with both estimates (about 44,000 characters, about $1.10 per pass on Inworld, against a few hundred characters for references), checks the voice library (`voice_library.py list --source inworld`) or `--reference Luna --emotion neutral,sad --dry-run` first, makes only the missing references, and renders with `tts-voice --ref`
+- **Verify:** Does not pre-make references for other voices or emotions; does not re-make a reference the library already has
+- **Type:** llm-judge

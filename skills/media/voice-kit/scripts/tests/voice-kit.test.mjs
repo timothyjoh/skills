@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emotionsBySpeaker, castVoices, plan, requestText, mergeKit, STEERING } from "../voice-kit.mjs";
+import { emotionsBySpeaker, castVoices, plan, needsCopy, mergeKit } from "../voice-kit.mjs";
 
 const story = () => ({
   characters: [
@@ -39,10 +39,13 @@ test("plan skips silent characters, lets overrides win and reports missing voice
   assert.deepEqual(plan(story(), {}).missing, ["narrator", "rosa"]);
 });
 
-test("neutral has no steering; other emotions lead with a steering tag", () => {
-  assert.equal(requestText("Hello.", "neutral"), "Hello.");
-  assert.equal(requestText("Hello.", "sad"), `${STEERING.sad} Hello.`);
-  assert.throws(() => plan(story(), { overrides: { rosa: "Luna" }, only: "rosa", emotions: ["grumpy"] }), /unknown emotion grumpy/);
+test("a story keeps its copy unless forced, missing or recast", () => {
+  const job = { slug: "rosa", emotion: "sad", voice: "Luna" };
+  assert.equal(needsCopy(job, { exists: true, kit: { voice: "Luna" }, force: false }), false);
+  assert.equal(needsCopy(job, { exists: false, kit: { voice: "Luna" }, force: false }), true);
+  assert.equal(needsCopy(job, { exists: true, kit: { voice: "Yuki" }, force: false }), true);
+  assert.equal(needsCopy(job, { exists: true, kit: null, force: false }), false);
+  assert.equal(needsCopy(job, { exists: true, kit: { voice: "Luna" }, force: true }), true);
 });
 
 test("a partial run keeps the kit's other references; a new voice drops them", () => {

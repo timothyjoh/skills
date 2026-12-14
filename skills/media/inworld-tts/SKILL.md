@@ -1,15 +1,17 @@
 ---
 name: inworld-tts
-description: Paid cloud text-to-speech through the Inworld AI API (Realtime TTS-2 by default) with 400+ voices across 30+ language locales, searchable by tags, gender, age and accent, plus inline steering such as [whisper] or [say with quiet relief] and non-verbal sounds such as [laugh]. Use when the user asks for Inworld, a premium or cloud voice, a specific accent or character voice from a large catalog, voices in another language, steered or emotional delivery, or many distinct voices in one project. For free offline speech or a cloned voice from a reference WAV, use tts-voice; for a voiceover with word timings, use narrate.
+description: Paid cloud text-to-speech through the Inworld AI API (Realtime TTS-2 by default) with 400+ voices across 30+ language locales, searchable by tags, gender, age and accent, plus inline steering such as [whisper] or [say with quiet relief] and non-verbal sounds such as [laugh]. Also keeps a shared local library of Chatterbox reference recordings, one per Inworld voice per emotion, made the first time something needs them and reused after that, so a long English voiceover, audio drama or graphic-novel or film dialogue pays Inworld a few cents and renders free with tts-voice. Use when the user asks for Inworld, a premium or cloud voice, a specific accent or character voice from a large catalog, voices in another language, steered or emotional delivery, many distinct voices in one project, an Inworld voice as a Chatterbox reference WAV, or a cheaper way to voice a lot of lines. For free offline speech from a WAV the user already has, use tts-voice; for a voiceover with word timings, use narrate.
 metadata:
   hermes:
-    tags: [tts, audio, voice, multi-voice, premium, cloud]
-    related_skills: [tts-voice, narrate, storytime]
+    tags: [tts, audio, voice, multi-voice, premium, cloud, voice-cloning]
+    related_skills: [tts-voice, voice-kit, narrate, storytime]
 ---
 
 # Inworld TTS
 
-Text in, MP3 or WAV out, through Inworld's cloud API. Every call costs money; previews and voice lookups are free.
+Text in, MP3 or WAV out, through Inworld's cloud API. Every call costs money; previews, voice lookups and references already in the voice library are free.
+
+For more than a few lines of English, the cheaper route is usually [Inworld references, Chatterbox renders](#inworld-references-chatterbox-renders): Inworld speaks a ten-second reference once per voice and mood, and local Chatterbox voices every line from it.
 
 ## Setup
 
@@ -34,6 +36,48 @@ scripts/inworld-tts.sh --preview Ambrose -o /tmp/ambrose.mp3      # free sample 
 ```
 
 The script prints the output path on stdout and the billed character count on stderr.
+
+## Inworld references, Chatterbox renders
+
+Chatterbox (the `tts-voice` skill) clones any voice from a short WAV and copies the reference's mood into every line it speaks: a sad reference makes every line sad. So Inworld only has to speak one fixed, neutral ten-second script per voice, once per mood, steered into that mood. Chatterbox then renders every line locally for free, picking the reference by the line's emotion. Rerenders and retakes stay free.
+
+What it saves, on TTS-2 at $25 per million characters: a reference is about 170 to 230 characters (well under a cent). A 10,000-word story is about 55,000 characters, so about $1.40 per full pass on Inworld, paid again for every retake. A cast of five with four moods each is about 4,000 characters, about $0.10, paid once and reused by every later story with the same voices.
+
+Use this route when the text is English (the local Chatterbox model is English only), runs to more than a few lines or will be revised, and the user does not need Inworld's own per-line steering or sounds such as `[laugh]` (Chatterbox ignores tags). For a single short line, or when the user wants Inworld's exact delivery, synthesize directly.
+
+### The library
+
+References go into the shared voice library that the `tts-voice` skill catalogs, alongside voices from other sources (recordings, other engines). Inworld's share is `~/.config/voice-kit/inworld/` (set `VOICE_LIBRARY` to move the whole library):
+
+```text
+~/.config/voice-kit/inworld/
+  Luna/
+    neutral.wav  sad.wav  excited.wav     # mono 24 kHz, about 9 to 16 s
+    voice.json                            # card: catalog fields, plus model, steering, seconds, chars, date per file
+    script-1a2b3c4d/neutral.wav           # only when a custom --script was asked for
+```
+
+Never pre-make references for the whole catalog or a whole cast "just in case". Ask the library for the voice and emotions the job needs; it makes only those it lacks, and it makes each one only once:
+
+```bash
+python3 <tts-voice-folder>/scripts/voice_library.py list --source inworld   # what exists already (free)
+scripts/inworld-tts.sh --reference Luna --emotion neutral,sad --dry-run   # what it would make and bill
+scripts/inworld-tts.sh --reference Luna --emotion neutral,sad     # prints one path per emotion
+scripts/inworld-tts.sh --reference Luna --emotion sad --json      # one JSON line each: path, status, steering, seconds, chars
+```
+
+`status` is `library` (free, already there), `made`, or `remade`. A reference is remade only when its recipe changed: another `--model`, or new steering or delivery for that emotion in `STEERING` (`scripts/inworld_tts.py`). `--force` remakes it anyway, for example after the user disliked a take. A WAV dropped into a voice's folder by hand is trusted as is. The card takes language, gender, age, tags and description from `references/inworld-voices.json`, so Inworld voices are searchable in the library like any other; the format is in the `tts-voice` skill's `references/voice-library.md`. References outlive the catalog: a voice Inworld removes still clones from its library file.
+
+Then render with `tts-voice`, which finds library voices by name and emotion:
+
+```bash
+scripts/inworld-tts.sh --reference Luna --emotion sad      # once, if the library lacks it
+<tts-voice-folder>/scripts/tts-voice.sh "I counted the coins three times." --voice inworld/Luna --emotion sad
+```
+
+For a screenplay story folder, run the `voice-kit` skill (call the Skill tool with `voice-kit`) instead: it asks this library for each character's cast voice and emotions, copies the files into the story's `voices/`, and `storytime` renders from there.
+
+Emotions and their steering (TTS-2 tags ahead of the script; `neutral` uses the stable delivery and no tag): `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`, `whisper`. To add one, add it to `STEERING` and check the result by ear after cloning, since a mild cue can survive Inworld and still clone as neutral.
 
 ## Choosing a voice
 
@@ -117,12 +161,14 @@ The API takes 2,000 characters per request. The script packs paragraphs, then se
 
 Inworld's On-Demand rates (checked 2026-11-29 on [inworld.ai/pricing](https://inworld.ai/pricing)): `inworld-tts-2` $25 and `inworld-tts-2-flash` $15 per million characters, about $1.50 and $0.90 per hour of audio. Paid plans lower the rate. The 1.5 models still answer but are deprecated.
 
-Before a run over 20,000 characters, tell the user the estimate (characters × $25 / 1,000,000 on TTS-2). Ask before a run estimated over $2.
+Before a run over 20,000 characters, tell the user the estimate (characters × $25 / 1,000,000 on TTS-2). Ask before a run estimated over $2. For English text that long, offer the reference route above first, with both estimates.
 
 ## Check the result
 
 1. The script exits 0 and prints a path; the file is not empty.
 2. `ffprobe` gives a positive duration, roughly one minute per 1,000 characters (slower voices and soft instructions run longer).
 3. For chunked or steered output when playback or `whisper.cpp` is available, check that the last sentence is present and no tag was read aloud.
+
+For a reference, also check that it lasts about 9 to 16 seconds (the script warns under 5) and, when whisper.cpp is available, that it reads the script and no steering words. Only the user can judge whether the mood came through, so offer the file to listen to.
 
 On `Unknown voice`, search the cache or run `--refresh-voices`, then retry once with a voice that exists. On 429 or 5xx the script retries twice by itself; after that, report the error with the voice, model and character count. Keep the input text so the run can be repeated.

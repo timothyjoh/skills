@@ -3,22 +3,25 @@ set -euo pipefail
 
 # tts-voice.sh
 # Local text-to-speech with zero-shot voice cloning, using the chatterbox-tts
-# pip package (ResembleAI Chatterbox) in a local venv. A "voice" is any WAV in
-# the voices directory: --voice NAME resolves to $CHATTERBOX_VOICES_DIR/NAME.wav
-# (or NAME-supercut.wav). --voice default uses the model's built-in voice.
+# pip package (ResembleAI Chatterbox) in a local venv. A "voice" is a reference WAV
+# in the voice library ($VOICE_LIBRARY, cataloged by voice_library.py beside this
+# script): --voice NAME or SOURCE/NAME, with --emotion picking that voice's reference
+# for a mood. Flat NAME.wav files in $CHATTERBOX_VOICES_DIR still work. --voice default
+# uses the model's built-in voice.
 # Synthesis runs through chatterbox-run.py beside this script, which loads the
 # model once per call, so --batch renders many lines for one model load.
 
 usage() {
   cat <<'USAGE'
 Usage:
-  tts-voice.sh "text" [--voice NAME|default] [--ref <wav>] [--format mp3|wav] [--cpu|--mps] [-o <path>]
+  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--cpu|--mps] [-o <path>]
                [--exaggeration N] [--cfg N] [--temperature N] [--seed N]
   tts-voice.sh --batch <jobs.json> [--cpu|--mps] [--force]
   tts-voice.sh --list-voices
 
 Defaults:
   --voice default
+  --emotion neutral    (which of the voice's references to clone from)
   --format mp3
   --cpu
   --exaggeration 0.5   (0.25 to 2.0; higher adds energy and speeds delivery)
@@ -35,8 +38,10 @@ Environment:
   CHATTERBOX_REPO        checkout holding generate.py and a .venv with chatterbox-tts
                          (default: ~/wrk/opc/resemble-ai-chatterbox)
   CHATTERBOX_PYTHON      Python with chatterbox-tts (default: $CHATTERBOX_REPO/.venv/bin/python)
-  CHATTERBOX_VOICES_DIR  directory of reference WAVs, one per voice
-                         (default: ~/wrk/tts-voice-samples/_supercuts)
+  VOICE_LIBRARY          the voice library root, <source>/<voice>/<emotion>.wav
+                         (default: ~/.config/voice-kit)
+  CHATTERBOX_VOICES_DIR  a flat folder of NAME.wav references, checked first for a plain
+                         --voice NAME with no --emotion (default: ~/wrk/tts-voice-samples/_supercuts)
 
 Notes:
   - First run downloads model weights from Hugging Face (one time, a few GB).
@@ -70,20 +75,23 @@ run_jobs() {
   rm -f "$log"
   return $status
 }
+LIBRARY="${VOICE_LIBRARY:-$HOME/.config/voice-kit}"
 VOICES_DIR="${CHATTERBOX_VOICES_DIR:-$HOME/wrk/tts-voice-samples/_supercuts}"
+CATALOG=(python3 "$SCRIPT_DIR/voice_library.py")
 
 if [[ $# -lt 1 ]]; then usage; exit 1; fi
 case "${1:-}" in
   -h|--help) usage; exit 0 ;;
   --list-voices)
     echo "default"
-    if [[ -d "$VOICES_DIR" ]]; then
+    VOICE_LIBRARY="$LIBRARY" "${CATALOG[@]}" list "${@:2}"
+    # The flat voices folder, when it sits outside the library (the library lists its own).
+    if [[ -d "$VOICES_DIR" && "$(cd "$(dirname "$VOICES_DIR")" && pwd)" != "$(cd "$LIBRARY" 2>/dev/null && pwd)" ]]; then
+      echo "flat folder $VOICES_DIR (neutral only):" >&2
       for f in "$VOICES_DIR"/*.wav; do
         [[ -e "$f" ]] || continue
         n="$(basename "$f" .wav)"; echo "${n%-supercut}"
       done | sort -u
-    else
-      echo "(voices dir not found: $VOICES_DIR)" >&2
     fi
     exit 0 ;;
   --batch)
@@ -105,11 +113,12 @@ case "${1:-}" in
 esac
 
 TEXT="$1"; shift
-VOICE="default"; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
+VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
 EXAG="0.5"; CFG="0.5"; TEMP="0.8"; SEED=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --voice) VOICE="$2"; shift 2 ;;
+    --emotion) EMOTION="$2"; shift 2 ;;
     --ref) REF="$2"; shift 2 ;;
     --format) FORMAT="$2"; shift 2 ;;
     --cpu) DEVICE="cpu"; shift ;;
@@ -126,15 +135,20 @@ done
 
 need_venv
 
-# Resolve --voice NAME to a reference WAV unless --ref was given explicitly.
+# Resolve --voice to a reference WAV unless --ref was given explicitly: a plain NAME with
+# no --emotion checks the flat voices folder first, then the library catalog decides.
 if [[ -z "$REF" && "$VOICE" != "default" ]]; then
-  for cand in "$VOICES_DIR/$VOICE.wav" "$VOICES_DIR/$VOICE-supercut.wav"; do
-    if [[ -f "$cand" ]]; then REF="$cand"; break; fi
-  done
-  if [[ -z "$REF" ]]; then
-    echo "Unknown voice: $VOICE (no $VOICE.wav in $VOICES_DIR; run --list-voices)" >&2
-    exit 4
+  if [[ -z "$EMOTION" && "$VOICE" != */* ]]; then
+    for cand in "$VOICES_DIR/$VOICE.wav" "$VOICES_DIR/$VOICE-supercut.wav"; do
+      if [[ -f "$cand" ]]; then REF="$cand"; break; fi
+    done
   fi
+  if [[ -z "$REF" ]]; then
+    REF="$(VOICE_LIBRARY="$LIBRARY" "${CATALOG[@]}" path "$VOICE" --emotion "${EMOTION:-neutral}")" || exit 4
+  fi
+elif [[ -n "$EMOTION" && "$VOICE" == "default" && -z "$REF" ]]; then
+  echo "--emotion needs --voice NAME (the default voice has no references)" >&2
+  exit 2
 fi
 if [[ -n "$REF" && ! -f "$REF" ]]; then
   echo "Ref wav not found: $REF" >&2

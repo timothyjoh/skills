@@ -1,0 +1,5 @@
+---
+"timothyjoh-skills": minor
+---
+
+Add a shared voice library for Chatterbox references, from any source. `tts-voice` catalogs `~/.config/voice-kit/<source>/<voice>/<emotion>.wav` (or `VOICE_LIBRARY`), each voice with a `voice.json` card (language, gender, tags, description, origin), through `scripts/voice_library.py` (`list` with filters, `path`, `add` to import a recording or another engine's output). `--voice NAME --emotion E` clones from the library; flat `_supercuts` WAVs in `~/wrk/tts-voice-samples` keep working. `inworld-tts` fills the library's `inworld/` folder on first use: `--reference VOICE --emotion a,b` prints each file's path and makes it at Inworld only when missing or when its recipe changed, with the card filled from the voice catalog. The skill now documents the cheaper route for long English voiceovers: Inworld references once, Chatterbox renders every line. `voice-kit` takes its references from the library and copies them into the story, so a voice and mood any earlier story used costs nothing, and a recast character gets new references without `--force`.

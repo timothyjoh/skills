@@ -16,6 +16,12 @@ An Inworld account and an API key from the API Keys page of the [Inworld Portal]
 
 `references/inworld-voices.json` holds Inworld's system voices and the date they were fetched. Each voice keeps its tags (how it sounds), its use-case categories (such as `healthcare` or `interactive_media`) and a description of its best uses. `--list-voices` filters by locale, gender, age, tags, category or free words in the description, and `--long` prints the description and categories; `--preview VOICE` saves Inworld's free sample clip. When Inworld adds or removes voices, `--refresh-voices` rewrites the file and prints what changed. Your own cloned or designed voices are never written to the file, because it ships in a public repo; `--list-voices --live` shows them.
 
+## Inworld references, Chatterbox renders
+
+The cheaper way to voice a lot of English lines. Inworld speaks a short, neutral reference script once per voice and mood (neutral, warm, happy, excited, sad, angry, afraid, whisper), and local Chatterbox (the [tts-voice](./tts-voice.md) skill) clones the voice and its mood for every line, for free. A reference costs well under a cent; a full 10,000-word story on Inworld costs about $1.40 per pass, and every retake is paid again.
+
+The references go into the shared voice library kept by [tts-voice](./tts-voice.md), at `~/.config/voice-kit/inworld/<Voice>/<emotion>.wav`, next to voices from other sources (set `VOICE_LIBRARY` to move it). Nothing is made ahead of time: the first time a story or a one-off job asks for a voice in a mood, Inworld makes it; after that, every story reuses the file. `--reference Luna --emotion sad` prints a file's path (making it first if needed), `--dry-run` says what would be billed, and the library's `list` shows what is there. [voice-kit](./voice-kit.md) uses this library for screenplay stories.
+
 ## Steering
 
 On TTS-2, an instruction in square brackets, such as `[say slowly with a trembling voice]`, changes how the words after it are spoken and stays in force until the next instruction or `[reset]`. Sounds such as `[laugh]` or `[sigh]` play once. Text longer than one request (2,000 characters) is split into chunks, and the instruction in force carries into each new chunk.
@@ -28,6 +34,12 @@ Make a key on the Inworld Portal and export it in your shell. A 401 means the ke
 **A voice I used before returns `Unknown voice`.**
 Inworld removed it. On 2026-11-29 the refresh found 305 new voices and 7 removed, Elizabeth and Julia among them; Olivia and Zoe now stand in for those two. For any other missing voice, run `--refresh-voices` and search for a close match.
 
+**Why didn't it make a new reference when I asked again?**
+The library already had it, which is the point. A reference is remade only when its recipe changes (another model, or new steering for that emotion) or when you pass `--force`, for example after you disliked a take.
+
+**Does it work for other languages?**
+Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly.
+
 **Can it use the 1.5 models?**
 Yes, with `--model inworld-tts-1.5-max` or `inworld-tts-1.5-mini`, but Inworld has deprecated them. `--model inworld-tts-2-flash` is the cheaper, faster option; it ignores instructions and still plays sounds.
 
@@ -37,3 +49,4 @@ Yes, with `--model inworld-tts-1.5-max` or `inworld-tts-1.5-mini`, but Inworld h
 - A short line produces an MP3 and prints the billed character count.
 - Long text prints a chunk counter and comes back as one file, with the last sentence present and no tags read aloud.
 - With no key set, it stops with the variable's name instead of a stack trace.
+- `--reference Luna --emotion neutral` prints a path under the library and says `made` the first time and `in library` after that, with nothing billed the second time.
