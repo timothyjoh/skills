@@ -207,6 +207,112 @@ def list_voices(args):
     print(f"{len(hits)} of {len(voices)} voices ({when})", file=sys.stderr)
 
 
+# ── Casting catalog ──────────────────────────────────────────────
+
+# Locales in catalog order: every English locale first, then common languages. --lang
+# replaces the list; a locale missing here is still listed under its code.
+CATALOG_LOCALES = {
+    "EN_US": "English (US)", "EN_GB": "English (UK)", "EN_AU": "English (Australia)",
+    "EN_IE": "English (Ireland)", "EN_SCOTTISH": "English (Scotland)", "EN_IN": "English (India)",
+    "EN_NG": "English (Nigeria)", "EN_SG": "English (Singapore)", "EN_PH": "English (Philippines)",
+    "ES_ES": "Spanish (Spain)", "ES_MX": "Spanish (Mexico)", "ES_419": "Spanish (Latin America)",
+    "ES_AR": "Spanish (Argentina)", "ES_CL": "Spanish (Chile)", "ES_CO": "Spanish (Colombia)",
+    "ES_PR": "Spanish (Puerto Rico)", "ES_VE": "Spanish (Venezuela)",
+    "IT_IT": "Italian", "JA_JP": "Japanese", "ZH_CN": "Chinese (Mandarin)", "KO_KR": "Korean",
+    "PT_BR": "Portuguese (Brazil)", "PT_PT": "Portuguese (Portugal)", "FR_FR": "French",
+    "DE_DE": "German", "NB_NO": "Norwegian (Bokmål)", "SV_SE": "Swedish", "RU_RU": "Russian",
+}
+
+# Casting notes that SKILL.md gives too (Key voices, Tim's shortlist); keep the two in step.
+CATALOG_NOTES = {
+    "Imogen": "Tim prefers not to use her; only when asked for by name.",
+    "Olivia": "Default voice; stands in for Elizabeth (removed 2026).",
+    "Zoe": "Stands in for Julia (removed 2026).",
+}
+CATALOG_SHORTLIST = ["Aoife", "Niamh", "Rebecca", "Sienna", "Yuki"]
+
+
+def library_moods(voice, lib=None):
+    """Moods a voice already has in the library: {"en": [...], "ja": [...]}."""
+    base = os.path.join(lib or library_dir(), voice)
+    found = {}
+    if not os.path.isdir(base):
+        return found
+    for sub in [""] + sorted(os.listdir(base)):
+        folder = os.path.join(base, sub)
+        if sub and not (re.fullmatch(r"[a-z]{2,3}", sub) and os.path.isdir(folder)):
+            continue
+        moods = sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".wav") and not f.endswith(".part.wav"))
+        if moods:
+            found[sub or "en"] = moods
+    return found
+
+
+def catalog_yaml(data, prefixes=None, lib=None):
+    """The casting catalog as YAML text: voices grouped by locale, with the library's moods.
+
+    prefixes: language prefixes such as ["EN", "JA"]; default every locale in CATALOG_LOCALES.
+    Strings are written as JSON strings, which YAML reads as double-quoted scalars.
+    """
+    q = lambda x: json.dumps(x, ensure_ascii=False)
+    by_locale = {}
+    for v in data["voices"]:
+        by_locale.setdefault(v["langCode"], []).append(v)
+    if prefixes:
+        norm = [p.upper().replace("-", "_") for p in prefixes]
+        wanted = [c for c in list(CATALOG_LOCALES) + sorted(set(by_locale) - set(CATALOG_LOCALES))
+                  if c in by_locale and any(c.startswith(p) for p in norm)]
+    else:
+        wanted = [c for c in CATALOG_LOCALES if c in by_locale]
+    left_out = sorted((c, len(vs)) for c, vs in by_locale.items() if c not in wanted)
+    total = sum(len(by_locale[c]) for c in wanted)
+    lines = [
+        "# Inworld TTS voices, for casting. Written by the inworld-tts skill (--catalog); do not edit by hand.",
+        "# One entry per system voice: gender, age, tags (how it sounds), categories (Inworld's use cases),",
+        "# description, and the moods already made as Chatterbox references in the voice library",
+        "# (library.en: inworld/<Voice>/; library.ja: inworld/<Voice>/ja/, and so on).",
+        "# Preview a voice free: inworld-tts.sh --preview <Voice> -o /tmp/<voice>.mp3",
+        "# Make references: inworld-tts.sh --reference <Voice> --emotion neutral,happy [--language ja]",
+        f"# Written {datetime.date.today().isoformat()}. Rewrite after --refresh-voices or new references.",
+    ]
+    if left_out:
+        lines.append(f"# Left out (other languages): {', '.join(f'{c} ({n})' for c, n in left_out)}.")
+    lines += ["", f"catalog_fetched: {q(data.get('fetchedAt', ''))}", f"voices_listed: {total}",
+              f"shortlist: [{', '.join(CATALOG_SHORTLIST)}]  # voices Tim likes", "", "locales:"]
+    for code in wanted:
+        vs = sorted(by_locale[code], key=lambda v: v["voiceId"].lower())
+        lines += [f"  {code.lower().replace('_', '-')}:", f"    name: {q(CATALOG_LOCALES.get(code, code))}",
+                  f"    count: {len(vs)}", "    voices:"]
+        for v in vs:
+            lines += [f"      - id: {q(v['voiceId'])}", f"        gender: {q(v['gender'] or 'unknown')}",
+                      f"        age: {q(v['ageGroup'] or 'unknown')}",
+                      f"        tags: [{', '.join(q(t) for t in v['tags'])}]"]
+            if v.get("categories"):
+                lines.append(f"        categories: [{', '.join(q(c) for c in v['categories'])}]")
+            lines.append(f"        description: {q(v['description'])}")
+            if v["voiceId"] in CATALOG_SHORTLIST:
+                lines.append("        shortlist: true")
+            if v["voiceId"] in CATALOG_NOTES:
+                lines.append(f"        note: {q(CATALOG_NOTES[v['voiceId']])}")
+            moods = library_moods(v["voiceId"], lib)
+            if moods:
+                lines.append("        library:")
+                lines += [f"          {lang}: [{', '.join(m)}]" for lang, m in moods.items()]
+    return "\n".join(lines) + "\n", total, len(wanted)
+
+
+def catalog_command(args):
+    path = args.catalog or os.path.join(os.path.dirname(library_dir()), "inworld-voices.yaml")
+    prefixes = [p.strip() for p in (args.lang or "").split(",") if p.strip()] or None
+    text, total, locales = catalog_yaml(load_cache(), prefixes)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
+    print(path)
+    print(f"{total} voices in {locales} locales (cache from {load_cache().get('fetchedAt', '?')})", file=sys.stderr)
+
+
 def preview(voice, model, out):
     data = request("GET", "/tts/v1/voice:preview", query={"voice_id": voice, "model_id": model})
     out = out or os.path.join(tempfile.gettempdir(), f"inworld-preview-{voice}.mp3")
@@ -602,7 +708,7 @@ def main():
     p.add_argument("-o", "--output", help="output path (default: temp dir)")
     p.add_argument("--list-voices", action="store_true", help="list voices from the local cache")
     p.add_argument("--live", action="store_true", help="with --list-voices: ask the API, include workspace voices")
-    p.add_argument("--lang", help="filter by language prefix: EN, EN_GB, ES_MX")
+    p.add_argument("--lang", help="filter by language prefix: EN, EN_GB, ES_MX (with --catalog: comma-separated)")
     p.add_argument("--gender", choices=["male", "female", "neutral"])
     p.add_argument("--age", choices=["young", "middle_aged", "elderly"])
     p.add_argument("--tag", action="append", help="require a tag; repeat for several")
@@ -613,6 +719,8 @@ def main():
     p.add_argument("--json", action="store_true", help="with --list-voices or --reference: print JSON")
     p.add_argument("--refresh-voices", action="store_true", help="rewrite the cache from the API")
     p.add_argument("--preview", metavar="VOICE", help="save Inworld's free preview clip of a voice")
+    p.add_argument("--catalog", nargs="?", const="", metavar="PATH",
+                   help="write the casting catalog YAML (default <voice library>/inworld-voices.yaml)")
     p.add_argument("--reference", metavar="VOICE",
                    help="print the library path of a Chatterbox reference for VOICE, making it first if missing")
     p.add_argument("--emotion", help="with --reference: comma-separated emotions (default neutral)")
@@ -628,6 +736,8 @@ def main():
         return refresh_voices()
     if args.list_voices:
         return list_voices(args)
+    if args.catalog is not None:
+        return catalog_command(args)
     if args.reference:
         return reference_command(args)
     if args.preview:

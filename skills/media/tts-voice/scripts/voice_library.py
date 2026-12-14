@@ -7,12 +7,13 @@ Layout (root: $VOICE_LIBRARY, default ~/.config/voice-kit):
   <source>/<voice>/<lang>/           the same voice in another language (ja, es): WAVs and its own card
   <dir>/<name>.wav                   flat legacy folders such as _supercuts: neutral only, no card
 
-Makers write cards (the inworld-tts skill, or `add` here); this script only lists, resolves
-and imports. Standard library only; `add` needs ffmpeg.
+Makers write cards (the inworld-tts skill, or `add` here); this script only lists, resolves,
+imports, and writes the listening page (`page`: <root>/voices.html). Standard library only; `add` needs ffmpeg.
 """
 
 import argparse
 import datetime
+import html
 import json
 import os
 import re
@@ -251,6 +252,113 @@ def cmd_add(args):
         print("note: no --origin given; say where the voice came from and whether it may be cloned", file=sys.stderr)
 
 
+PAGE_MOODS = ["neutral", "warm", "happy", "excited", "sad", "angry", "afraid", "whisper"]
+
+PAGE_CSS = """
+:root { color-scheme: light dark; --line: #8884; --muted: #888; --accent: #d9480f; }
+body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+p { margin: 0 0 12px; color: var(--muted); max-width: 70em; }
+input { font: inherit; padding: 6px 10px; width: 320px; margin-bottom: 12px; }
+table { border-collapse: collapse; }
+thead th { position: sticky; top: 0; background: Canvas; z-index: 1; text-transform: capitalize; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+tbody th { width: 260px; font-weight: normal; }
+tbody th small { display: block; color: var(--muted); }
+tbody th .desc { font-size: 12px; }
+tbody th .role { color: var(--accent); }
+.lang { font-size: 11px; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; padding: 0 4px; }
+tr.group th { padding-top: 18px; font-weight: 600; border-bottom: 2px solid var(--accent); }
+audio { width: 150px; height: 32px; display: block; }
+td small { color: var(--muted); font-size: 11px; }
+td.none { color: var(--muted); text-align: center; }
+"""
+
+PAGE_JS = """
+const q = document.getElementById("q");
+q.addEventListener("input", () => {
+  const words = q.value.toLowerCase().split(/\\s+/).filter(Boolean);
+  for (const tr of document.querySelectorAll("tbody tr[data-search]"))
+    tr.hidden = !words.every((w) => tr.dataset.search.includes(w));
+  for (const g of document.querySelectorAll("tbody tr.group")) {
+    let n = g.nextElementSibling, any = false;
+    while (n && !n.classList.contains("group")) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+    g.hidden = !any;
+  }
+});
+document.addEventListener("play", (e) => {
+  for (const a of document.querySelectorAll("audio")) if (a !== e.target) a.pause();
+}, true);
+"""
+
+
+def page_html(voices, root):
+    """The listening page: one row per voice or language folder, one player per mood.
+
+    Rows are grouped by the projects in each card's used_in list; audio paths are relative
+    to root, so the page works opened as a file from the library root.
+    """
+    esc = lambda s: html.escape(str(s or ""), quote=True)
+    voices = [v for v in voices if not v.get("flat")]
+    moods = PAGE_MOODS + sorted({m for v in voices for m in v["references"]} - set(PAGE_MOODS))
+
+    def group(v):
+        used = sorted({u.get("project", "") for u in v.get("used_in") or [] if u.get("project")})
+        return "Used in: " + ", ".join(used) if used else "Not used in a project yet"
+
+    groups = {}
+    for v in voices:
+        groups.setdefault(group(v), []).append(v)
+    rows = []
+    for g in sorted(groups, key=lambda g: (g.startswith("Not used"), g)):
+        rows.append(f'<tr class="group"><th colspan="{len(moods) + 1}">{esc(g)}</th></tr>')
+        for v in sorted(groups[g], key=lambda v: (v["voice"].lower(), v.get("lang") or "")):
+            meta = " · ".join(x for x in [v.get("language"), v.get("gender"), (v.get("age") or "").replace("_", " ")] if x)
+            if v.get("native_language"):
+                meta += f" · native {v['native_language']}"
+            tags = ", ".join(v.get("tags") or [])
+            roles = "; ".join(f'{u.get("project", "").split("/")[-1]}: {u.get("role", "")}' for u in v.get("used_in") or [])
+            search = " ".join([v.get("id") or v["voice"], meta, tags, v.get("description") or "", roles]).lower()
+            cells = []
+            for m in moods:
+                r = v["references"].get(m)
+                if r:
+                    rel = os.path.relpath(r["path"], root).replace(os.sep, "/")
+                    secs = f"{r['seconds']}s" if r.get("seconds") else ""
+                    cells.append(f'<td><audio controls preload="none" src="{esc(rel)}"></audio><small>{secs}</small></td>')
+                else:
+                    cells.append('<td class="none">-</td>')
+            lang = f' <span class="lang">{esc(v["lang"])}</span>' if v.get("lang") else ""
+            role = f'<small class="role">{esc(roles)}</small>' if roles else ""
+            rows.append(f'<tr data-search="{esc(search)}"><th><b>{esc(v["voice"])}</b>{lang}<small>{esc(meta)}</small>'
+                        f'<small class="tags">{esc(tags)}</small>{role}<small class="desc">{esc(v.get("description"))}</small>'
+                        f'</th>{"".join(cells)}</tr>')
+    n = sum(len(v["references"]) for v in voices)
+    return (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Voice library</title>'
+            f'<style>{PAGE_CSS}</style></head><body>\n<h1>Voice library</h1>\n'
+            f'<p>{len(voices)} voice rows, {n} reference recordings in <code>{esc(root)}</code>. Each recording reads '
+            f'the same neutral script in one mood; Chatterbox copies that mood into every line it clones. Rows marked '
+            f'<span class="lang">ja</span> and the like read the script in that language. Listen for whether each mood '
+            f'came through; remake a weak take with its maker (<code>inworld-tts.sh --reference VOICE --emotion MOOD '
+            f'--force</code> for Inworld voices).</p>\n'
+            f'<input id="q" type="search" placeholder="Filter: name, tag, language, project..." autofocus>\n'
+            f'<table><thead><tr><th>Voice</th>{"".join(f"<th>{esc(m)}</th>" for m in moods)}</tr></thead>\n'
+            f'<tbody>{"".join(rows)}</tbody></table>\n<script>{PAGE_JS}</script>\n</body></html>\n')
+
+
+def cmd_page(args):
+    root = root_dir()
+    voices = scan(root)
+    out = args.out or os.path.join(root, "voices.html")
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(page_html(voices, os.path.dirname(os.path.abspath(out))))
+    os.replace(tmp, out)
+    rows = [v for v in voices if not v.get("flat")]
+    print(out)
+    print(f"{len(rows)} rows, {sum(len(v['references']) for v in rows)} references", file=sys.stderr)
+
+
 def main():
     p = argparse.ArgumentParser(prog="voice_library", description="List, resolve and import Chatterbox reference voices.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -285,6 +393,10 @@ def main():
     ad.add_argument("--tag", action="append")
     ad.add_argument("--force", action="store_true", help="replace an existing reference")
     ad.set_defaults(fn=cmd_add)
+
+    pg = sub.add_parser("page", help="write the listening page: every voice and mood, playable (open it as a file)")
+    pg.add_argument("--out", help="where to write it (default <library>/voices.html; audio paths are relative to its folder)")
+    pg.set_defaults(fn=cmd_page)
 
     args = p.parse_args()
     args.fn(args)

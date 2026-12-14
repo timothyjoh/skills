@@ -40,6 +40,9 @@ The library already had it, which is the point. A reference is remade only when 
 **Does it work for other languages?**
 Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly. Any voice, a Japanese one included, can still read the English reference script for Chatterbox. `--reference Hina --language ja` keeps the same references in Japanese, in the voice's `ja/` folder, for when a project needs them; English and Japanese have built-in scripts, and another language needs a `--script` once.
 
+**Is there a list of every voice I can browse while casting?**
+`--catalog` writes `~/.config/voice-kit/inworld-voices.yaml`: every English voice, then Spanish, Italian, Japanese, Chinese, Korean, Portuguese, French, German, Norwegian, Swedish and Russian, each with tags, description, your shortlist and notes, and the moods already in your voice library. `--lang` picks other languages. Rewrite it after refreshing the voices or making references.
+
 **Can it use the 1.5 models?**
 Yes, with `--model inworld-tts-1.5-max` or `inworld-tts-1.5-mini`, but Inworld has deprecated them. `--model inworld-tts-2-flash` is the cheaper, faster option; it ignores instructions and still plays sounds.
 
@@ -49,4 +52,5 @@ Yes, with `--model inworld-tts-1.5-max` or `inworld-tts-1.5-mini`, but Inworld h
 - A short line produces an MP3 and prints the billed character count.
 - Long text prints a chunk counter and comes back as one file, with the last sentence present and no tags read aloud.
 - With no key set, it stops with the variable's name instead of a stack trace.
+- `--catalog` writes `inworld-voices.yaml` beside the voice library and says how many voices and locales it holds.
 - `--reference Luna --emotion neutral` prints a path under the library and says `made` the first time and `in library` after that, with nothing billed the second time.

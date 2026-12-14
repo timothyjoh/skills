@@ -150,5 +150,26 @@ class VoiceLibrary(unittest.TestCase):
         self.assertTrue(vl.resolve("Hina", lang="ja").endswith(os.path.join("Hina", "ja", "neutral.wav")))
 
 
+    def test_page_lists_every_row_and_mood_with_relative_paths(self):
+        luna = os.path.join(self.root, "inworld", "Luna")
+        silent_wav(os.path.join(luna, "ja", "happy.wav"))
+        c = vl.read_card(luna)
+        c["used_in"] = [{"project": "games/uno", "role": "bot <one>"}]
+        card(luna, **c)
+        page = vl.page_html(vl.scan(), self.root)
+        self.assertIn('src="inworld/Luna/sad.wav"', page)
+        self.assertIn('src="inworld/Luna/ja/happy.wav"', page)
+        self.assertIn("Used in: games/uno", page)
+        self.assertIn("Not used in a project yet", page)
+        self.assertIn("bot &lt;one&gt;", page)  # card text is escaped
+        self.assertNotIn("aiden", page)  # flat legacy files have no card or moods to show
+        for mood in vl.PAGE_MOODS:
+            self.assertIn(f"<th>{mood}</th>", page)
+        args = argparse.Namespace(out=None)
+        vl.cmd_page(args)
+        self.assertTrue(os.path.exists(os.path.join(self.root, "voices.html")))
+        self.assertIn("inworld/Luna", [v["id"] for v in vl.scan()])  # the page is not mistaken for a voice
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -150,6 +150,32 @@ class ReferenceLibrary(unittest.TestCase):
         finally:
             it.load_cache = real
 
+    def test_catalog_groups_locales_and_shows_library_moods(self):
+        self.run_refs(["neutral", "sad"])
+        self.run_refs(["happy"], language="ja")
+        data = {"fetchedAt": "2026-12-14T00:00:00Z", "voices": [
+            {"voiceId": "Luna", "langCode": "EN_US", "gender": "female", "ageGroup": "middle_aged",
+             "tags": ["calm"], "categories": ["companions"], "description": 'Calm, "soft" voice.'},
+            {"voiceId": "Imogen", "langCode": "EN_GB", "gender": "female", "ageGroup": "",
+             "tags": ["refined"], "categories": [], "description": "Refined."},
+            {"voiceId": "Hina", "langCode": "JA_JP", "gender": "female", "ageGroup": "young",
+             "tags": ["formal"], "categories": [], "description": "Formal."},
+            {"voiceId": "Ayse", "langCode": "TR_TR", "gender": "female", "ageGroup": "young",
+             "tags": [], "categories": [], "description": "Turkish."}]}
+        text, total, locales = it.catalog_yaml(data, lib=self.lib)
+        self.assertEqual((total, locales), (3, 3))
+        self.assertLess(text.index("  en-us:"), text.index("  en-gb:"))
+        self.assertLess(text.index("  en-gb:"), text.index("  ja-jp:"))
+        self.assertIn("Left out (other languages): TR_TR (1)", text)
+        self.assertIn('description: "Calm, \\"soft\\" voice."', text)  # quotes stay valid YAML
+        self.assertIn("          en: [neutral, sad]", text)
+        self.assertIn("          ja: [happy]", text)
+        self.assertIn('note: "Tim prefers not to use her', text)
+        self.assertIn('age: "unknown"', text)
+        only_ja, total, _ = it.catalog_yaml(data, ["ja"], lib=self.lib)
+        self.assertEqual(total, 1)
+        self.assertNotIn("en-us:", only_ja)
+
     def test_unknown_emotion_stops_before_any_call(self):
         with self.assertRaises(SystemExit):
             self.run_refs(["neutral", "grumpy"])

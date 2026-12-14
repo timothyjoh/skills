@@ -12,7 +12,11 @@ Root: `$VOICE_LIBRARY`, default `~/.config/voice-kit` under the user's home on e
   <source>/<voice>/voice.json       the voice's card
   <source>/<voice>/<lang>/          the same voice in another language: <emotion>.wav and its own voice.json
   <dir>/<name>.wav                  flat legacy folder (such as _supercuts): neutral only, no card
+  voices.html                       listening page, written by `voice_library.py page`
+  inworld-voices.yaml               Inworld casting catalog, written by `inworld-tts --catalog`
 ```
+
+Files at the root are not voices; the scanner reads folders only.
 
 - `<source>` names where the voice came from, in lower case: `inworld`, `recorded`, `elevenlabs`, `qwen`, `kokoro`. One folder per source keeps two voices with the same name apart (`inworld/Luna`, `recorded/Luna`).
 - `<voice>` is the source's own name or ID for the voice, as its engine spells it.
@@ -54,6 +58,7 @@ Root: `$VOICE_LIBRARY`, default `~/.config/voice-kit` under the user's home on e
 | `origin` | strongly advised | Where the voice came from and, for a real person, that they agreed to be cloned. |
 | `license` | no | Terms that limit use, when known. |
 | `script` | no | The words the references read, when they all read the same script. |
+| `used_in` | no | Projects that use the voice: a list of `{"project", "role", "clips"}`. The listening page groups rows by `project`. |
 | `references.<emotion>.file`, `.seconds` | yes per WAV | Other keys are the maker's recipe (model, steering, seed, source file) and are kept as written. |
 
 A WAV without a card, or without an entry in `references`, still lists and resolves; its length is read from the file. Makers may add fields; readers ignore what they do not know.

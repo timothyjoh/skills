@@ -26,6 +26,9 @@ Mostly with the reference: a reference recorded in an excited mood makes every l
 **How do I add a voice I recorded, or one from another TTS engine?**
 `python3 scripts/voice_library.py add take.wav --source recorded --voice Grandpa --origin "..."`. It converts the file to mono 24 kHz and writes the card. Add a recording made in a mood with `--emotion sad` and so on. Say in `--origin` where the voice came from, and for a real person that they agreed.
 
+**How do I hear what is in the library?**
+`python3 scripts/voice_library.py page` writes `voices.html` at the library root. Open it as a file: every voice and language has a row and every mood a player, grouped by the projects that use the voice, with a filter box.
+
 **Where do a voice's recordings in another language go?**
 In a subfolder named by the language, such as `inworld/Hina/ja/`. `list` shows it as its own row, and `voice_library.py path Hina --lang ja` finds it. Chatterbox speaks English only, so these are kept for other tools and retakes.
 
@@ -40,6 +43,7 @@ Use `--batch` with a file of lines. The model loads once instead of once per lin
 - `--list-voices` lists `default`, then every library voice as `source/voice` with its emotions.
 - `--voice NAME --emotion E` clones from that voice's file for that mood, or fails naming the emotions it has.
 - `voice_library.py add` writes a mono 24 kHz WAV and a `voice.json` that `list --long` shows.
+- `voice_library.py page` writes `voices.html`, and every reference in `list` has a player on it.
 
 ## Check the result
 

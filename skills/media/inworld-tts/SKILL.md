@@ -111,6 +111,8 @@ Run `--refresh-voices` when the cache is more than about two months old, when a 
 
 When the voice matters (a lead character, a long narration), offer `--preview` clips of two or three candidates before paying for the full text.
 
+For casting by eye, `--catalog` writes the cache as a YAML file at the voice library root (`~/.config/voice-kit/inworld-voices.yaml`, or the path given): voices grouped by locale, every English locale first, then common languages, each with gender, age, tags, categories, description, the notes below (shortlist, stand-ins, Imogen), and the moods it already has in the library. `--catalog --lang ES,PT` limits it to those language prefixes. Rewrite it after `--refresh-voices` or after making references, so its `library` moods stay current. The notes come from `CATALOG_NOTES` and `CATALOG_SHORTLIST` in `scripts/inworld_tts.py`; change them there when the tables below change.
+
 ### Key voices (English, from the 2026-11-29 catalog)
 
 Inworld removed Elizabeth (professional, calm narrator) and Julia (quirky, high-pitched) in 2026. Olivia and Zoe stand in for them; when a user or an old cast file asks for either, use the stand-in and say so. Rosalind and Cordelia are the other narrator options, and Brick and Piper the other comic-relief options. Do not pick Imogen (en-GB, refined, articulate) even when her tags fit; Tim prefers not to use her. Use her only when the user asks for her by name.

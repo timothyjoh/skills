@@ -51,7 +51,10 @@ python3 scripts/voice_library.py list --emotion sad                # voices that
 python3 scripts/voice_library.py path Luna --emotion sad           # the WAV to pass as --ref
 python3 scripts/voice_library.py add take3.wav --source recorded --voice Grandpa \
   --emotion warm --trim 12 --gender male --tag gravelly --origin "Tim's recording of his dad, with consent"
+python3 scripts/voice_library.py page                              # write <library>/voices.html to listen to every mood
 ```
+
+`page` writes a listening page at the library root: one row per voice and language folder, one player per mood, grouped by the projects in each card's `used_in` list, with a filter box. Open it as a file (no server). Rewrite it after adding or making references, and offer it whenever the user has to judge by ear whether a mood came through.
 
 `--voice NAME` and `path NAME` match the voice name in any source, case-insensitive; name the source (`inworld/Luna`) when two sources have the same name. A missing emotion is an error that lists the emotions the voice has, rather than a silent fall back to another mood.
 

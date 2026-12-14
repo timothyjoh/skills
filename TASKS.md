@@ -264,3 +264,13 @@ Tim: references in a voice's other languages go in `<source>/<voice>/<lang>/`, l
 - [x] Move the four `script-324a83ae/` Japanese sets to `ja/`; check they read as library hits
 - [x] boardfun docs/voices.md: new paths; commit docs/voices.md and docs/README.md
 - [x] Commit skills repo
+
+# Voice library: listening page and casting catalog (2026-12-14)
+
+Tim: the one-off scripts that made `voices.html` and `inworld-voices.yaml` become skill commands.
+- [x] tts-voice: `voice_library.py page` writes `<library>/voices.html` (every row, eight moods, filter box, grouped by `used_in`)
+- [x] inworld-tts: `--catalog [PATH]` writes the casting catalog YAML (default `<library>/inworld-voices.yaml`), locales chosen with `--lang`, moods already in the library per voice
+- [x] Tests for both; run the voice tests
+- [x] Docs: both SKILL.md files, voice-library.md, docs/media pages, changeset (mention the cache refresh)
+- [x] Regenerate both files with the new commands; compare with the one-off output
+- [x] Commit skills repo
