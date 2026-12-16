@@ -26,6 +26,9 @@ Yes. Rerun with `--force --only <character> --emotions <emotion>`; everything el
 **I recast a character. Do I have to force it?**
 No. When a character's voice changed, the story's old references are replaced from the library (made at Inworld only if the new voice lacks them).
 
+**Do short lines need a special reference?**
+No. Chatterbox struggles with lines of a few words whatever the reference, so storytime handles them: it cuts each from a longer sentence, and says any that still fail with the character's Inworld voice, using the voice and mood steering recorded in `voice-kit.json`.
+
 ## It's working if
 
 - `voices/<character>/` holds one WAV per emotion, each about 9 to 16 seconds, and a `voice-kit.json`.

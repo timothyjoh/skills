@@ -81,6 +81,12 @@ Set `--origin` on every voice: where it came from and, for a real person, that t
 
 The reference recording sets the mood more than any setting: an excited reference makes every line excited, a sad one slows every line. For one voice with several moods, record one reference per mood (the same voice reading the same neutral script in each mood) and pick the reference per line. The voice library keeps such references per voice and emotion; `--voice NAME --emotion E` picks one.
 
+## Short lines
+
+Chatterbox garbles a line of a few words said on its own. In a test with two voices, said alone, one-word lines were heard right in about a third of takes ("Hey!" came back as "Go on holiday!"), two-word lines in about half, and three- or four-word lines in three of four, often with a stray syllable in front. So a line of four words or fewer is said at the end of a carrier sentence, "There was only one thing left to say. Hey!", and cut out at the longest pause; 173 of 176 such cuts came back clean, commas and angry beats included. `scripts/short_lines.py` holds the rule and the numbers.
+
+This is on by default (`--short auto`). `--short carrier` uses the carrier for any line, `--short raw` turns it off. A carried line takes about twice as long to render. When three takes give no pause to cut at, the job fails with an error starting `short line:`, so the caller can render it another way: `storytime` sends it to the character's Inworld voice. Lines of five or six words said alone still lose a word now and then (21 of 24 heard right), so check them with a transcript.
+
 ## Batch
 
 `--batch FILE` renders many lines with the model loaded once (a load takes 10 to 30 seconds; each short line then takes a few seconds on `--mps`). The file is a JSON array or JSON Lines; `-` reads stdin:
@@ -89,7 +95,7 @@ The reference recording sets the mood more than any setting: an excited referenc
 {"text": "I counted the coins three times.", "out": "/abs/L0030.wav", "ref": "/abs/rosa-sad.wav", "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8, "seed": 7}
 ```
 
-Only `text` and `out` are required; `out` ending in `.mp3` is converted with ffmpeg. A job whose `out` already exists is skipped, so rerunning an interrupted batch picks up where it stopped; `--force` renders everything again. It prints one JSON line per job (`out`, `status` of `done`, `skipped` or `error`, `audio_s`, `render_s`), keeps going past a failed job, and exits non-zero if any failed. Bad input (a missing `ref`, no `text`) stops it before the model loads.
+Only `text` and `out` are required; `short` (`auto`, `carrier` or `raw`) overrides `--short` for one job; `out` ending in `.mp3` is converted with ffmpeg. A job whose `out` already exists is skipped, so rerunning an interrupted batch picks up where it stopped; `--force` renders everything again. It prints one JSON line per job (`out`, `status` of `done`, `skipped` or `error`, `audio_s`, `render_s`, and `"carrier": true` for a line cut from a carrier), keeps going past a failed job, and exits non-zero if any failed. Bad input (a missing `ref`, no `text`) stops it before the model loads.
 
 The script prints the output path on success. Confirm the file exists, has a positive duration with `ffprobe`, and, when playback is available, contains the final requested sentence. For a truncated clip, split the text into shorter calls and recheck each output. For a setup failure, correct the named dependency before retrying. After two unsuccessful repairs, report the error and preserve the input. State when playback could not be checked.
 

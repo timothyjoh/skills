@@ -35,6 +35,9 @@ In a subfolder named by the language, such as `inworld/Hina/ja/`. `list` shows i
 **Why does `--voice Luna` say it is ambiguous?**
 Two sources have a voice with that name. Name the source: `--voice inworld/Luna`.
 
+**Short lines like "Wait." or "Get down!" came out as nonsense. Why?**
+Chatterbox garbles a line of a few words said on its own; in a test, one-word lines were heard right only about a third of the time. So a line of four words or fewer is said at the end of a carrier sentence ("There was only one thing left to say. Wait.") and cut out at the pause, which came back clean in 173 of 176 tries. It is on by default; `--short raw` turns it off. Such a line takes about twice as long to render.
+
 **How do I voice a whole script quickly?**
 Use `--batch` with a file of lines. The model loads once instead of once per line, finished lines are skipped on a rerun, and each line can have its own reference and settings.
 

@@ -25,7 +25,10 @@ Before synthesis, the agent checks every cast entry against the available voices
 ## Common questions
 
 **A line came out garbled or cut short. What now?**
-Run with `--verify`: whisper transcribes every clip and lists lines whose words were not all heard. `--redo L0030` renders that line again with a new take. If it fails twice, reword the line in `story.json`.
+Run with `--verify`: whisper transcribes every clip and lists lines whose words were not all heard, or that have extra words in front. `--redo L0030` renders that line again with a new take. If it fails twice, reword the line in `story.json`.
+
+**What happens to one-word lines like "Theo!"?**
+Chatterbox says them badly alone, so each line of four words or fewer is said inside a longer sentence and cut out. If that fails three times, the line is said by the character's Inworld voice instead, in the same mood, for a few cents' worth of characters at most. `--short inworld` sends every short line to Inworld from the start.
 
 **Why is the same line identical every time?**
 Each line's seed comes from its ID, so a rerun is repeatable. `--redo` moves to the next take.

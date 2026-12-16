@@ -15,8 +15,8 @@ usage() {
   cat <<'USAGE'
 Usage:
   tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--cpu|--mps] [-o <path>]
-               [--exaggeration N] [--cfg N] [--temperature N] [--seed N]
-  tts-voice.sh --batch <jobs.json> [--cpu|--mps] [--force]
+               [--exaggeration N] [--cfg N] [--temperature N] [--seed N] [--short auto|carrier|raw]
+  tts-voice.sh --batch <jobs.json> [--cpu|--mps] [--force] [--short auto|carrier|raw]
   tts-voice.sh --list-voices
 
 Defaults:
@@ -28,10 +28,13 @@ Defaults:
   --cfg 0.5            (lower it to 0.3 when exaggeration is 0.7 or more, to keep pacing natural)
   --temperature 0.8
   --seed               (none; set one to make a take repeatable)
+  --short auto         (a line of one or two words is said at the end of a carrier sentence
+                        and cut out, since Chatterbox garbles them alone; carrier forces it,
+                        raw turns it off)
 
 Batch:
   jobs.json is a JSON array or JSON Lines of {"text", "out", "ref", "exaggeration",
-  "cfg_weight", "temperature", "seed"}; only text and out are required. Jobs whose
+  "cfg_weight", "temperature", "seed", "short"}; only text and out are required. Jobs whose
   out already exists are skipped unless --force. Prints one JSON line per job.
 
 Environment:
@@ -97,9 +100,10 @@ case "${1:-}" in
   --batch)
     [[ $# -ge 2 ]] || { usage; exit 2; }
     JOBS="$2"; shift 2
-    BDEVICE="cpu"; FORCE=()
+    BDEVICE="cpu"; FORCE=(); BSHORT="auto"
     while [[ $# -gt 0 ]]; do
       case "$1" in
+        --short) BSHORT="$2"; shift 2 ;;
         --cpu) BDEVICE="cpu"; shift ;;
         --mps) BDEVICE="mps"; shift ;;
         --force) FORCE=(--force); shift ;;
@@ -108,13 +112,13 @@ case "${1:-}" in
     done
     [[ "$JOBS" == "-" || -f "$JOBS" ]] || { echo "Jobs file not found: $JOBS" >&2; exit 6; }
     need_venv
-    run_jobs --jobs "$JOBS" --device "$BDEVICE" ${FORCE[@]+"${FORCE[@]}"} || exit 7
+    run_jobs --jobs "$JOBS" --device "$BDEVICE" --short "$BSHORT" ${FORCE[@]+"${FORCE[@]}"} || exit 7
     exit 0 ;;
 esac
 
 TEXT="$1"; shift
 VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
-EXAG="0.5"; CFG="0.5"; TEMP="0.8"; SEED=""
+EXAG="0.5"; CFG="0.5"; TEMP="0.8"; SEED=""; SHORT="auto"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --voice) VOICE="$2"; shift 2 ;;
@@ -128,6 +132,7 @@ while [[ $# -gt 0 ]]; do
     --cfg) CFG="$2"; shift 2 ;;
     --temperature) TEMP="$2"; shift 2 ;;
     --seed) SEED="$2"; shift 2 ;;
+    --short) SHORT="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2 ;;
   esac
@@ -156,6 +161,7 @@ if [[ -n "$REF" && ! -f "$REF" ]]; then
 fi
 
 case "$FORMAT" in wav|mp3) ;; *) echo "Unknown format: $FORMAT (mp3|wav)" >&2; exit 5 ;; esac
+case "$SHORT" in auto|carrier|raw) ;; *) echo "Unknown --short: $SHORT (auto|carrier|raw)" >&2; exit 2 ;; esac
 for n in "$EXAG" "$CFG" "$TEMP" ${SEED:+"$SEED"}; do
   [[ "$n" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Not a number: $n" >&2; exit 2; }
 done
@@ -166,11 +172,11 @@ OUT="${OUTPUT:-/tmp/tts-voice-${VOICE}-${TS}.${FORMAT}}"
 RENDER="$OUT"
 [[ "$OUT" == *."$FORMAT" ]] || RENDER="$(mktemp "${TMPDIR:-/tmp}/tts-voice-out-XXXXXX").$FORMAT"
 JOB="$(mktemp "${TMPDIR:-/tmp}/tts-voice-job-XXXXXX")"
-TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMP="$TEMP" SEED="$SEED" "$VENV_PY" -I -c '
+TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMP="$TEMP" SEED="$SEED" SHORT="$SHORT" "$VENV_PY" -I -c '
 import json, os
 e = os.environ
 job = {"text": e["TEXT"], "out": e["OUT"], "exaggeration": float(e["EXAG"]),
-       "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMP"])}
+       "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMP"]), "short": e["SHORT"]}
 if e["REF"]: job["ref"] = e["REF"]
 if e["SEED"]: job["seed"] = int(e["SEED"])
 print(json.dumps(job))' >"$JOB"

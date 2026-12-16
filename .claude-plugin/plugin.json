@@ -54,6 +54,9 @@
     "explain-pr",
     "brave",
     "brave-browser",
+    "decepticon",
+    "pentest",
+    "security",
     "design",
     "design-system",
     "landing-page",
@@ -111,6 +114,7 @@
     "./skills/development/t3-handoff",
     "./skills/development/t3-report",
     "./skills/development/explain-pr",
-    "./skills/development/brave-browser"
+    "./skills/development/brave-browser",
+    "./skills/development/decepticon"
   ]
 }

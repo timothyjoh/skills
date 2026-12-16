@@ -1,0 +1,3 @@
+interface:
+  display_name: "Set Sheet"
+  short_description: "Place and prop reference sheets with fixed MOSS descriptions"

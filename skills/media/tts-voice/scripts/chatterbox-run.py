@@ -8,7 +8,10 @@ jobs.json is a JSON array or JSON Lines; "-" reads stdin. Each job:
      "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8, "seed": 7}
 Only text and out are required. An out ending in .mp3 is converted with ffmpeg. A job whose out
 already exists is skipped unless --force, so an interrupted batch resumes where it stopped.
-Prints one JSON line per job: out, status (done, skipped or error), audio seconds, render seconds.
+A line of four words or fewer is said at the end of a carrier sentence and cut out (see
+short_lines.py); a job's "short" (auto, carrier or raw) or --short overrides that.
+Prints one JSON line per job: out, status (done, skipped or error), audio seconds, render seconds,
+and "carrier": true when the line was cut from a carrier render.
 """
 import argparse
 import json
@@ -17,6 +20,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+import short_lines
 
 DEFAULTS = {"exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8}
 
@@ -39,7 +44,40 @@ def check(job, i):
         return f"job {i}: ref not found: {job['ref']}"
     if not 0.25 <= float(job.get("exaggeration", 0.5)) <= 2.0:
         return f"job {i}: exaggeration must be 0.25 to 2.0"
+    if job.get("short", "auto") not in ("auto", "carrier", "raw"):
+        return f"job {i}: short must be auto, carrier or raw"
     return None
+
+
+CARRIER_TRIES = 3
+
+
+def render(model, torch, job, kwargs, mode):
+    """Render one job. Returns (wav tensor, carried). A short line is said inside the carrier and
+    cut out; when no pause shows up in CARRIER_TRIES takes, it raises, so the caller can try
+    another engine rather than keep a garbled clip."""
+    text = job["text"]
+    seed = job.get("seed")
+    if not short_lines.use_carrier(text, job.get("short", mode)):
+        if seed is not None:
+            torch.manual_seed(int(seed))
+        return model.generate(text, **kwargs), False
+    for t in range(CARRIER_TRIES):
+        if seed is not None:
+            torch.manual_seed(int(seed) + 7919 * t)
+        wav = model.generate(short_lines.carried(text), **kwargs)
+        x = wav[0].tolist()
+        cut = short_lines.cut_frames(short_lines.frame_db(x))
+        if cut:
+            a, b = cut[0] * short_lines.HOP, cut[1] * short_lines.HOP
+            piece = wav[:, a:b].clone()
+            fade = min(int(0.01 * model.sr), piece.shape[-1] // 2)
+            if fade:
+                piece[:, :fade] *= torch.linspace(0, 1, fade)
+                piece[:, -fade:] *= torch.linspace(1, 0, fade)
+            return piece, True
+    raise RuntimeError(f"short line: no pause before {text!r} in {CARRIER_TRIES} carrier takes; "
+                       'render it with "short": "raw" or with another engine')
 
 
 def main():
@@ -47,6 +85,8 @@ def main():
     ap.add_argument("--jobs", required=True)
     ap.add_argument("--device", default="cpu", choices=["cpu", "mps", "cuda", "auto"])
     ap.add_argument("--force", action="store_true", help="render jobs whose output already exists")
+    ap.add_argument("--short", default="auto", choices=["auto", "carrier", "raw"],
+                    help="auto: say lines of one or two words inside a carrier sentence and cut them out")
     a = ap.parse_args()
     # Libraries print load messages to stdout; keep stdout for the JSON lines alone.
     report, sys.stdout = sys.stdout, sys.stderr
@@ -75,12 +115,10 @@ def main():
     for j in todo:
         started = time.time()
         try:
-            if j.get("seed") is not None:
-                torch.manual_seed(int(j["seed"]))
             kwargs = {k: float(j.get(k, v)) for k, v in DEFAULTS.items()}
             if j.get("ref"):
                 kwargs["audio_prompt_path"] = j["ref"]
-            wav = model.generate(j["text"], **kwargs)
+            wav, carried = render(model, torch, j, kwargs, a.short)
             os.makedirs(os.path.dirname(os.path.abspath(j["out"])), exist_ok=True)
             if j["out"].endswith(".mp3"):
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
@@ -95,8 +133,11 @@ def main():
                 part = j["out"][:-4] + ".part.wav"
                 ta.save(part, wav, model.sr)
                 os.replace(part, j["out"])
-            print(json.dumps({"out": j["out"], "status": "done", "audio_s": round(wav.shape[-1] / model.sr, 2),
-                              "render_s": round(time.time() - started, 1)}), file=report, flush=True)
+            done = {"out": j["out"], "status": "done", "audio_s": round(wav.shape[-1] / model.sr, 2),
+                    "render_s": round(time.time() - started, 1)}
+            if carried:
+                done["carrier"] = True
+            print(json.dumps(done), file=report, flush=True)
         except Exception as e:  # report and keep going; the batch can be rerun to retry
             failed += 1
             print(json.dumps({"out": j["out"], "status": "error", "error": f"{type(e).__name__}: {e}"}), file=report, flush=True)

@@ -47,6 +47,10 @@ The emotions are `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`
 - Transcribe each file when whisper.cpp is available (the `narrate` skill keeps one in `~/.cache/narrate/whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording in `STEERING` and rerun that file with `--only <slug> --emotions <emotion>` (changed steering is remade by itself).
 - Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case), `sad` slower (about a third) and `warm` a little slower (15 to 25%). A milder warm cue ("say warmly, with gentle affection") came out sounding neutral after cloning, so keep the strong one. Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
 
+## Short lines
+
+Chatterbox renders lines of four words or fewer badly from any reference ("Wait." came back as "Ifwit." in most takes), so the renderer does not rely on the kit alone for them. `tts-voice` says each short line at the end of a carrier sentence and cuts it out, and when that fails `storytime` says the line at Inworld with the kit's `voice`, `model` and the `steering` and `delivery` of the reference for the line's emotion. Keep those fields as this skill writes them: a kit edited by hand or made from a recording (no Inworld `voice`) has no Inworld route, and such a line stops with the error. A longer reference does not help; the reference sets voice and mood, not how well Chatterbox copes with a short text.
+
 ## voice-kit.json
 
 ```json
@@ -63,7 +67,7 @@ The emotions are `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`
 }
 ```
 
-A renderer picks `references[line.emotion]`, falling back to `neutral`, and reads the story's own copy (`file`); `library` records where it came from.
+A renderer picks `references[line.emotion]`, falling back to `neutral`, and reads the story's own copy (`file`); `library` records where it came from. For a short line it sends to Inworld, it uses `voice`, `model`, and that reference's `steering` and `delivery`.
 
 ## Report
 

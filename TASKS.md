@@ -274,3 +274,18 @@ Tim: the one-off scripts that made `voices.html` and `inworld-voices.yaml` becom
 - [x] Docs: both SKILL.md files, voice-library.md, docs/media pages, changeset (mention the cache refresh)
 - [x] Regenerate both files with the new commands; compare with the one-off output
 - [x] Commit skills repo
+
+# Chatterbox short phrases (2026-12-15)
+
+Tim: Chatterbox does badly on 1-2 word lines. Find what works; fall back to Inworld, or render a longer line and cut the phrase out.
+
+- [x] Baseline: 14 short phrases at Inworld (Ashley, Alaric; neutral, angry). Whisper with 1 s padding hears 54/56.
+- [x] Chatterbox round 1 (372 clips): raw 1 word 35/96, 2 words 42/72, 3-4 words 27/36; carrier before 111-112/112, after 61/64
+- [x] Round 2 (136 clips): carrier on 3-4 words and comma phrases; raw 5-6 words 21/24
+- [x] Cut rule: longest pause (173/176); the text-ratio rule failed on commas (53/64)
+- [x] tts-voice: short_lines.py, carrier in chatterbox-run.py, --short auto|carrier|raw, tests
+- [x] storytime: 4-word threshold, Inworld route (fallback and --short inworld), trimmed padding, verify pads clips and flags extra words, tests
+- [x] Live: tts-voice single and batch, storytime story folder with carrier and with --short inworld (97 characters billed), all verified
+- [x] Docs: tts-voice, storytime, voice-kit, inworld-tts SKILL.md and docs pages; changeset
+- [ ] Tim: listen to the carrier cuts against raw and Inworld (listening page in the scratchpad); whisper cannot judge prosody
+- [ ] Commit (only the short-line files; set-sheet and decepticon work in the tree belongs to another session)

@@ -43,7 +43,7 @@ Chatterbox (the `tts-voice` skill) clones any voice from a short WAV and copies 
 
 What it saves, on TTS-2 at $25 per million characters: a reference is about 170 to 230 characters (well under a cent). A 10,000-word story is about 55,000 characters, so about $1.40 per full pass on Inworld, paid again for every retake. A cast of five with four moods each is about 4,000 characters, about $0.10, paid once and reused by every later story with the same voices.
 
-Use this route when the text is English (the local Chatterbox model is English only), runs to more than a few lines or will be revised, and the user does not need Inworld's own per-line steering or sounds such as `[laugh]` (Chatterbox ignores tags). For a single short line, or when the user wants Inworld's exact delivery, synthesize directly.
+Use this route when the text is English (the local Chatterbox model is English only), runs to more than a few lines or will be revised, and the user does not need Inworld's own per-line steering or sounds such as `[laugh]` (Chatterbox ignores tags). For a single short line, or when the user wants Inworld's exact delivery, synthesize directly. Chatterbox garbles lines of a few words said alone, so `tts-voice` cuts them from a carrier sentence and `storytime` sends any it still cannot say to the cast Inworld voice (see the `tts-voice` "Short lines" section).
 
 ### The library
 

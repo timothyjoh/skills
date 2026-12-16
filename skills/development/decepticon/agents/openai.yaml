@@ -1,0 +1,6 @@
+interface:
+  display_name: "Decepticon"
+  short_description: "Plan and run authorized security tests with Decepticon"
+  default_prompt: "Use $decepticon to plan or run an authorized security test with Decepticon."
+policy:
+  allow_implicit_invocation: true

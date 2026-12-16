@@ -30,6 +30,7 @@ Deliver (hand the MP3 to the user)
 ## Prerequisites
 
 - The `tts-voice` skill installed beside this one, set up per its `SKILL.md`. The render script looks for `../tts-voice/scripts/tts-voice.sh`; override with `STORYTIME_TTS=<path>`.
+- For story folders, the `inworld-tts` skill beside this one (`../inworld-tts/scripts/inworld-tts.sh`, or `STORYTIME_INWORLD=<path>`) and `INWORLD_API_KEY`, used only for short lines that Chatterbox cannot say cleanly or `--short inworld`.
 - `ffmpeg` (including `ffprobe`) and `python3` on `PATH`. Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
 - Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon.
 
@@ -113,7 +114,9 @@ It writes:
 - `audio/<chapter-id>.mp3`, the clips joined with silence: 0.3 s between one speaker's lines, 0.5 s when the speaker changes, 1.2 s between scenes, or the line's own `pause`.
 - `timeline.json`: per chapter, `file`, `seconds`, `lines` (`id`, `speaker`, `scene`, `start`, `end` in seconds) and `visuals` (`id`, `scene`, `start`: a panel starts with the first spoken line after it). The player and video skills read it.
 
-`--verify` transcribes every clip with whisper.cpp (`~/.cache/narrate/whisper`, from the `narrate` skill; set `STORYTIME_WHISPER` for another) and lists lines where less than 80% of the words were heard, in `audio/verify.json`. Render those again with a new take: `--redo L0030,L0410`. A line that fails twice usually needs rewording in `story.json` (spell out a name, split a long sentence), then a rebuild of the screenplay.
+Lines of four words or fewer ("Wait.", "Get down!") come out garbled when Chatterbox says them alone, so `tts-voice` says each at the end of a carrier sentence and cuts it out (its "Short lines" section has the measurements). When no clean cut comes in three takes, the line goes to the character's cast Inworld voice, with the steering and delivery the kit's reference for that emotion was made with, and the clip's padding is trimmed. That needs `INWORLD_API_KEY` and the `inworld-tts` skill beside this one (or `STORYTIME_INWORLD`), and costs a few characters per line. `--short inworld` sends every short line to Inworld from the start (exact delivery, about 30 characters a line); `--short raw` turns the carrier off. The dry run counts short lines and where they go. Short clips made before this change render again once.
+
+`--verify` transcribes every clip with whisper.cpp (`~/.cache/narrate/whisper`, from the `narrate` skill; set `STORYTIME_WHISPER` for another), padded with a second of silence each side, since whisper hears nothing in a bare half-second clip. It lists lines where less than 80% of the words were heard, or two or more extra words were (a stray syllable in front of a line), in `audio/verify.json`. Render those again with a new take: `--redo L0030,L0410`. A line that fails twice usually needs rewording in `story.json` (spell out a name, split a long sentence), then a rebuild of the screenplay.
 
 A character with no voice kit stops the render with its name. Make the kit, or pass `--fallback-voice default` (the model's own voice) or `--fallback-voice <ref.wav>` for every character without one.
 
