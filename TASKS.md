@@ -289,3 +289,13 @@ Tim: Chatterbox does badly on 1-2 word lines. Find what works; fall back to Inwo
 - [x] Docs: tts-voice, storytime, voice-kit, inworld-tts SKILL.md and docs pages; changeset
 - [ ] Tim: listen to the carrier cuts against raw and Inworld (listening page in the scratchpad); whisper cannot judge prosody
 - [ ] Commit (only the short-line files; set-sheet and decepticon work in the tree belongs to another session)
+
+# check-usage skill (2026-12-17)
+
+- [x] Manual run in Ardia: Claude (usage + billing), ChatGPT (usage + billing), Gemini (usage + Google Play subscriptions)
+- [x] SKILL.md, references/providers.md, agents/openai.yaml
+- [x] Bucket README, top-level README, plugin.json, docs page, changeset
+- [x] link-skills.sh, plugin validate, em-dash check
+- [x] Fresh-agent dry run of the skill
+- [x] Dry-run fixes: dates by command not mental arithmetic (Sonnet put a reset a day late), local time zone, leave out ChatGPT connected-app caps, Google One plan name spans lines
+- [ ] Plans not seen yet: Claude Pro/Max meters, ChatGPT Plus/Free, Gemini free, app-store and Workspace billing

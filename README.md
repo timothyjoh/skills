@@ -138,7 +138,7 @@ Producing audio, images, narrated walkthroughs and videos.
 
 ### Development
 
-Delegating work to project agents and collecting their results, explaining and reviewing code changes, testing in the Brave browser, and running authorized security tests with Decepticon.
+Delegating work to project agents and collecting their results, explaining and reviewing code changes, testing in the Brave browser, checking AI plan usage, and running authorized security tests with Decepticon.
 
 **Model-invoked**
 
@@ -146,6 +146,7 @@ Delegating work to project agents and collecting their results, explaining and r
 - **[t3-report](./skills/development/t3-report/SKILL.md)**: Used by the delegated agent: send short progress reports to the coordinator at agreed points, following the coordinator's reporting brief. Docs: [t3-report](./docs/development/t3-report.md).
 - **[explain-pr](./skills/development/explain-pr/SKILL.md)**: Explain a PR or commit range as a staff-engineer brief: changes grouped by purpose, one design diagram, and code links, peeks and call stacks checked against the pinned commits. Renders an HTML page or a GitHub PR comment. Prompts adapted from [devdotfast/whiteboard](https://github.com/devdotfast/whiteboard) (MIT). Docs: [explain-pr](./docs/development/explain-pr.md).
 - **[brave-browser](./skills/development/brave-browser/SKILL.md)**: When you name Brave ("test in Brave"), select Brave among the browsers connected to Claude in Chrome, confirm it is Brave, and do the task there. Needs the Claude in Chrome extension in Brave. Docs: [brave-browser](./docs/development/brave-browser.md).
+- **[check-usage](./skills/development/check-usage/SKILL.md)**: Check how much of your Claude, ChatGPT and Gemini plans you have used and have left, when each limit resets, and when each plan renews, by reading their settings pages in your own signed-in browser. Read-only. Needs browser automation that drives your own browser profile (for example Ardia or Claude in Chrome). Docs: [check-usage](./docs/development/check-usage.md).
 - **[decepticon](./skills/development/decepticon/SKILL.md)**: Plan, configure, and run authorized security tests with [BitterSecurity/Decepticon](https://github.com/BitterSecurity/Decepticon): Docker/Colima prerequisite checks, Rules of Engagement and LLM data-flow gates, mode and workflow selection (`/mode plan`, `pentest`, grey-box multi-tenant testing, MCP bridge), and CLI reference. Docs: [decepticon](./docs/development/decepticon.md).
 
 ## Developing

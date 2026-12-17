@@ -1,0 +1,6 @@
+interface:
+  display_name: "Check Usage"
+  short_description: "Check AI plan usage, resets and renewal for Claude, ChatGPT and Gemini"
+  default_prompt: "Use $check-usage to show how much of my Claude, ChatGPT and Gemini plans I have left."
+policy:
+  allow_implicit_invocation: true

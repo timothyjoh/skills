@@ -1,6 +1,6 @@
 # Development
 
-Delegating work to project agents and collecting their results, explaining and reviewing code changes, testing in the Brave browser, and running authorized security tests with Decepticon.
+Delegating work to project agents and collecting their results, explaining and reviewing code changes, testing in the Brave browser, checking AI plan usage, and running authorized security tests with Decepticon.
 
 ## Model-invoked
 
@@ -8,4 +8,5 @@ Delegating work to project agents and collecting their results, explaining and r
 - **[t3-report](./t3-report/SKILL.md)**: Send progress reports from a delegated T3 session back to the coordinator that started it.
 - **[explain-pr](./explain-pr/SKILL.md)**: Explain a PR or commit range as a staff-engineer brief, with every code link checked against the pinned commits.
 - **[brave-browser](./brave-browser/SKILL.md)**: Do browser work in Brave, through Claude in Chrome, when the request names Brave.
+- **[check-usage](./check-usage/SKILL.md)**: Check AI plan usage, limit resets and renewal dates for Claude, ChatGPT and Gemini in your own signed-in browser.
 - **[decepticon](./decepticon/SKILL.md)**: Plan, configure, and run authorized security tests with BitterSecurity/Decepticon (Docker stack, RoE gates, pentest and planning modes, MCP bridge).

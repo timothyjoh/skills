@@ -73,7 +73,9 @@
     "gen-media",
     "kie",
     "poyo",
-    "fal"
+    "fal",
+    "check-usage",
+    "usage-limits"
   ],
   "skills": [
     "./skills/knowledge/channel-to-skill",
@@ -115,6 +117,7 @@
     "./skills/development/t3-report",
     "./skills/development/explain-pr",
     "./skills/development/brave-browser",
+    "./skills/development/check-usage",
     "./skills/development/decepticon"
   ]
 }
