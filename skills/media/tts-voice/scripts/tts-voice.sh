@@ -123,7 +123,7 @@ esac
 
 TEXT="$1"; shift
 VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
-EXAG="0.5"; CFG="0.5"; TEMP="0.8"; SEED=""; SHORT="auto"
+EXAG="0.5"; CFG="0.5"; TEMPERATURE="0.8"; SEED=""; SHORT="auto"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --voice) VOICE="$2"; shift 2 ;;
@@ -135,7 +135,7 @@ while [[ $# -gt 0 ]]; do
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --exaggeration) EXAG="$2"; shift 2 ;;
     --cfg) CFG="$2"; shift 2 ;;
-    --temperature) TEMP="$2"; shift 2 ;;
+    --temperature) TEMPERATURE="$2"; shift 2 ;;
     --seed) SEED="$2"; shift 2 ;;
     --short) SHORT="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -167,7 +167,7 @@ fi
 
 case "$FORMAT" in wav|mp3) ;; *) echo "Unknown format: $FORMAT (mp3|wav)" >&2; exit 5 ;; esac
 case "$SHORT" in auto|carrier|raw) ;; *) echo "Unknown --short: $SHORT (auto|carrier|raw)" >&2; exit 2 ;; esac
-for n in "$EXAG" "$CFG" "$TEMP" ${SEED:+"$SEED"}; do
+for n in "$EXAG" "$CFG" "$TEMPERATURE" ${SEED:+"$SEED"}; do
   [[ "$n" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Not a number: $n" >&2; exit 2; }
 done
 
@@ -177,11 +177,11 @@ OUT="${OUTPUT:-/tmp/tts-voice-${VOICE}-${TS}.${FORMAT}}"
 RENDER="$OUT"
 [[ "$OUT" == *."$FORMAT" ]] || RENDER="$(mktemp "${TMPDIR:-/tmp}/tts-voice-out-XXXXXX").$FORMAT"
 JOB="$(mktemp "${TMPDIR:-/tmp}/tts-voice-job-XXXXXX")"
-TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMP="$TEMP" SEED="$SEED" SHORT="$SHORT" "$VENV_PY" -I -c '
+TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMPERATURE="$TEMPERATURE" SEED="$SEED" SHORT="$SHORT" "$VENV_PY" -I -c '
 import json, os
 e = os.environ
 job = {"text": e["TEXT"], "out": e["OUT"], "exaggeration": float(e["EXAG"]),
-       "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMP"]), "short": e["SHORT"]}
+       "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMPERATURE"]), "short": e["SHORT"]}
 if e["REF"]: job["ref"] = e["REF"]
 if e["SEED"]: job["seed"] = int(e["SEED"])
 print(json.dumps(job))' >"$JOB"
