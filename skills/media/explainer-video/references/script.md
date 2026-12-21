@@ -42,6 +42,12 @@ Kokoro reads at roughly 150 words a minute at `speed: 1.0`. Longer films take lo
 
 Then run `node tools/narrate.mjs` in the project. It writes the narration, `beats.json`, `words.json`, `captions.json`, and sets the film's length. Check its summary: `timing` should say `whisper base.en`. If it says `estimate`, word times are guessed from text length; events will be close but not exact, so check stills at the key words.
 
+### When timing falls back to estimate
+
+`narrate.mjs` times each word by matching the `say` text against whisper's transcript of the audio. Whisper writes spoken numbers as digits ("20", not "twenty"), so number words never match. A few misses are fine: those words get times from their neighbours, and the run prints `note: N of M words were interpolated`. When more than 30% of the script's words miss, it prints `could align only N of M script words to the audio` and uses estimated times for the whole film.
+
+Short scripts with several long numbers reach 30% fast ("three hundred and forty-two thousand" is six words that all miss). Round the spoken numbers ("about three hundred and forty thousand") or cut some, keep the exact figures in `show`, and run it again.
+
 ## Silent films
 
 For a style piece with no voice, give each line a `seconds` value (what happens in that shot) and run `node tools/narrate.mjs --silent`. There are no words or captions; key events to `beatRange(i)`.

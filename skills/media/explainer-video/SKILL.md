@@ -53,7 +53,7 @@ Follow [references/script.md](references/script.md): find the hook, write `scrip
 node tools/narrate.mjs            # or --silent for no voice
 ```
 
-It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully. A script that speaks numbers as words often lands on `estimate` (whisper prints digits); the fix is in [references/script.md](references/script.md). `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
+It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully. A script that speaks numbers as words often lands on `estimate` (whisper prints digits); the fix is in [references/script.md](references/script.md#when-timing-falls-back-to-estimate). `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
 
 ## 6. Build each style
 
