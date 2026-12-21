@@ -16,7 +16,7 @@ Make a narrated, captioned explainer in which every frame is computed by code: S
 | Aspect ratio | ask with the styles; 9:16 for a "short" or "reel", 16:9 for a "video" or "explainer for YouTube"; any W:H works (1:1, 4:5, 21:9) |
 | Length | short: 40 to 55 words, under 20 s |
 | Narration | on, voice `af_heart`; `--silent` for a style piece with music only |
-| Project folder | the one the user names, else `./<topic-slug>-explainer` |
+| Project folder | the one the user names, else `<topic-slug>-explainer` under the user's projects folder (`~/wrk` for this user; a bare `./` can be a temp dir) |
 
 ## 1. Pick styles
 
@@ -53,7 +53,7 @@ Follow [references/script.md](references/script.md): find the hook, write `scrip
 node tools/narrate.mjs            # or --silent for no voice
 ```
 
-It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully.
+It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully. A script that speaks numbers as words often lands on `estimate` (whisper prints digits); the fix is in [references/script.md](references/script.md). `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
 
 ## 6. Build each style
 
@@ -70,7 +70,7 @@ npx tsc --noEmit
 node tools/render.mjs --stills --styles <id>      # one still per beat
 ```
 
-Open every still and check it against the style file's "Check the stills" list, the shot list (is the event of each beat visible?), and legibility (captions clear of the picture, numbers readable at phone size, nothing important cut off). Fix the weakest problem and re-render, up to three rounds per style. Use `--frames a,b,c` to look at the frames where key words land. If a still is still weak after three rounds, render anyway and name the problem in the report.
+Render stills in one batch of frames (about one minute for a dozen frames), then tile them with ffmpeg (`hstack`/`vstack` of `scale=540:960` inputs) so one image shows several scenes; PIL is not guaranteed to be installed. Tiles hide small flaws, so crop a region of the full-size still (the image viewer's `region`) for anything small: crowds, text on halftone, thin strike-through lines. Open every still and check it against the style file's "Check the stills" list, the shot list (is the event of each beat visible?), and legibility (captions clear of the picture, numbers readable at phone size, nothing important cut off). Fix the weakest problem and re-render, up to three rounds per style. Use `--frames a,b,c` to look at the frames where key words land. If a still is still weak after three rounds, render anyway and name the problem in the report.
 
 ## 8. Render
 
@@ -78,7 +78,7 @@ Open every still and check it against the style file's "Check the stills" list, 
 node tools/render.mjs
 ```
 
-Films go to `out/<id>.mp4`. With two or more styles it also writes `out/compare.mp4` (all styles in a labelled grid, playing in sync, narration once) and `out/compare.html` (the same films with play, scrub and per-style sound; open it with a `file://` URL). Check each film with `ffprobe`: its duration matches `durationInFrames / fps` and it has an audio stream. Look at two frames from the final file.
+A full render of a minute-plus film outlasts a foreground shell call: start it in the background with completion notification, redirect its output to a log, and keep working or end the turn until it reports. Films go to `out/<id>.mp4`. With two or more styles it also writes `out/compare.mp4` (all styles in a labelled grid, playing in sync, narration once) and `out/compare.html` (the same films with play, scrub and per-style sound; open it with a `file://` URL). Check each film with `ffprobe`: its duration matches `durationInFrames / fps` and it has an audio stream. Look at two frames from the final file.
 
 ## 9. Report
 
