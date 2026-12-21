@@ -1,15 +1,17 @@
 ---
 name: storytime
-description: Multi-voice audio story renderer. Converts a story into a script with character tags, casts a local cloned voice per character, and stitches the lines into a single MP3. Also voices a screenplay story folder (story.json from the screenplay skill plus voices/ from voice-kit) line by line with emotion and intensity, into chapter MP3s and a timeline.json of line timings. Triggers on "storytime", "read this story", "make an audio drama", "voice the screenplay", "render the story audio". Use for bedtime stories, audio dramas, multi-character narration, digests with voice variety, or the audio stage of a graphic novel. Free and offline via the tts-voice skill.
+description: Multi-voice audio story renderer. Converts a story into a script with character tags (and an optional emotion per line), casts each character to a voice already in the shared voice-kit library, renders every line locally with Chatterbox from that voice's reference for the line's mood, and stitches the lines into a single MP3. Also voices a screenplay story folder (story.json from the screenplay skill plus voices/ from voice-kit) line by line with emotion and intensity, into chapter MP3s and a timeline.json of line timings. Triggers on "storytime", "read this story", "make an audio drama", "voice the screenplay", "render the story audio". Use for bedtime stories, audio dramas, multi-character narration, digests with voice variety, or the audio stage of a graphic novel. Free and offline via the tts-voice skill.
 metadata:
   hermes:
     tags: [tts, audio, storytelling, multi-voice, drama]
-    related_skills: [tts-voice]
+    related_skills: [tts-voice, voice-kit]
 ---
 
 # Storytime
 
-Render multi-voice audio stories with the `tts-voice` skill and ffmpeg.
+Render multi-voice audio stories with the `tts-voice` skill (Chatterbox) and ffmpeg.
+
+Voices come from the shared voice library by default (`~/.config/voice-kit`, filled by the `voice-kit` and `inworld-tts` skills): each voice there has a reference recording per mood, and Chatterbox clones the line from the one that matches. Rendering from the library is free and offline. Make a new voice only when nothing in the library fits, and the model's built-in `default` voice only when the user asks for it.
 
 Two ways in. A **story folder** made by the `screenplay` skill (with `story.json`, `chapters.json` and a `voices/` folder from `voice-kit`) is voiced line by line with each line's emotion and intensity: go to [Story folders](#story-folders). Anything else (prose, a pasted story) goes through the tagged-script pipeline below.
 
@@ -20,7 +22,7 @@ Story input (URL / paste / generate)
     v
 Script conversion (prose to tagged script)
     v
-Voice casting (one tts-voice voice per character)
+Voice casting (one voice library voice per character)
     v
 Render (storytime.sh generates and stitches audio)
     v
@@ -29,7 +31,9 @@ Deliver (hand the MP3 to the user)
 
 ## Prerequisites
 
-- The `tts-voice` skill installed beside this one, set up per its `SKILL.md`. The render script looks for `../tts-voice/scripts/tts-voice.sh`; override with `STORYTIME_TTS=<path>`.
+- The `tts-voice` skill installed beside this one, set up per its `SKILL.md`. The render script looks for `../tts-voice/scripts/tts-voice.sh` and its `voice_library.py`; override with `STORYTIME_TTS=<path>`.
+- The voice library at `~/.config/voice-kit` (`VOICE_LIBRARY` overrides). Check it with `python3 ../tts-voice/scripts/voice_library.py list`. An empty or missing library is not an error, but every character then needs a new voice from `voice-kit` (billed at Inworld) or the `default` voice.
+- The `voice-kit` skill beside this one, only to make a voice or mood the library lacks.
 - For story folders, the `inworld-tts` skill beside this one (`../inworld-tts/scripts/inworld-tts.sh`, or `STORYTIME_INWORLD=<path>`) and `INWORLD_API_KEY`, used only for short lines that Chatterbox cannot say cleanly or `--short inworld`.
 - `ffmpeg` (including `ffprobe`) and `python3` on `PATH`. Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
 - Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon.
@@ -50,6 +54,7 @@ Convert prose into tagged script format. Stay faithful to the original text.
 
 Rules:
 - One `[TAG]` per line, followed by the text
+- Add a mood to a line as `[TAG:emotion]` when the line clearly calls for one: `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid` or `whisper` (the moods the library keeps). Leave most lines untagged (neutral); a mood on every line sounds forced
 - All narration, descriptions, and stage directions go to `[NARRATOR]`
 - Dialogue goes to the character name tag
 - Lines without tags are treated as NARRATOR
@@ -58,22 +63,34 @@ Rules:
 
 Save as a `.script` file (plain text).
 
-## Step 2: Create the cast file
+## Step 2: Cast from the voice library
 
-JSON mapping character names to voices. A value is a `tts-voice` voice name (any WAV in its voices directory), `default` for the model's built-in voice, or a path to a reference WAV:
+Pick each character's voice from the library first. Search it by language, gender, age, tags and the moods a voice already has:
+
+```bash
+python3 ../tts-voice/scripts/voice_library.py list --lang en --gender female --long
+python3 ../tts-voice/scripts/voice_library.py list --tag gruff --emotion angry
+```
+
+Each row is `SOURCE/VOICE`, its language, gender and age, the moods it has, and its tags. Prefer a voice that already has every mood the character's lines use; a missing mood falls back to the voice's neutral reference with a note. Give each character a different voice, and the narrator a calm one. `voices.html` at the library root lets the user listen to every voice and mood (open it as a file).
+
+The cast file is JSON mapping character names to voices:
 
 ```json
 {
-  "NARRATOR": "default",
-  "RITA": "glados",
-  "RODDY": "wheatley",
-  "TOAD": "/path/to/toad.wav"
+  "NARRATOR": "inworld/Conrad",
+  "RITA": "inworld/Luna",
+  "RODDY": "inworld/Carter"
 }
 ```
 
-Save as a `.cast.json` file. Run `../tts-voice/scripts/tts-voice.sh --list-voices` to see what is available; an unlisted character falls back to the NARRATOR voice.
+Save it as a `.cast.json` file. An unlisted character falls back to the NARRATOR voice.
 
-Before synthesis, check that every speaker tag maps to a listed voice or a readable WAV, or explicitly uses the narrator fallback. Keep casting and pacing flexible; preserve the source wording and tagged-script format.
+Other values still work: a flat `tts-voice` name from `tts-voice.sh --list-voices`, a path to a reference WAV, or `default` (the model's built-in voice). These have no moods, so `[TAG:emotion]` is ignored for them.
+
+**When nothing in the library fits** a character, or a mood the story needs is missing, call the Skill tool with `voice-kit` to make the references from an Inworld voice (`--voice <slug>=<InworldVoiceId>` and `--emotions`, no story folder needed). It adds them to the library, so later stories reuse them for free. That bills Inworld (about 200 characters per reference, cents for a cast): show the user its `--dry-run` total before the real run.
+
+Before synthesis, check that every speaker tag maps to a library voice (`voice_library.py path <voice>` prints its file), a readable WAV, or `default`, or explicitly uses the narrator fallback. Keep casting and pacing flexible; preserve the source wording and tagged-script format.
 
 ## Step 3: Render
 
@@ -84,9 +101,9 @@ scripts/storytime.sh story.script cast.json --mps         # Apple Silicon GPU
 ```
 
 The script:
-1. Reads each tagged line
-2. Looks up the voice from the cast file
-3. Calls `tts-voice` for each line
+1. Reads each tagged line and its mood
+2. Looks up the voice from the cast file, and the voice's reference for that mood (neutral when it has none)
+3. Calls `tts-voice` (Chatterbox) for each line
 4. Adds silence between speakers (default 400 ms)
 5. Stitches everything with ffmpeg
 
@@ -118,7 +135,7 @@ Lines of four words or fewer ("Wait.", "Get down!") come out garbled when Chatte
 
 `--verify` transcribes every clip with whisper.cpp (`~/.cache/narrate/whisper`, from the `narrate` skill; set `STORYTIME_WHISPER` for another), padded with a second of silence each side, since whisper hears nothing in a bare half-second clip. It lists lines where less than 80% of the words were heard, or two or more extra words were (a stray syllable in front of a line), in `audio/verify.json`. Render those again with a new take: `--redo L0030,L0410`. A line that fails twice usually needs rewording in `story.json` (spell out a name, split a long sentence), then a rebuild of the screenplay.
 
-A character with no voice kit stops the render with its name. Make the kit, or pass `--fallback-voice default` (the model's own voice) or `--fallback-voice <ref.wav>` for every character without one.
+Before rendering, make sure every speaking character has `voices/<slug>/voice-kit.json`; the dry run stops and names any that lack one. If any do, call the Skill tool with `voice-kit` for the story folder first. It takes every reference the library already has for free and bills Inworld only for the missing ones, which its `--dry-run` lists. A character with no voice kit stops the render with its name. `--fallback-voice default` (the model's own voice) or `--fallback-voice <ref.wav>` skips the kit for every character without one; use it only when the user asks.
 
 Rendering takes about 11 seconds per one- or two-sentence line on `--mps` (the default on Apple Silicon), so a five-minute chapter takes about ten minutes; run it in the background. Whisper mishears names and homophones ("Oyelaran", "their" for "there"), so listen to a flagged line before redoing it more than once. Offer the user the chapter MP3s and the count of lines `--verify` flagged.
 

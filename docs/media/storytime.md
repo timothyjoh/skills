@@ -1,6 +1,6 @@
 ## What it does
 
-`storytime` turns a story into a multi-voice MP3. Prose is tagged line by line with a speaker, each character is cast to a local cloned voice, and a script renders every line and stitches them with ffmpeg, with a pause between speakers. The text is tagged, never rewritten.
+`storytime` turns a story into a multi-voice MP3. Prose is tagged line by line with a speaker (and a mood where a line calls for one), each character is cast to a voice from the shared voice library that [voice-kit](./voice-kit.md) fills, and Chatterbox renders every line locally from that voice's recording for the line's mood. A script stitches the lines with ffmpeg, with a pause between speakers. The text is tagged, never rewritten.
 
 ## When to reach for it
 
@@ -8,21 +8,27 @@ Say "storytime", "read this story", or "make an audio drama", or the agent reach
 
 ## Prerequisites
 
-The [tts-voice](./tts-voice.md) skill installed beside this one and set up, plus `ffmpeg` and `python3`. Synthesis is local and free, and slow on CPU: a few seconds per line, less with `--mps` on Apple Silicon.
+The [tts-voice](./tts-voice.md) skill installed beside this one and set up, plus `ffmpeg` and `python3`. The voice library in `~/.config/voice-kit` supplies the voices; [voice-kit](./voice-kit.md) adds a voice or mood it lacks. Synthesis is local and free, and slow on CPU: a few seconds per line, less with `--mps` on Apple Silicon.
 
 ## Story folders
 
-For a screenplay made with [screenplay](../writing/screenplay.md) and voice references from [voice-kit](./voice-kit.md), storytime voices each line with its emotion (which reference Chatterbox clones) and intensity (how much energy it adds). It writes one MP3 per chapter and `timeline.json`, which says when every line starts and ends and when each panel should appear; the player and video steps are built on it. Clips are reused until a line changes, so fixing one line re-renders one clip.
+For a screenplay made with [screenplay](../writing/screenplay.md), storytime first makes sure every speaking character has voice references from [voice-kit](./voice-kit.md), which takes them from the library when it can. It then voices each line with its emotion (which reference Chatterbox clones) and intensity (how much energy it adds). It writes one MP3 per chapter and `timeline.json`, which says when every line starts and ends and when each panel should appear; the player and video steps are built on it. Clips are reused until a line changes, so fixing one line re-renders one clip.
 
 ## Script, cast, render
 
-Three files: a `.script` with one `[TAG] line` per line, a `.cast.json` mapping tags to voice names (or `default`, or a WAV path), and the MP3 the render script writes. Pacing is a single flag: `--pause 600` for bedtime, `--pause 250` for fast dialogue.
+Three files: a `.script` with one `[TAG] line` per line (`[TAG:sad]` for a mood), a `.cast.json` mapping tags to library voices such as `inworld/Luna` (or a WAV path, or `default`), and the MP3 the render script writes. Pacing is a single flag: `--pause 600` for bedtime, `--pause 250` for fast dialogue.
 
 ## Check the audio
 
 Before synthesis, the agent checks every cast entry against the available voices or reference WAVs. After rendering, it checks for a positive audio duration and, when playback is available, listens to the opening and final line. A truncated line is split and rendered again. The result states when listening could not be verified.
 
 ## Common questions
+
+**Where do the voices come from?**
+From the voice library: every voice someone already made or paid for, each with one recording per mood. Casting picks from it first, so most stories cost nothing. Only a character nothing fits gets a new voice, made at Inworld for a few cents and kept for later stories.
+
+**A line is tagged `:whisper` but came out in a normal voice.**
+That voice has no whisper recording, so storytime used its neutral one and printed a note. Ask for the mood to be added with voice-kit, or cast a voice that already has it.
 
 **A line came out garbled or cut short. What now?**
 Run with `--verify`: whisper transcribes every clip and lists lines whose words were not all heard, or that have extra words in front. `--redo L0030` renders that line again with a new take. If it fails twice, reword the line in `story.json`.

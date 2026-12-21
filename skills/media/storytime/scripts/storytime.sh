@@ -4,10 +4,12 @@
 #
 # Script format (one line per block):
 #   [CHARACTER] Dialogue or narration text here.
+#   [CHARACTER:emotion] A line in a mood: picks that voice's emotion reference.
 #
-# Cast file (JSON mapping character names to tts-voice voice names, "default",
-# or a path to a reference WAV):
-#   { "NARRATOR": "default", "RITA": "glados", "RODDY": "/path/roddy.wav" }
+# Cast file (JSON mapping character names to voices). The default is a voice
+# from the shared voice library (SOURCE/VOICE, as voice_library.py list prints
+# it); a flat tts-voice name, "default", or a path to a reference WAV also work:
+#   { "NARRATOR": "inworld/Conrad", "RITA": "inworld/Luna", "RODDY": "/path/roddy.wav" }
 #
 # Output: stitched MP3 file with natural pauses between speakers.
 
@@ -19,6 +21,7 @@ if [[ ! -x "$TTS" ]]; then
   echo "Error: tts-voice.sh not found at $TTS. Install the tts-voice skill beside storytime, or set STORYTIME_TTS." >&2
   exit 2
 fi
+CATALOG="$(dirname "$TTS")/voice_library.py"
 DEVICE_FLAG="--cpu"
 
 PAUSE_MS=400
@@ -35,8 +38,9 @@ while [[ $# -gt 0 ]]; do
     --help|-h)
       echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--mps]"
       echo ""
-      echo "Script format: [CHARACTER] Line of dialogue or narration."
-      echo "Cast file: JSON mapping character names to tts-voice names, default, or a .wav path."
+      echo "Script format: [CHARACTER] Line of dialogue or narration. [CHARACTER:sad] picks a mood."
+      echo "Cast file: JSON mapping character names to voice library voices (inworld/Luna),"
+      echo "           flat tts-voice names, default, or a .wav path."
       echo "--pause: Silence between speakers in ms (default: 400)"
       echo "--mps:   Use Apple Silicon GPU for synthesis"
       exit 0 ;;
@@ -89,10 +93,12 @@ while IFS= read -r line; do
   # Skip empty lines and comments
   [[ -z "$line" || "$line" =~ ^# ]] && continue
 
-  # Parse [CHARACTER] text
-  if [[ "$line" =~ ^\[([A-Za-z0-9_]+)\]\ *(.*) ]]; then
+  # Parse [CHARACTER] or [CHARACTER:emotion] text
+  EMOTION=""
+  if [[ "$line" =~ ^\[([A-Za-z0-9_]+)(:([A-Za-z]+))?\]\ *(.*) ]]; then
     CHARACTER="${BASH_REMATCH[1]}"
-    TEXT="${BASH_REMATCH[2]}"
+    EMOTION="$(printf '%s' "${BASH_REMATCH[3]}" | tr '[:upper:]' '[:lower:]')"
+    TEXT="${BASH_REMATCH[4]}"
   else
     # No tag = narrator
     CHARACTER="NARRATOR"
@@ -115,11 +121,25 @@ print(voice)
   CLIP_NUM=$((CLIP_NUM + 1))
   CLIP_PATH="$WORKDIR/clip-$(printf '%04d' $CLIP_NUM).mp3"
 
-  echo "  [$CHARACTER → $VOICE] ${TEXT:0:60}..." >&2
+  [[ "$EMOTION" == "neutral" ]] && EMOTION=""
+  # A mood needs a library voice that has a reference for it; otherwise use the
+  # voice's neutral reference and say so, rather than stopping the whole story.
+  if [[ -n "$EMOTION" && ( "$VOICE" == *.wav || "$VOICE" == "default" ) ]]; then
+    echo "  note: $CHARACTER is cast as $VOICE, which has no moods; ignoring :$EMOTION" >&2
+    EMOTION=""
+  elif [[ -n "$EMOTION" && "$EMOTION" != "neutral" ]] && \
+       ! python3 "$CATALOG" path "$VOICE" --emotion "$EMOTION" >/dev/null 2>&1; then
+    echo "  note: $VOICE has no $EMOTION reference; using neutral (make it with voice-kit)" >&2
+    EMOTION=""
+  fi
+
+  echo "  [$CHARACTER${EMOTION:+:$EMOTION} → $VOICE] ${TEXT:0:60}..." >&2
 
   # Generate TTS clip: a value ending in .wav is a reference file, otherwise a voice name
   if [[ "$VOICE" == *.wav ]]; then
     "$TTS" "$TEXT" --ref "$VOICE" $DEVICE_FLAG -o "$CLIP_PATH" >/dev/null
+  elif [[ -n "$EMOTION" ]]; then
+    "$TTS" "$TEXT" --voice "$VOICE" --emotion "$EMOTION" $DEVICE_FLAG -o "$CLIP_PATH" >/dev/null
   else
     "$TTS" "$TEXT" --voice "$VOICE" $DEVICE_FLAG -o "$CLIP_PATH" >/dev/null
   fi

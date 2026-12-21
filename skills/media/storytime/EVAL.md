@@ -16,8 +16,8 @@
 
 ### Case 2: Cast file creation with appropriate voices
 - **Input:** "Cast voices for a story with: a narrator, a young British woman, an old villain, and a quirky sidekick"
-- **Expect:** Creates JSON cast file mapping character names to appropriate tts-voice voices from `--list-voices`, with `default` for the narrator when no fitting clone exists
-- **Verify:** Voice selections match character descriptions from the available voices
+- **Expect:** Searches the voice library (`voice_library.py list` with language, gender and tag filters) and maps each character to a distinct library voice (`SOURCE/VOICE`). Does not use `default` unless asked. Offers voice-kit, with its billed `--dry-run` total, only for a character nothing in the library fits
+- **Verify:** Voice selections are library voices that match the character descriptions
 - **Type:** llm-judge
 
 ### Case 3: Full pipeline knowledge
