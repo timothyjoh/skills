@@ -18,7 +18,7 @@ A Python 3.11 venv holding `chatterbox-tts`, found at `$CHATTERBOX_REPO/.venv` (
 The watermarking dependency needs `pkg_resources`, which setuptools 81 and later dropped. Run `pip install "setuptools<81"` inside the venv.
 
 **Why is it slow?**
-Synthesis runs on CPU by default. Pass `--mps` on Apple Silicon, and keep each call to a few sentences.
+Synthesis runs on CPU by default. Pass `--mps` on Apple Silicon, or `--cuda` on an NVIDIA GPU or an AMD GPU under ROCm, and keep each call to a few sentences. `--cuda` needs a second venv, `.venv-cuda`, holding Chatterbox on a GPU build of PyTorch; the skill has the setup commands. On a Radeon 8060S it rendered nearly 3 times faster than the same machine's CPU.
 
 **How do I make a line sound more excited or sadder?**
 Mostly with the reference: a reference recorded in an excited mood makes every line excited. `--exaggeration` (0.25 to 2.0, default 0.5) then adds energy on top; pair 0.7 or more with `--cfg 0.3`. `--seed` makes a take repeatable.

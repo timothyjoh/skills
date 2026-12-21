@@ -8,7 +8,7 @@ Say "storytime", "read this story", or "make an audio drama", or the agent reach
 
 ## Prerequisites
 
-The [tts-voice](./tts-voice.md) skill installed beside this one and set up, plus `ffmpeg` and `python3`. The voice library in `~/.config/voice-kit` supplies the voices; [voice-kit](./voice-kit.md) adds a voice or mood it lacks. Synthesis is local and free, and slow on CPU: a few seconds per line, less with `--mps` on Apple Silicon.
+The [tts-voice](./tts-voice.md) skill installed beside this one and set up, plus `ffmpeg` and `python3`. The voice library in `~/.config/voice-kit` supplies the voices; [voice-kit](./voice-kit.md) adds a voice or mood it lacks. Synthesis is local and free, and slow on CPU: a few seconds per line, less with `--mps` on Apple Silicon or `--cuda` on an NVIDIA GPU or an AMD GPU under ROCm.
 
 ## Story folders
 

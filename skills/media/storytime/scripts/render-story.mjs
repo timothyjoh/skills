@@ -2,7 +2,7 @@
 // Voice a screenplay story folder with Chatterbox: one clip per spoken line, then one MP3 per chapter
 // and timeline.json with every line's start and end.
 // Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default]
-//        [--short auto|inworld|raw] [--verify] [--cpu|--mps] [--dry-run]
+//        [--short auto|inworld|raw] [--verify] [--cpu|--mps|--cuda] [--dry-run]
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
@@ -210,7 +210,7 @@ function parseArgs(argv) {
     else if (k === "--fallback-voice") a.fallback = argv[++i];
     else if (k === "--short") a.short = argv[++i];
     else if (k === "--verify") a.verify = true;
-    else if (k === "--cpu" || k === "--mps") a.device = k;
+    else if (k === "--cpu" || k === "--mps" || k === "--cuda") a.device = k;
     else if (k === "--dry-run") a.dryRun = true;
     else if (k === "-h" || k === "--help") a.help = true;
     else rest.push(k);
@@ -222,7 +222,7 @@ function parseArgs(argv) {
 function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help || !a.folder) {
-    console.log("Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default|ref.wav] [--short auto|inworld|raw] [--verify] [--cpu|--mps] [--dry-run]");
+    console.log("Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default|ref.wav] [--short auto|inworld|raw] [--verify] [--cpu|--mps|--cuda] [--dry-run]");
     process.exit(a.help ? 0 : 2);
   }
   a.short ??= "auto";

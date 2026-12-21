@@ -36,7 +36,7 @@ Deliver (hand the MP3 to the user)
 - The `voice-kit` skill beside this one, only to make a voice or mood the library lacks.
 - For story folders, the `inworld-tts` skill beside this one (`../inworld-tts/scripts/inworld-tts.sh`, or `STORYTIME_INWORLD=<path>`) and `INWORLD_API_KEY`, used only for short lines that Chatterbox cannot say cleanly or `--short inworld`.
 - `ffmpeg` (including `ffprobe`) and `python3` on `PATH` (on Windows, the `py` launcher also works). Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
-- Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon.
+- Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon, or `--cuda` where `tts-voice` has its GPU venv (an NVIDIA GPU, or an AMD GPU under ROCm).
 
 Call the Skill tool with `tts-voice` for its setup instructions, or read its installed `SKILL.md` if that tool is absent. Resolve every `scripts/` command below from this skill folder, not the caller's working directory. Use `STORYTIME_TTS` for voice discovery too when it is set.
 
@@ -98,6 +98,7 @@ Before synthesis, check that every speaker tag maps to a library voice (`voice_l
 scripts/storytime.sh story.script cast.json -o story.mp3
 scripts/storytime.sh story.script cast.json --pause 500   # longer pauses
 scripts/storytime.sh story.script cast.json --mps         # Apple Silicon GPU
+scripts/storytime.sh story.script cast.json --cuda        # NVIDIA GPU, or AMD GPU under ROCm
 ```
 
 The script:

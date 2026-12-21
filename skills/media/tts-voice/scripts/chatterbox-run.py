@@ -1,7 +1,8 @@
 """Render one or many Chatterbox jobs with the model loaded once.
 
 Run it with the Python of a venv that has the chatterbox-tts package (tts-voice.sh does this):
-    python chatterbox-run.py --jobs jobs.json [--device cpu|mps|auto] [--force]
+    python chatterbox-run.py --jobs jobs.json [--device cpu|mps|cuda|auto] [--force]
+cuda is an NVIDIA GPU, or an AMD GPU under a ROCm build of PyTorch, which reports itself as cuda.
 
 jobs.json is a JSON array or JSON Lines; "-" reads stdin. Each job:
     {"text": "...", "out": "/abs/line.wav", "ref": "/abs/voice.wav",
@@ -50,6 +51,13 @@ def check(job, i):
 
 
 CARRIER_TRIES = 3
+
+
+def save_wav(path, wav, sr):
+    """Write a (1, samples) tensor as a 32-bit float WAV. soundfile comes with Chatterbox (librosa
+    needs it); torchaudio.save needs TorchCodec from torchaudio 2.9 on, which a GPU build may lack."""
+    import soundfile as sf
+    sf.write(path, wav.detach().cpu().numpy().T, sr, format="WAV", subtype="FLOAT")
 
 
 def render(model, torch, job, kwargs, mode):
@@ -103,13 +111,30 @@ def main():
         return
 
     import torch
-    import torchaudio as ta
     from chatterbox.tts import ChatterboxTTS
 
     device = a.device
     if device == "auto":
-        device = "mps" if torch.backends.mps.is_available() else "cpu"
+        device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    elif device == "cuda" and not torch.cuda.is_available():
+        sys.exit(f"error: --device cuda, but this PyTorch ({torch.__version__}) sees no CUDA or ROCm GPU. "
+                 "Install a GPU build of PyTorch in the Chatterbox venv, or use cpu.")
+    if device == "cuda" and getattr(torch.version, "hip", None):
+        # An AMD GPU under ROCm. MIOpen (ROCm's cuDNN) compiles kernels at run time, which fails on
+        # Windows without a C++ toolchain, and where it does run it is no faster here than
+        # PyTorch's own GPU kernels.
+        torch.backends.cudnn.enabled = False
     model = ChatterboxTTS.from_pretrained(device=device)
+    if device == "cuda" and os.environ.get("CHATTERBOX_FLOW_FP32") != "1":
+        # Half precision for the flow decoder alone: three times faster on a Radeon 8060S, and its
+        # mel differs from full precision 150 times less than two takes differ from each other.
+        # The token model stays in full precision: half gains nothing there and changes the take.
+        flow = model.s3gen.flow_inference
+
+        def half_flow(*args, **kwargs):
+            with torch.autocast("cuda", dtype=torch.float16):
+                return flow(*args, **kwargs)
+        model.s3gen.flow_inference = half_flow
 
     failed = 0
     for j in todo:
@@ -122,7 +147,8 @@ def main():
             os.makedirs(os.path.dirname(os.path.abspath(j["out"])), exist_ok=True)
             if j["out"].endswith(".mp3"):
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-                    ta.save(tmp.name, wav, model.sr)
+                    pass
+                save_wav(tmp.name, wav, model.sr)
                 part = j["out"][:-4] + ".part.mp3"
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, part], check=True)
                 os.replace(part, j["out"])
@@ -131,7 +157,7 @@ def main():
                 # Write beside the target and rename, so a stopped batch never leaves half a clip
                 # that the next run would skip as finished.
                 part = j["out"][:-4] + ".part.wav"
-                ta.save(part, wav, model.sr)
+                save_wav(part, wav, model.sr)
                 os.replace(part, j["out"])
             done = {"out": j["out"], "status": "done", "audio_s": round(wav.shape[-1] / model.sr, 2),
                     "render_s": round(time.time() - started, 1)}

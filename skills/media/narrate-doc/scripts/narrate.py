@@ -593,8 +593,9 @@ def main(argv=None):
     ap.add_argument("--max-sections", type=int, help="render only the first N sections (to listen while the rest builds)")
     ap.add_argument("--update-player", action="store_true", help="INPUT is a narrated page: replace its player with the current template")
     apple = sys.platform == "darwin" and platform.machine() == "arm64"
-    ap.add_argument("--device", choices=["cpu", "mps"], default="mps" if apple else "cpu",
-                    help="where Chatterbox runs (default mps on Apple Silicon, else cpu)")
+    ap.add_argument("--device", choices=["cpu", "mps", "cuda"], default="mps" if apple else "cpu",
+                    help="where Chatterbox runs (default mps on Apple Silicon, else cpu; cuda is an NVIDIA GPU, "
+                         "or an AMD GPU under a ROCm build of PyTorch)")
     args = ap.parse_args(argv)
     if args.update_player:
         return update_player(Path(args.input).expanduser().resolve())

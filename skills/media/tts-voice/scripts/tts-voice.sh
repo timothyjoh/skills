@@ -14,9 +14,9 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--cpu|--mps] [-o <path>]
+  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--cpu|--mps|--cuda] [-o <path>]
                [--exaggeration N] [--cfg N] [--temperature N] [--seed N] [--short auto|carrier|raw]
-  tts-voice.sh --batch <jobs.json> [--cpu|--mps] [--force] [--short auto|carrier|raw]
+  tts-voice.sh --batch <jobs.json> [--cpu|--mps|--cuda] [--force] [--short auto|carrier|raw]
   tts-voice.sh --list-voices
 
 Defaults:
@@ -41,6 +41,9 @@ Environment:
   CHATTERBOX_REPO        checkout holding generate.py and a .venv with chatterbox-tts
                          (default: ~/wrk/opc/resemble-ai-chatterbox)
   CHATTERBOX_PYTHON      Python with chatterbox-tts (default: $CHATTERBOX_REPO/.venv/bin/python)
+  CHATTERBOX_CUDA_PYTHON Python that --cuda uses instead, in a venv with a GPU build of PyTorch
+                         (default: $CHATTERBOX_REPO/.venv-cuda when it exists, else CHATTERBOX_PYTHON)
+  CHATTERBOX_FLOW_FP32   set to 1 to keep the --cuda decoder in full precision (slower)
   VOICE_LIBRARY          the voice library root, <source>/<voice>/<emotion>.wav
                          (default: ~/.config/voice-kit)
   CHATTERBOX_VOICES_DIR  a flat folder of NAME.wav references, checked first for a plain
@@ -49,6 +52,9 @@ Environment:
 Notes:
   - First run downloads model weights from Hugging Face (one time, a few GB).
   - --mps uses Apple Silicon GPU acceleration; --cpu is the safe default.
+  - --cuda uses an NVIDIA GPU, or an AMD GPU when the venv holds a ROCm build of PyTorch
+    (ROCm reports itself as cuda). It fails with a clear error when PyTorch sees no such GPU.
+    It can have its own venv because AMD's ROCm build is unusably slow on CPU.
 USAGE
 }
 
@@ -56,6 +62,21 @@ REPO="${CHATTERBOX_REPO:-$HOME/wrk/opc/resemble-ai-chatterbox}"
 VENV_PY="${CHATTERBOX_PYTHON:-$REPO/.venv/bin/python}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUNNER="$SCRIPT_DIR/chatterbox-run.py"
+
+# --cuda runs in its own venv when there is one: a GPU build of PyTorch can be far slower on
+# CPU than the stock build (AMD's ROCm wheels are), so one venv cannot always serve both.
+pick_python() {
+  [[ "$1" == "cuda" ]] || return 0
+  if [[ -n "${CHATTERBOX_CUDA_PYTHON:-}" ]]; then
+    VENV_PY="$CHATTERBOX_CUDA_PYTHON"
+    [[ -x "$VENV_PY" ]] || { echo "CHATTERBOX_CUDA_PYTHON is not an executable: $VENV_PY" >&2; exit 3; }
+    return 0
+  fi
+  local cand
+  for cand in "$REPO/.venv-cuda/bin/python" "$REPO/.venv-cuda/Scripts/python.exe"; do
+    if [[ -x "$cand" ]]; then VENV_PY="$cand"; return 0; fi
+  done
+}
 
 need_venv() {
   if [[ ! -x "$VENV_PY" ]]; then
@@ -111,11 +132,13 @@ case "${1:-}" in
         --short) BSHORT="$2"; shift 2 ;;
         --cpu) BDEVICE="cpu"; shift ;;
         --mps) BDEVICE="mps"; shift ;;
+        --cuda) BDEVICE="cuda"; shift ;;
         --force) FORCE=(--force); shift ;;
         *) echo "Unknown arg for --batch: $1" >&2; exit 2 ;;
       esac
     done
     [[ "$JOBS" == "-" || -f "$JOBS" ]] || { echo "Jobs file not found: $JOBS" >&2; exit 6; }
+    pick_python "$BDEVICE"
     need_venv
     run_jobs --jobs "$JOBS" --device "$BDEVICE" --short "$BSHORT" ${FORCE[@]+"${FORCE[@]}"} || exit 7
     exit 0 ;;
@@ -132,6 +155,7 @@ while [[ $# -gt 0 ]]; do
     --format) FORMAT="$2"; shift 2 ;;
     --cpu) DEVICE="cpu"; shift ;;
     --mps) DEVICE="mps"; shift ;;
+    --cuda) DEVICE="cuda"; shift ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --exaggeration) EXAG="$2"; shift 2 ;;
     --cfg) CFG="$2"; shift 2 ;;
@@ -143,6 +167,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+pick_python "$DEVICE"
 need_venv
 
 # Resolve --voice to a reference WAV unless --ref was given explicitly: a plain NAME with

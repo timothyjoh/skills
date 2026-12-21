@@ -38,16 +38,17 @@ CAST_FILE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --pause)  PAUSE_MS="$2"; shift 2 ;;
-    --mps)    DEVICE_FLAG="--mps"; shift ;;
+    --cpu|--mps|--cuda) DEVICE_FLAG="$1"; shift ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --help|-h)
-      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--mps]"
+      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--cpu|--mps|--cuda]"
       echo ""
       echo "Script format: [CHARACTER] Line of dialogue or narration. [CHARACTER:sad] picks a mood."
       echo "Cast file: JSON mapping character names to voice library voices (inworld/Luna),"
       echo "           flat tts-voice names, default, or a .wav path."
       echo "--pause: Silence between speakers in ms (default: 400)"
       echo "--mps:   Use Apple Silicon GPU for synthesis"
+      echo "--cuda:  Use an NVIDIA GPU, or an AMD GPU under a ROCm build of PyTorch"
       exit 0 ;;
     -*)       echo "Unknown option: $1" >&2; exit 1 ;;
     *)

@@ -16,6 +16,7 @@ Text in, MP3 or WAV out, on your own machine. A **voice** is a reference WAV in 
 | What | Default | Override |
 |---|---|---|
 | A folder with a Python 3.11 venv in `.venv` holding the `chatterbox-tts` pip package (the package needs an older Python than a current default) | `~/wrk/opc/resemble-ai-chatterbox` | `CHATTERBOX_REPO`, or `CHATTERBOX_PYTHON` for the venv's Python itself |
+| Optional, for `--cuda`: a second venv in `.venv-cuda` holding `chatterbox-tts` on a GPU build of PyTorch (see [GPU setup](#gpu-setup-for---cuda)) | `~/wrk/opc/resemble-ai-chatterbox/.venv-cuda` | `CHATTERBOX_CUDA_PYTHON` for that venv's Python |
 | The voice library: `<source>/<voice>/<emotion>.wav` plus a `voice.json` card per voice | `~/.config/voice-kit` | `VOICE_LIBRARY` |
 | A flat folder of reference WAVs, one per voice (`NAME.wav`, or `NAME-supercut.wav`), checked first for a plain `--voice NAME` | `~/wrk/tts-voice-samples/_supercuts` | `CHATTERBOX_VOICES_DIR` |
 
@@ -24,6 +25,25 @@ Reference WAVs are not shipped with this skill. A 10 to 30 second clean recordin
 Before synthesis, resolve `scripts/tts-voice.sh` from this skill folder. It runs `scripts/chatterbox-run.py` with the venv's Python, so the venv is all it needs. Check that `$CHATTERBOX_REPO/.venv/bin/python` (or `$CHATTERBOX_PYTHON`) is executable, using the default path when the variable is unset. If it is missing, report the exact path.
 
 For a folder without the environment, create a Python 3.11 venv there (`python3.11 -m venv "$CHATTERBOX_REPO/.venv"`), then install `chatterbox-tts` with that venv's Python (`"$CHATTERBOX_REPO/.venv/bin/python" -m pip install chatterbox-tts). Set `CHATTERBOX_REPO` to the chosen absolute path first. Check `ffmpeg -version` for MP3 output; on macOS, `brew install ffmpeg python@3.11` supplies the system tools when missing. Reuse a working environment rather than reinstalling it.
+
+### GPU setup for `--cuda`
+
+`--cuda` renders on an NVIDIA GPU, or on an AMD GPU through a ROCm build of PyTorch, which reports itself as `cuda`. It runs with `CHATTERBOX_CUDA_PYTHON`, or with `$CHATTERBOX_REPO/.venv-cuda` when that exists, or else with the main venv. Keep the GPU build in its own venv and leave `.venv` alone: AMD's ROCm build ran over 100 times slower than real time on CPU, so `--cpu` must stay on the stock build.
+
+`chatterbox-tts` pins `torch==2.6.0`. Install the GPU build first, then install Chatterbox with an override that keeps it. This example is the one tested, on Windows with a Radeon 8060S (`gfx1151`); pick the `device-` extra for your GPU family, and for NVIDIA use a CUDA index and version instead:
+
+```bash
+cd "$CHATTERBOX_REPO"
+uv venv --python 3.12 .venv-cuda
+PY=.venv-cuda/Scripts/python.exe        # .venv-cuda/bin/python on Linux
+uv pip install --python $PY --index-url https://stable.repo.amd.com/rocm/whl-next/ \
+  "torch[device-gfx1151]==2.13.0+rocm10.0.0" "torchaudio==2.11.0.2+rocm10.0.0"
+printf 'torch==2.13.0+rocm10.0.0\ntorchaudio==2.11.0.2+rocm10.0.0\n' > torch-overrides.txt
+uv pip install --python $PY "chatterbox-tts==0.1.7" "setuptools>=77.0.3,<81" --override torch-overrides.txt
+$PY -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # must print True
+```
+
+Ask before running it: it downloads several GB. `--cuda` fails with a clear error when PyTorch sees no GPU; it never falls back to CPU by itself.
 
 ## Quick start
 
@@ -35,6 +55,7 @@ scripts/tts-voice.sh "No!" --voice inworld/Luna --emotion sad   # a library voic
 scripts/tts-voice.sh "Hello" --ref /path/ref.wav       # ad-hoc cloning
 scripts/tts-voice.sh "Hello" --format wav              # wav only
 scripts/tts-voice.sh "Hello" --mps                     # Apple Silicon GPU, faster
+scripts/tts-voice.sh "Hello" --cuda                    # NVIDIA GPU, or AMD GPU under ROCm
 scripts/tts-voice.sh "Hello" -o /tmp/out.mp3           # explicit output path
 scripts/tts-voice.sh "Oh, Theo!" --ref happy.wav --exaggeration 0.7 --cfg 0.3 --seed 7
 scripts/tts-voice.sh --batch jobs.jsonl --mps          # many lines, one model load
@@ -103,6 +124,7 @@ The script prints the output path on success. Confirm the file exists, has a pos
 
 - The first generation downloads model weights from Hugging Face if they are not cached (a few GB), so expect a longer first run.
 - `--cpu` is the safe default; `--mps` uses Apple Silicon GPU acceleration and is faster once weights are cached, at the cost of higher memory pressure.
+- `--cuda` needs the [GPU setup](#gpu-setup-for---cuda). On a Radeon 8060S a batch rendered nearly 3 times faster than on that machine's CPU: 2.2 seconds of work per second of speech against 6.2. The first clip of a run takes 10 to 15 seconds longer than the rest, so batch lines rather than calling once per line. The decoder runs in half precision there; `CHATTERBOX_FLOW_FP32=1` puts it back to full precision if a clip ever sounds wrong.
 - Keep each call to a few sentences. Long inputs are slow and more likely to be cut off; split and stitch instead (see `storytime`).
 - No fallback is wired up: a missing venv or reference WAV fails with the path it looked for, rather than silently degrading.
 - Chatterbox reads only the first 10 seconds or so of a reference; a longer file is fine, but only its start counts.
