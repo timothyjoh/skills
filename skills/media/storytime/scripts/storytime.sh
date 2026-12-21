@@ -82,6 +82,9 @@ if [[ -z "$OUTPUT" ]]; then
 fi
 
 WORKDIR=$(mktemp -d /tmp/storytime-work-XXXXXX)
+# Git Bash on Windows converts /tmp paths in arguments but not inside the concat
+# list, so native ffmpeg could not open the clips. A C:/... path works for both.
+if command -v cygpath >/dev/null 2>&1; then WORKDIR="$(cygpath -m "$WORKDIR")"; fi
 trap "rm -rf $WORKDIR" EXIT
 
 # ── Generate silence file ─────────────────────────────────────────
@@ -162,7 +165,10 @@ fi
 
 # ── Stitch all clips with ffmpeg ──────────────────────────────────
 echo "🎬 Stitching $CLIP_NUM clips..." >&2
-ffmpeg -y -f concat -safe 0 -i "$CONCAT_LIST" -c:a libmp3lame -q:a 2 "$OUTPUT" 2>/dev/null
+if ! ffmpeg -y -loglevel error -f concat -safe 0 -i "$CONCAT_LIST" -c:a libmp3lame -q:a 2 "$OUTPUT"; then
+  echo "Error: ffmpeg stitching failed (list: $CONCAT_LIST)" >&2
+  exit 1
+fi
 
 if [[ -s "$OUTPUT" ]]; then
   echo "✅ Done! $CLIP_NUM clips → $OUTPUT" >&2
