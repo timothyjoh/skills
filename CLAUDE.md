@@ -20,7 +20,7 @@ Every `SKILL.md` is either user-invoked (`disable-model-invocation: true` plus `
 
 Skills that ship scripts keep them inside the skill folder (`scripts/`, `workflow/`) and reach them relative to `SKILL.md`, never via a path outside the skill. A skill must work when its folder is copied or symlinked anywhere.
 
-To (re)link every skill into the local harness skill directories (`~/.claude/skills`, `~/.agents/skills`), run `scripts/link-skills.sh`. Each entry is a symlink into this repo, so a `git pull` keeps installed skills current; re-run the script after adding, removing, or renaming a skill.
+To (re)link every skill into the local harness skill directories (`~/.claude/skills`, `~/.agents/skills`), run `scripts/link-skills.sh`. Each entry is a symlink into this repo, so a `git pull` keeps installed skills current; re-run the script after adding, removing, or renaming a skill. On Windows, run it from Git Bash with Developer Mode on: it makes native symlinks and stops if it cannot, never folder copies.
 
 `~/.agents/skills` is the installed source of truth for Tim's global skills (decision 2026-09-24, `~/wrk/aos/decisions/log.md`). Skills from this repo are symlinks there that point back here, so edit them in this repo. Every `~/.claude/skills` entry must be a symlink. Never make a real-directory copy of a skill, in `~/.claude/skills`, another repo, or under a new name.
 
