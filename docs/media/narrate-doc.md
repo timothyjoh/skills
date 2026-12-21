@@ -10,7 +10,7 @@ Ask for a document to be narrated or read aloud, or say you want to listen to a 
 
 ## Prerequisites
 
-A Python 3.12 environment with the skill's `requirements.txt` installed, `ffmpeg`, and the [tts-voice](./tts-voice.md) skill beside this one with its Chatterbox install. The narrator (by default `inworld/Amber`) and the commenter voices must be in the voice library. `scripts/narrate.sh --check` says what is missing.
+A Python 3.12 environment with the skill's `requirements.txt` installed, `ffmpeg`, and the [tts-voice](./tts-voice.md) skill beside this one with its Chatterbox install. The narrator (by default `inworld/Rosalind`) and the commenter voices must be in the voice library. `scripts/narrate.sh --check` says what is missing.
 
 ## What you get
 

@@ -143,7 +143,7 @@ class Extraction(unittest.TestCase):
         soup = BeautifulSoup("<html><head><title>T</title></head><body><article><p>Only this.</p></article></body></html>", "html.parser")
 
         class O:
-            read_tables, voice, voices, lexicon = 40, "inworld/Amber", {}, {}
+            read_tables, voice, voices, lexicon = 40, "inworld/Rosalind", {}, {}
 
         seq, report, _ = narrate.build_blocks(soup, soup.article, comments, O)
         self.assertEqual(report[0][0], "UNPLACED")
@@ -173,7 +173,7 @@ class Extraction(unittest.TestCase):
         self.assertTrue(parts[0].endswith("then,"))
 
     def test_parse_voice(self):
-        self.assertEqual(narrate.parse_voice("inworld/Amber"), ("inworld/Amber", "neutral"))
+        self.assertEqual(narrate.parse_voice("inworld/Rosalind"), ("inworld/Rosalind", "neutral"))
         self.assertEqual(narrate.parse_voice("Luna:warm"), ("Luna", "warm"))
 
     def test_key_value_table_from_converter(self):

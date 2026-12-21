@@ -43,7 +43,7 @@ CANDIDATES = set(HEADINGS) | {"p", "li", "blockquote", "summary", "tr", "figcapt
 STOP = {"ul", "ol", "table", "details", "style", "script", "noscript", "nav", "footer", "svg", "math"}
 SKIP_INSIDE = ["nav", "footer", "noscript", "svg", "math"]
 
-DEFAULT_VOICE = "inworld/Amber"
+DEFAULT_VOICE = "inworld/Rosalind"
 COMMENTER_POOL = ["inworld/Alistair", "inworld/Ashley", "inworld/Brandon", "inworld/Beatrice",
                   "inworld/Banjo", "inworld/Aoife", "inworld/Conrad", "inworld/Eleanor"]
 CHUNK_CHARS = 250  # one Chatterbox job; it stops at about 40 s of speech, so keep each well under

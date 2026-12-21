@@ -42,7 +42,7 @@ print(" ".join(p for m, p in mods.items() if importlib.util.find_spec(m) is None
     echo "narrate-doc: no Chatterbox environment at $cpy. Set it up as the tts-voice skill describes" >&2
     exit 2
   fi
-  voice="$("$py" -I "$(dirname "$tts")/voice_library.py" path "${NARRATE_DOC_VOICE:-inworld/Amber}")" || {
+  voice="$("$py" -I "$(dirname "$tts")/voice_library.py" path "${NARRATE_DOC_VOICE:-inworld/Rosalind}")" || {
     echo "narrate-doc: the default narrator is not in the voice library. Make it with the voice-kit skill, or pass --voice" >&2
     exit 2
   }

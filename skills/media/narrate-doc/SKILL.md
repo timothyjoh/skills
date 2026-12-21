@@ -80,7 +80,7 @@ Every source has its scripts, frames, event handlers and `javascript:` links rem
 | Flag | Effect |
 |---|---|
 | `--out PAGE.html` | Output page. The audio folder is `<PAGE stem>-audio/` beside it |
-| `--voice SOURCE/VOICE[:EMOTION]` | Narrator voice from the voice library, default `inworld/Amber` (neutral) |
+| `--voice SOURCE/VOICE[:EMOTION]` | Narrator voice from the voice library, default `inworld/Rosalind` (neutral) |
 | `--voices "Name=SOURCE/VOICE[:EMOTION],..."` | Voices for comment authors. Authors not listed get voices from a fixed pool of library voices, in order of first appearance; pool voices the library lacks are skipped |
 | `--device mps` or `--device cpu` | Where Chatterbox runs, default `mps` on Apple Silicon, else `cpu` |
 | `--lexicon FILE.json` | Whole-word replacements applied before synthesis |
