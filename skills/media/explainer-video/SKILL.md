@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Make short animated explainer videos built entirely in code with Remotion and three.js, in one or more of 21 visual styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, ink scroll, watercolour and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
+description: Make short animated explainer videos built entirely in code with Remotion and three.js, in one or more of 22 visual styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
 ---
 
 # Explainer Video

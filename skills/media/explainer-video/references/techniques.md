@@ -21,7 +21,7 @@ Every style here is drawn by code that computes each frame: no image model, no v
 
 ## SVG motion graphics
 
-Flat vector shapes as React SVG: paths, rects, gradients, masks, clip paths. Animate attributes per frame (transform, dash offset for lines that draw on, opacity). Filters do texture: `feGaussianBlur` + `feMerge` for glow, `feTurbulence` + `feDisplacementMap` for brushed or wobbly edges (vary the turbulence `seed` per drawing for a boil). Text is real text, so counters can use tabular figures. Quickest route to crisp, legible explainer graphics. Styles: mono-motion-graphics, flat-vector-science, ink-scroll, tv-cartoon, quirky-absurd, retro-futurism.
+Flat vector shapes as React SVG: paths, rects, gradients, masks, clip paths. Animate attributes per frame (transform, dash offset for lines that draw on, opacity). Filters do texture: `feGaussianBlur` + `feMerge` for glow, `feTurbulence` + `feDisplacementMap` for brushed or wobbly edges (vary the turbulence `seed` per drawing for a boil). Text is real text, so counters can use tabular figures. Quickest route to crisp, legible explainer graphics. Styles: mono-motion-graphics, spot-colour, flat-vector-science, ink-scroll, tv-cartoon, quirky-absurd, retro-futurism.
 
 ## Printing plates: canvas layers through a medium shader
 

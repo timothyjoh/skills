@@ -6,7 +6,7 @@ The defining constraint: no image model, video model, stock art or footage. The 
 
 ## When to reach for it
 
-The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 21 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
+The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 22 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
 
 For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks, use `threejs-3d-styles`. To run several third-party video skills on one brief and compare them, use `video-lineup`.
 
@@ -16,11 +16,11 @@ Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`, and the [narrate](./narrate.md)
 
 ## The styles
 
-Paper and print: cut-paper collage, paper shadowbox, construction paper, editorial collage, woodblock print, watercolour, retro-futurism. Illustration and cartoon: painted anime, TV cartoon, quirky absurd, flat vector science, ink scroll, cartoon 3D. 3D and cinematic: toy brick, pixel diorama, neon megacity, raymarched sci-fi, holographic 3D, map desk. Motion graphics and data: mono motion graphics, data 3D.
+Paper and print: cut-paper collage, paper shadowbox, construction paper, editorial collage, woodblock print, watercolour, retro-futurism. Illustration and cartoon: painted anime, TV cartoon, quirky absurd, flat vector science, ink scroll, cartoon 3D, spot colour (black, charcoal and white with one accent colour). 3D and cinematic: toy brick, pixel diorama, neon megacity, raymarched sci-fi, holographic 3D, map desk. Motion graphics and data: mono motion graphics, data 3D.
 
 Each style file says how the look is built in code (printing plates through a shader, paper-piece systems, 2D puppets, billboards in a toon world, instanced bricks, one raymarching shader, pixel sprites in a lit diorama) and how it draws the usual explainer devices: the hook number, the crowd where one figure lights up, the map, the comparison, the reversal and the payoff question.
 
-The looks are adapted from the films in AI Samson's Claude Video Prompt Library. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot colour, the looks are adapted from the films in AI Samson's Claude Video Prompt Library. Spot colour is drawn from the look of a YouTube Short by the Unprompted channel. Styles that used an image model there are rebuilt here to be drawn in code.
 
 ## Several styles, one story
 

@@ -1,6 +1,6 @@
 # Style catalogue
 
-21 looks, every one drawn entirely in code. Use the id with `new-project.mjs --styles`. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
+22 looks, every one drawn entirely in code. Use the id with `new-project.mjs --styles`. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
 
 ## Paper and print
 
@@ -24,6 +24,7 @@
 | [flat-vector-science](flat-vector-science.md) | Flat vector shapes, vivid gradients on deep navy, cute mouthless creatures | SVG | Science, space, biology, big numbers |
 | [ink-scroll](ink-scroll.md) | Sumi-e handscroll on rice paper, red seals, sideways scroll | SVG | Calm history, philosophy, timelines |
 | [cartoon-3d](cartoon-3d.md) | 2D hand-drawn characters on billboards in a toon-shaded 3D world | three.js | Comic history, mysteries, "what went wrong" |
+| [spot-colour](spot-colour.md) | Flat night storybook in black, charcoal and white with one spot colour (orange by default), a small mascot, quote cards and chat screens | SVG | Personal true stories, AI and tech anecdotes, stories told through quotes |
 
 ## 3D and cinematic
 
@@ -51,7 +52,8 @@
 - Comedy and absurd true stories: cartoon-3d, construction-paper, quirky-absurd, tv-cartoon.
 - Mood and spectacle: neon-megacity, raymarched-sci-fi, painted-anime, pixel-diorama.
 - Cosy and crafted: cut-paper-collage, paper-shadowbox, watercolour.
+- One character, told through quotes or chats: spot-colour, cartoon-3d.
 
 Several styles from different rows make the most useful comparison.
 
-These looks are adapted from the films in AI Samson's Claude Video Prompt Library. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot-colour, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. Styles that used an image model there are rebuilt here to be drawn in code.

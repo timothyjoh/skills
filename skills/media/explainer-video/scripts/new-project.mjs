@@ -103,6 +103,7 @@ fs.writeFileSync(projPath, JSON.stringify(proj, null, 2) + "\n");
 
 // 3. A stub scene per style that has none yet, then the registry.
 const sceneDir = path.join(root, "src/styles");
+fs.mkdirSync(path.join(root, "scores"), { recursive: true });
 const pascal = (id) => id.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
 for (const id of proj.styles) {
   const f = path.join(sceneDir, id, "Scene.tsx");
