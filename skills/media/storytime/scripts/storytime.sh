@@ -21,6 +21,11 @@ if [[ ! -x "$TTS" ]]; then
   echo "Error: tts-voice.sh not found at $TTS. Install the tts-voice skill beside storytime, or set STORYTIME_TTS." >&2
   exit 2
 fi
+# python3 where it works; on Windows, where python3 is often only the Store
+# stub, the py launcher.
+if command -v python3 >/dev/null 2>&1 && python3 -c '' >/dev/null 2>&1; then PY=(python3)
+elif command -v py >/dev/null 2>&1; then PY=(py -3)
+else PY=(python); fi
 CATALOG="$(dirname "$TTS")/voice_library.py"
 DEVICE_FLAG="--cpu"
 
@@ -73,14 +78,14 @@ fi
 
 # ── Output path ───────────────────────────────────────────────────
 if [[ -z "$OUTPUT" ]]; then
-  OUTPUT="/tmp/storytime-$(python3 -c 'import time;print(int(time.time()*1000))').mp3"
+  OUTPUT="/tmp/storytime-$("${PY[@]}" -c 'import time;print(int(time.time()*1000))').mp3"
 fi
 
 WORKDIR=$(mktemp -d /tmp/storytime-work-XXXXXX)
 trap "rm -rf $WORKDIR" EXIT
 
 # ── Generate silence file ─────────────────────────────────────────
-PAUSE_SEC=$(python3 -c "print($PAUSE_MS / 1000.0)")
+PAUSE_SEC=$("${PY[@]}" -c "print($PAUSE_MS / 1000.0)")
 ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t "$PAUSE_SEC" -q:a 9 "$WORKDIR/pause.mp3" 2>/dev/null
 
 # ── Parse script and generate clips ──────────────────────────────
@@ -109,7 +114,7 @@ while IFS= read -r line; do
   [[ -z "$TEXT" ]] && continue
 
   # Look up voice from cast file
-  VOICE=$(python3 -c "
+  VOICE=$("${PY[@]}" -c "
 import json, sys
 cast = json.load(open(sys.argv[1]))
 char = sys.argv[2].upper()
@@ -128,7 +133,7 @@ print(voice)
     echo "  note: $CHARACTER is cast as $VOICE, which has no moods; ignoring :$EMOTION" >&2
     EMOTION=""
   elif [[ -n "$EMOTION" && "$EMOTION" != "neutral" ]] && \
-       ! python3 "$CATALOG" path "$VOICE" --emotion "$EMOTION" >/dev/null 2>&1; then
+       ! "${PY[@]}" "$CATALOG" path "$VOICE" --emotion "$EMOTION" >/dev/null 2>&1; then
     echo "  note: $VOICE has no $EMOTION reference; using neutral (make it with voice-kit)" >&2
     EMOTION=""
   fi

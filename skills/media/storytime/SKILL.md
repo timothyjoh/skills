@@ -35,7 +35,7 @@ Deliver (hand the MP3 to the user)
 - The voice library at `~/.config/voice-kit` (`VOICE_LIBRARY` overrides). Check it with `python3 ../tts-voice/scripts/voice_library.py list`. An empty or missing library is not an error, but every character then needs a new voice from `voice-kit` (billed at Inworld) or the `default` voice.
 - The `voice-kit` skill beside this one, only to make a voice or mood the library lacks.
 - For story folders, the `inworld-tts` skill beside this one (`../inworld-tts/scripts/inworld-tts.sh`, or `STORYTIME_INWORLD=<path>`) and `INWORLD_API_KEY`, used only for short lines that Chatterbox cannot say cleanly or `--short inworld`.
-- `ffmpeg` (including `ffprobe`) and `python3` on `PATH`. Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
+- `ffmpeg` (including `ffprobe`) and `python3` on `PATH` (on Windows, the `py` launcher also works). Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
 - Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon.
 
 Call the Skill tool with `tts-voice` for its setup instructions, or read its installed `SKILL.md` if that tool is absent. Resolve every `scripts/` command below from this skill folder, not the caller's working directory. Use `STORYTIME_TTS` for voice discovery too when it is set.

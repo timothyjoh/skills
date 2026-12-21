@@ -80,7 +80,12 @@ run_jobs() {
 }
 LIBRARY="${VOICE_LIBRARY:-$HOME/.config/voice-kit}"
 VOICES_DIR="${CHATTERBOX_VOICES_DIR:-$HOME/wrk/tts-voice-samples/_supercuts}"
-CATALOG=(python3 "$SCRIPT_DIR/voice_library.py")
+# python3 where it works; on Windows, where python3 is often only the Store
+# stub, the py launcher.
+if command -v python3 >/dev/null 2>&1 && python3 -c '' >/dev/null 2>&1; then PY=(python3)
+elif command -v py >/dev/null 2>&1; then PY=(py -3)
+else PY=(python); fi
+CATALOG=("${PY[@]}" "$SCRIPT_DIR/voice_library.py")
 
 if [[ $# -lt 1 ]]; then usage; exit 1; fi
 case "${1:-}" in
