@@ -1,8 +1,10 @@
 """Render one or many Chatterbox jobs with the model loaded once.
 
 Run it with the Python of a venv that has the chatterbox-tts package (tts-voice.sh does this):
-    python chatterbox-run.py --jobs jobs.json [--device cpu|mps|cuda|auto] [--force]
+    python chatterbox-run.py --jobs jobs.json [--device cpu|mps|cuda|auto] [--force] [--device-fallback]
 cuda is an NVIDIA GPU, or an AMD GPU under a ROCm build of PyTorch, which reports itself as cuda.
+With --device-fallback, a GPU that cannot load the model or fails its first job ends the run with
+exit status 3 before any job line is printed, so the caller can run the same jobs on another device.
 
 jobs.json is a JSON array or JSON Lines; "-" reads stdin. Each job:
     {"text": "...", "out": "/abs/line.wav", "ref": "/abs/voice.wav",
@@ -51,6 +53,13 @@ def check(job, i):
 
 
 CARRIER_TRIES = 3
+DEVICE_FAILED = 3  # exit status: the device could not render, and nothing was reported
+
+
+def give_up_device(device, why):
+    """End the run so the caller can retry elsewhere. The last stderr line names the reason."""
+    print(f"device-fallback: {device} could not render: {why}", file=sys.stderr, flush=True)
+    sys.exit(DEVICE_FAILED)
 
 
 def save_wav(path, wav, sr):
@@ -93,6 +102,8 @@ def main():
     ap.add_argument("--jobs", required=True)
     ap.add_argument("--device", default="cpu", choices=["cpu", "mps", "cuda", "auto"])
     ap.add_argument("--force", action="store_true", help="render jobs whose output already exists")
+    ap.add_argument("--device-fallback", action="store_true",
+                    help="exit 3 with nothing reported when the GPU cannot load the model or fails its first job")
     ap.add_argument("--short", default="auto", choices=["auto", "carrier", "raw"],
                     help="auto: say lines of one or two words inside a carrier sentence and cut them out")
     a = ap.parse_args()
@@ -104,9 +115,17 @@ def main():
     if problems:
         sys.exit("error: " + "\n".join(problems))
     todo = [j for j in jobs if a.force or not os.path.exists(j["out"])]
-    for j in jobs:
-        if j not in todo:
-            print(json.dumps({"out": j["out"], "status": "skipped"}), file=report, flush=True)
+    # Lines wait here until the device has rendered a job, so a run handed to another device
+    # reports each job once.
+    held = [{"out": j["out"], "status": "skipped"} for j in jobs if j not in todo]
+
+    def say(line=None):
+        for x in held + ([line] if line else []):
+            print(json.dumps(x), file=report, flush=True)
+        held.clear()
+
+    if not todo or not a.device_fallback:
+        say()
     if not todo:
         return
 
@@ -117,14 +136,23 @@ def main():
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     elif device == "cuda" and not torch.cuda.is_available():
+        if a.device_fallback:
+            give_up_device(device, f"this PyTorch ({torch.__version__}) sees no CUDA or ROCm GPU")
         sys.exit(f"error: --device cuda, but this PyTorch ({torch.__version__}) sees no CUDA or ROCm GPU. "
                  "Install a GPU build of PyTorch in the Chatterbox venv, or use cpu.")
+    # Only a GPU run that has reported nothing can be handed to another device.
+    can_fall_back = a.device_fallback and device != "cpu"
     if device == "cuda" and getattr(torch.version, "hip", None):
         # An AMD GPU under ROCm. MIOpen (ROCm's cuDNN) compiles kernels at run time, which fails on
         # Windows without a C++ toolchain, and where it does run it is no faster here than
         # PyTorch's own GPU kernels.
         torch.backends.cudnn.enabled = False
-    model = ChatterboxTTS.from_pretrained(device=device)
+    try:
+        model = ChatterboxTTS.from_pretrained(device=device)
+    except Exception as e:
+        if not can_fall_back:
+            raise
+        give_up_device(device, f"model load failed, {type(e).__name__}: {e}")
     if device == "cuda" and os.environ.get("CHATTERBOX_FLOW_FP32") != "1":
         # Half precision for the flow decoder alone: three times faster on a Radeon 8060S, and its
         # mel differs from full precision 150 times less than two takes differ from each other.
@@ -163,10 +191,16 @@ def main():
                     "render_s": round(time.time() - started, 1)}
             if carried:
                 done["carrier"] = True
-            print(json.dumps(done), file=report, flush=True)
+            say(done)
+            can_fall_back = False
         except Exception as e:  # report and keep going; the batch can be rerun to retry
+            # A first job that fails on a GPU is nearly always the device, not the line. A short
+            # line with no clean cut is the line: its carrier takes did render.
+            if can_fall_back and not str(e).startswith("short line:"):
+                give_up_device(device, f"first job failed, {type(e).__name__}: {e}")
+            can_fall_back = False
             failed += 1
-            print(json.dumps({"out": j["out"], "status": "error", "error": f"{type(e).__name__}: {e}"}), file=report, flush=True)
+            say({"out": j["out"], "status": "error", "error": f"{type(e).__name__}: {e}"})
     if failed:
         sys.exit(1)
 

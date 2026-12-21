@@ -43,22 +43,23 @@ uv pip install --python $PY "chatterbox-tts==0.1.7" "setuptools>=77.0.3,<81" --o
 $PY -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # must print True
 ```
 
-Ask before running it: it downloads several GB. `--cuda` fails with a clear error when PyTorch sees no GPU; it never falls back to CPU by itself.
+Ask before running it: it downloads several GB. Once `.venv-cuda` exists, the default device (`--auto`) uses it.
 
 ## Quick start
 
 ```bash
 scripts/tts-voice.sh --list-voices                     # default + the whole voice library
-scripts/tts-voice.sh "Hello"                           # mp3, cpu, default voice
+scripts/tts-voice.sh "Hello"                           # mp3, default voice, GPU where one is set up
 scripts/tts-voice.sh "Hello" --voice glados            # clone from glados.wav
 scripts/tts-voice.sh "No!" --voice inworld/Luna --emotion sad   # a library voice in a mood
 scripts/tts-voice.sh "Hello" --ref /path/ref.wav       # ad-hoc cloning
 scripts/tts-voice.sh "Hello" --format wav              # wav only
-scripts/tts-voice.sh "Hello" --mps                     # Apple Silicon GPU, faster
+scripts/tts-voice.sh "Hello" --cpu                     # force the CPU
+scripts/tts-voice.sh "Hello" --mps                     # Apple Silicon GPU
 scripts/tts-voice.sh "Hello" --cuda                    # NVIDIA GPU, or AMD GPU under ROCm
 scripts/tts-voice.sh "Hello" -o /tmp/out.mp3           # explicit output path
 scripts/tts-voice.sh "Oh, Theo!" --ref happy.wav --exaggeration 0.7 --cfg 0.3 --seed 7
-scripts/tts-voice.sh --batch jobs.jsonl --mps          # many lines, one model load
+scripts/tts-voice.sh --batch jobs.jsonl                # many lines, one model load
 ```
 
 ## The voice library
@@ -123,7 +124,8 @@ The script prints the output path on success. Confirm the file exists, has a pos
 ## Notes
 
 - The first generation downloads model weights from Hugging Face if they are not cached (a few GB), so expect a longer first run.
-- `--cpu` is the safe default; `--mps` uses Apple Silicon GPU acceleration and is faster once weights are cached, at the cost of higher memory pressure.
+- The default device is `--auto`: `--cuda` where the [GPU setup](#gpu-setup-for---cuda) exists, `--mps` on Apple Silicon, `--cpu` otherwise. Under `--auto`, a GPU that cannot load the model or fails its first clip hands the whole run to the CPU and says so on stderr, so the run still finishes, only slower. `CHATTERBOX_DEVICE=cpu` (or `mps`, `cuda`) changes the default for a machine.
+- A device named outright never falls back: `--cuda` with no GPU in sight is an error. `--mps` is faster than CPU once weights are cached, at the cost of higher memory pressure; `--cpu` always works.
 - `--cuda` needs the [GPU setup](#gpu-setup-for---cuda). On a Radeon 8060S a batch rendered nearly 3 times faster than on that machine's CPU: 2.2 seconds of work per second of speech against 6.2. The first clip of a run takes 10 to 15 seconds longer than the rest, so batch lines rather than calling once per line. The decoder runs in half precision there; `CHATTERBOX_FLOW_FP32=1` puts it back to full precision if a clip ever sounds wrong.
 - Keep each call to a few sentences. Long inputs are slow and more likely to be cut off; split and stitch instead (see `storytime`).
 - No fallback is wired up: a missing venv or reference WAV fails with the path it looked for, rather than silently degrading.

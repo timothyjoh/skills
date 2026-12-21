@@ -14,16 +14,19 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--cpu|--mps|--cuda] [-o <path>]
+  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--auto|--cpu|--mps|--cuda] [-o <path>]
                [--exaggeration N] [--cfg N] [--temperature N] [--seed N] [--short auto|carrier|raw]
-  tts-voice.sh --batch <jobs.json> [--cpu|--mps|--cuda] [--force] [--short auto|carrier|raw]
+  tts-voice.sh --batch <jobs.json> [--auto|--cpu|--mps|--cuda] [--force] [--short auto|carrier|raw]
   tts-voice.sh --list-voices
 
 Defaults:
   --voice default
   --emotion neutral    (which of the voice's references to clone from)
   --format mp3
-  --cpu
+  --auto               (the GPU when this machine has one set up, else the CPU: --cuda where a
+                        CUDA venv exists, --mps on Apple Silicon, --cpu otherwise. A GPU that
+                        cannot load the model or fails its first clip hands the run to the CPU.
+                        CHATTERBOX_DEVICE=cpu|mps|cuda|auto changes this default.)
   --exaggeration 0.5   (0.25 to 2.0; higher adds energy and speeds delivery)
   --cfg 0.5            (lower it to 0.3 when exaggeration is 0.7 or more, to keep pacing natural)
   --temperature 0.8
@@ -44,6 +47,7 @@ Environment:
   CHATTERBOX_CUDA_PYTHON Python that --cuda uses instead, in a venv with a GPU build of PyTorch
                          (default: $CHATTERBOX_REPO/.venv-cuda when it exists, else CHATTERBOX_PYTHON)
   CHATTERBOX_FLOW_FP32   set to 1 to keep the --cuda decoder in full precision (slower)
+  CHATTERBOX_DEVICE      the device when no device option is given (default: auto)
   VOICE_LIBRARY          the voice library root, <source>/<voice>/<emotion>.wav
                          (default: ~/.config/voice-kit)
   CHATTERBOX_VOICES_DIR  a flat folder of NAME.wav references, checked first for a plain
@@ -51,10 +55,12 @@ Environment:
 
 Notes:
   - First run downloads model weights from Hugging Face (one time, a few GB).
-  - --mps uses Apple Silicon GPU acceleration; --cpu is the safe default.
+  - --mps uses Apple Silicon GPU acceleration; --cpu always works.
   - --cuda uses an NVIDIA GPU, or an AMD GPU when the venv holds a ROCm build of PyTorch
-    (ROCm reports itself as cuda). It fails with a clear error when PyTorch sees no such GPU.
-    It can have its own venv because AMD's ROCm build is unusably slow on CPU.
+    (ROCm reports itself as cuda). It can have its own venv because AMD's ROCm build is
+    unusably slow on CPU.
+  - A device named outright never falls back: --cuda fails with a clear error when PyTorch
+    sees no such GPU. Only --auto (the default) falls back to the CPU, and says so on stderr.
 USAGE
 }
 
@@ -65,17 +71,40 @@ RUNNER="$SCRIPT_DIR/chatterbox-run.py"
 
 # --cuda runs in its own venv when there is one: a GPU build of PyTorch can be far slower on
 # CPU than the stock build (AMD's ROCm wheels are), so one venv cannot always serve both.
-pick_python() {
-  [[ "$1" == "cuda" ]] || return 0
-  if [[ -n "${CHATTERBOX_CUDA_PYTHON:-}" ]]; then
-    VENV_PY="$CHATTERBOX_CUDA_PYTHON"
-    [[ -x "$VENV_PY" ]] || { echo "CHATTERBOX_CUDA_PYTHON is not an executable: $VENV_PY" >&2; exit 3; }
-    return 0
-  fi
+CPU_PY="$VENV_PY"
+cuda_python() {
   local cand
-  for cand in "$REPO/.venv-cuda/bin/python" "$REPO/.venv-cuda/Scripts/python.exe"; do
-    if [[ -x "$cand" ]]; then VENV_PY="$cand"; return 0; fi
+  for cand in "${CHATTERBOX_CUDA_PYTHON:-}" "$REPO/.venv-cuda/bin/python" "$REPO/.venv-cuda/Scripts/python.exe"; do
+    if [[ -n "$cand" && -x "$cand" ]]; then echo "$cand"; return 0; fi
   done
+  return 1
+}
+
+# Turn the asked-for device into the one to run on, and pick its Python. auto takes the GPU
+# this machine has set up and may fall back to the CPU; a device named outright may not.
+FALLBACK=()
+pick_device() {
+  local asked="$1" py
+  case "$asked" in auto|cpu|mps|cuda) ;; *) echo "Unknown device: $asked (auto|cpu|mps|cuda)" >&2; exit 2 ;; esac
+  DEVICE="$asked"
+  if [[ "$asked" == "auto" ]]; then
+    if py="$(cuda_python)"; then
+      DEVICE="cuda"; FALLBACK=(--device-fallback)
+    elif [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" ]]; then
+      DEVICE="mps"; FALLBACK=(--device-fallback)
+    else
+      DEVICE="cpu"
+    fi
+    if [[ "$DEVICE" != "cuda" && -n "${CHATTERBOX_CUDA_PYTHON:-}" ]]; then
+      echo "note: CHATTERBOX_CUDA_PYTHON is not an executable ($CHATTERBOX_CUDA_PYTHON); not using cuda" >&2
+    fi
+  fi
+  if [[ "$DEVICE" == "cuda" ]]; then
+    if [[ -n "${CHATTERBOX_CUDA_PYTHON:-}" && ! -x "$CHATTERBOX_CUDA_PYTHON" ]]; then
+      echo "CHATTERBOX_CUDA_PYTHON is not an executable: $CHATTERBOX_CUDA_PYTHON" >&2; exit 3
+    fi
+    if py="$(cuda_python)"; then VENV_PY="$py"; fi
+  fi
 }
 
 need_venv() {
@@ -92,11 +121,28 @@ run_jobs() {
   log="$(mktemp "${TMPDIR:-/tmp}/tts-voice-XXXXXX")"
   status=0
   "$VENV_PY" "$RUNNER" "$@" 2>"$log" || status=$?
-  if [[ $status -ne 0 ]]; then
+  if [[ $status -eq 3 ]] && grep -q '^device-fallback: ' "$log"; then
+    grep '^device-fallback: ' "$log" | tail -n 1 | cut -c1-400 >&2
+  elif [[ $status -ne 0 ]]; then
     echo "Synthesis failed. Output from chatterbox-run.py:" >&2
     tail -n 40 "$log" >&2
   fi
   rm -f "$log"
+  return $status
+}
+
+# Render on $DEVICE. Under auto, a GPU that could not render (runner exit 3, nothing reported
+# yet) hands the same jobs to the CPU and its own venv.
+render() {
+  local status=0
+  run_jobs --device "$DEVICE" ${FALLBACK[@]+"${FALLBACK[@]}"} "$@" || status=$?
+  if [[ $status -eq 3 && ${#FALLBACK[@]} -gt 0 ]]; then
+    echo "note: $DEVICE could not render (reason above); falling back to cpu" >&2
+    DEVICE="cpu"; FALLBACK=(); VENV_PY="$CPU_PY"
+    need_venv
+    status=0
+    run_jobs --device cpu "$@" || status=$?
+  fi
   return $status
 }
 LIBRARY="${VOICE_LIBRARY:-$HOME/.config/voice-kit}"
@@ -126,26 +172,24 @@ case "${1:-}" in
   --batch)
     [[ $# -ge 2 ]] || { usage; exit 2; }
     JOBS="$2"; shift 2
-    BDEVICE="cpu"; FORCE=(); BSHORT="auto"
+    BDEVICE="${CHATTERBOX_DEVICE:-auto}"; FORCE=(); BSHORT="auto"
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --short) BSHORT="$2"; shift 2 ;;
-        --cpu) BDEVICE="cpu"; shift ;;
-        --mps) BDEVICE="mps"; shift ;;
-        --cuda) BDEVICE="cuda"; shift ;;
+        --auto|--cpu|--mps|--cuda) BDEVICE="${1#--}"; shift ;;
         --force) FORCE=(--force); shift ;;
         *) echo "Unknown arg for --batch: $1" >&2; exit 2 ;;
       esac
     done
     [[ "$JOBS" == "-" || -f "$JOBS" ]] || { echo "Jobs file not found: $JOBS" >&2; exit 6; }
-    pick_python "$BDEVICE"
+    pick_device "$BDEVICE"
     need_venv
-    run_jobs --jobs "$JOBS" --device "$BDEVICE" --short "$BSHORT" ${FORCE[@]+"${FORCE[@]}"} || exit 7
+    render --jobs "$JOBS" --short "$BSHORT" ${FORCE[@]+"${FORCE[@]}"} || exit 7
     exit 0 ;;
 esac
 
 TEXT="$1"; shift
-VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="cpu"; OUTPUT=""
+VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="${CHATTERBOX_DEVICE:-auto}"; OUTPUT=""
 EXAG="0.5"; CFG="0.5"; TEMPERATURE="0.8"; SEED=""; SHORT="auto"
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -153,9 +197,7 @@ while [[ $# -gt 0 ]]; do
     --emotion) EMOTION="$2"; shift 2 ;;
     --ref) REF="$2"; shift 2 ;;
     --format) FORMAT="$2"; shift 2 ;;
-    --cpu) DEVICE="cpu"; shift ;;
-    --mps) DEVICE="mps"; shift ;;
-    --cuda) DEVICE="cuda"; shift ;;
+    --auto|--cpu|--mps|--cuda) DEVICE="${1#--}"; shift ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --exaggeration) EXAG="$2"; shift 2 ;;
     --cfg) CFG="$2"; shift 2 ;;
@@ -167,7 +209,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-pick_python "$DEVICE"
+pick_device "$DEVICE"
 need_venv
 
 # Resolve --voice to a reference WAV unless --ref was given explicitly: a plain NAME with
@@ -211,7 +253,7 @@ if e["REF"]: job["ref"] = e["REF"]
 if e["SEED"]: job["seed"] = int(e["SEED"])
 print(json.dumps(job))' >"$JOB"
 status=0
-run_jobs --jobs "$JOB" --device "$DEVICE" --force >/dev/null || status=$?
+render --jobs "$JOB" --force >/dev/null || status=$?
 rm -f "$JOB"
 [[ $status -eq 0 ]] || exit 7
 [[ "$RENDER" == "$OUT" ]] || mv "$RENDER" "$OUT"

@@ -36,7 +36,7 @@ Deliver (hand the MP3 to the user)
 - The `voice-kit` skill beside this one, only to make a voice or mood the library lacks.
 - For story folders, the `inworld-tts` skill beside this one (`../inworld-tts/scripts/inworld-tts.sh`, or `STORYTIME_INWORLD=<path>`) and `INWORLD_API_KEY`, used only for short lines that Chatterbox cannot say cleanly or `--short inworld`.
 - `ffmpeg` (including `ffprobe`) and `python3` on `PATH` (on Windows, the `py` launcher also works). Check `ffmpeg -version`, `ffprobe -version`, and `python3 --version`; on macOS, install missing tools with `brew install ffmpeg python`.
-- Synthesis is local and slow on CPU: budget a few seconds per line, or pass `--mps` on Apple Silicon, or `--cuda` where `tts-voice` has its GPU venv (an NVIDIA GPU, or an AMD GPU under ROCm).
+- Synthesis is local. `tts-voice` picks the device: the GPU where it has one set up (Apple Silicon, or its CUDA venv for an NVIDIA GPU or an AMD GPU under ROCm), else the CPU, which is several times slower. Budget a few seconds per line on a GPU.
 
 Call the Skill tool with `tts-voice` for its setup instructions, or read its installed `SKILL.md` if that tool is absent. Resolve every `scripts/` command below from this skill folder, not the caller's working directory. Use `STORYTIME_TTS` for voice discovery too when it is set.
 
@@ -97,16 +97,17 @@ Before synthesis, check that every speaker tag maps to a library voice (`voice_l
 ```bash
 scripts/storytime.sh story.script cast.json -o story.mp3
 scripts/storytime.sh story.script cast.json --pause 500   # longer pauses
-scripts/storytime.sh story.script cast.json --mps         # Apple Silicon GPU
-scripts/storytime.sh story.script cast.json --cuda        # NVIDIA GPU, or AMD GPU under ROCm
+scripts/storytime.sh story.script cast.json --cpu         # force the CPU (also --mps, --cuda)
 ```
 
 The script:
 1. Reads each tagged line and its mood
 2. Looks up the voice from the cast file, and the voice's reference for that mood (neutral when it has none)
-3. Calls `tts-voice` (Chatterbox) for each line
+3. Renders every line in one `tts-voice` batch (Chatterbox), so the model loads once
 4. Adds silence between speakers (default 400 ms)
 5. Stitches everything with ffmpeg
+
+A missing reference or unknown voice stops it before anything renders, naming the line. A clip the batch did not make (a batch that stopped partway, or a `STORYTIME_TTS` script with no `--batch`) is rendered alone afterwards; if that fails too, the script stops with the error and writes no MP3.
 
 ## Step 4: Verify and deliver
 
@@ -138,7 +139,7 @@ Lines of four words or fewer ("Wait.", "Get down!") come out garbled when Chatte
 
 Before rendering, make sure every speaking character has `voices/<slug>/voice-kit.json`; the dry run stops and names any that lack one. If any do, call the Skill tool with `voice-kit` for the story folder first. It takes every reference the library already has for free and bills Inworld only for the missing ones, which its `--dry-run` lists. A character with no voice kit stops the render with its name. `--fallback-voice default` (the model's own voice) or `--fallback-voice <ref.wav>` skips the kit for every character without one; use it only when the user asks.
 
-Rendering takes about 11 seconds per one- or two-sentence line on `--mps` (the default on Apple Silicon), so a five-minute chapter takes about ten minutes; run it in the background. Whisper mishears names and homophones ("Oyelaran", "their" for "there"), so listen to a flagged line before redoing it more than once. Offer the user the chapter MP3s and the count of lines `--verify` flagged.
+Rendering takes about 11 seconds per one- or two-sentence line on `--mps` (what the default `--auto` picks on Apple Silicon), so a five-minute chapter takes about ten minutes; run it in the background. Whisper mishears names and homophones ("Oyelaran", "their" for "there"), so listen to a flagged line before redoing it more than once. Offer the user the chapter MP3s and the count of lines `--verify` flagged.
 
 ## Tips
 

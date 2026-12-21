@@ -18,7 +18,6 @@ import argparse
 import hashlib
 import json
 import os
-import platform
 import re
 import subprocess
 import sys
@@ -484,7 +483,8 @@ def synthesize(jobs, device):
         print("all clips cached")
         return
     secs = sum(len(j["text"]) for j in jobs) / 15
-    print(f"rendering {len(jobs)} clips with Chatterbox on {device} (about {secs / 60:.0f} min of speech)", flush=True)
+    where = "the GPU if tts-voice has one, else cpu" if device == "auto" else device
+    print(f"rendering {len(jobs)} clips with Chatterbox on {where} (about {secs / 60:.0f} min of speech)", flush=True)
     failed = run_batch(jobs, device)
     # A block of a few words that no carrier take could cut cleanly: say it as is.
     retry = [dict(j, short="raw") for j, err in failed if "short line" in err]
@@ -592,10 +592,10 @@ def main(argv=None):
     ap.add_argument("--extract-only", action="store_true", help="write the blocks JSON and report; no audio")
     ap.add_argument("--max-sections", type=int, help="render only the first N sections (to listen while the rest builds)")
     ap.add_argument("--update-player", action="store_true", help="INPUT is a narrated page: replace its player with the current template")
-    apple = sys.platform == "darwin" and platform.machine() == "arm64"
-    ap.add_argument("--device", choices=["cpu", "mps", "cuda"], default="mps" if apple else "cpu",
-                    help="where Chatterbox runs (default mps on Apple Silicon, else cpu; cuda is an NVIDIA GPU, "
-                         "or an AMD GPU under a ROCm build of PyTorch)")
+    ap.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto",
+                    help="where Chatterbox runs (default auto: tts-voice picks the GPU where one is set up, "
+                         "mps on Apple Silicon or cuda, and falls back to cpu; cuda is an NVIDIA GPU, or an "
+                         "AMD GPU under a ROCm build of PyTorch)")
     args = ap.parse_args(argv)
     if args.update_player:
         return update_player(Path(args.input).expanduser().resolve())

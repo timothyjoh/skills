@@ -19,7 +19,7 @@
     "test:video-lineup": "node --test skills/media/video-lineup/scripts/tests/*.test.mjs",
     "test:narrate-doc": "\"${NARRATE_DOC_PYTHON:-$HOME/wrk/opc/kokoro-tts/.venv/bin/python}\" -m unittest discover -s skills/media/narrate-doc/scripts/tests",
     "test:story": "node --test skills/media/story-panels/scripts/tests/*.test.mjs skills/media/story-player/scripts/tests/*.test.mjs",
-    "test:storytime": "node --test skills/media/storytime/scripts/tests/*.test.mjs",
+    "test:storytime": "node --test skills/media/storytime/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/media/storytime/scripts/tests -p 'test_*.py'",
     "test:gen-media": "node --test skills/media/gen-media/scripts/tests/*.test.mjs",
     "test:film-bible": "node --test skills/media/film-bible/scripts/tests/*.test.mjs",
     "test:shot-prompts": "node --test skills/media/shot-prompts/scripts/tests/*.test.mjs",

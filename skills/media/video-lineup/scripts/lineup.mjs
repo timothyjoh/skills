@@ -645,7 +645,7 @@ function narrationLine() {
   const tts = findTts();
   if (!tts) return 'a free local voice: macOS `say` (for example `say -o build/audio/s1.aiff "<text>"`) or another offline engine already on this machine. No cloud TTS. Log which one you used.';
   const skillMd = path.join(path.dirname(path.dirname(tts)), 'SKILL.md');
-  return `the \`tts-voice\` skill (Chatterbox, free and offline). Read \`${skillMd}\`. Make one call per scene, for example \`${tts} "<text>" --voice default --format wav -o build/audio/s1.wav\` (add \`--mps\` on Apple Silicon), then time each scene to its audio with ffprobe. A cold model load takes about 30 s. If it fails, use macOS \`say\` and log why.`;
+  return `the \`tts-voice\` skill (Chatterbox, free and offline). Read \`${skillMd}\`. Make one call per scene, for example \`${tts} "<text>" --voice default --format wav -o build/audio/s1.wav\` (it uses the GPU where one is set up), then time each scene to its audio with ffprobe. A cold model load takes about 30 s. If it fails, use macOS \`say\` and log why.`;
 }
 
 function promptVars(dir, lineup, reg, factsText) {

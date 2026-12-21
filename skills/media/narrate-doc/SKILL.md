@@ -82,7 +82,7 @@ Every source has its scripts, frames, event handlers and `javascript:` links rem
 | `--out PAGE.html` | Output page. The audio folder is `<PAGE stem>-audio/` beside it |
 | `--voice SOURCE/VOICE[:EMOTION]` | Narrator voice from the voice library, default `inworld/Rosalind` (neutral) |
 | `--voices "Name=SOURCE/VOICE[:EMOTION],..."` | Voices for comment authors. Authors not listed get voices from a fixed pool of library voices, in order of first appearance; pool voices the library lacks are skipped |
-| `--device mps`, `--device cuda` or `--device cpu` | Where Chatterbox runs, default `mps` on Apple Silicon, else `cpu`. `cuda` is an NVIDIA GPU, or an AMD GPU under ROCm, and needs the GPU venv described in `tts-voice` |
+| `--device auto`, `mps`, `cuda` or `cpu` | Where Chatterbox runs. The default `auto` lets `tts-voice` pick: the GPU where one is set up (`mps` on Apple Silicon, or `cuda` with its GPU venv), else `cpu`, and it falls back to `cpu` if the GPU cannot render |
 | `--lexicon FILE.json` | Whole-word replacements applied before synthesis |
 | `--read-tables N` | Read tables of up to N rows, row by row with the column names (default 40). A larger table is announced with its row count and shown, not read |
 | `--extract-only` | Report and blocks JSON only |
