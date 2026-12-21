@@ -1,6 +1,6 @@
 ## What it does
 
-`narrate-doc` turns a document into a page that reads itself aloud. The page is the document itself, with the paragraph being read highlighted. Comments already in the document appear under the text they mark and are read in other voices. You can pause at any point, write your own comment, and export your comments as Markdown. Speech is local (Kokoro-82M), so it is free, offline, and the document never leaves your machine.
+`narrate-doc` turns a document into a page that reads itself aloud. The page is the document itself, with the paragraph being read highlighted. Comments already in the document appear under the text they mark and are read in other voices. You can pause at any point, write your own comment, and export your comments as Markdown. The voices come from your shared voice library (the same references `voice-kit` and `storytime` use) and Chatterbox clones them on your machine, so rendering is free and offline and the document never leaves your machine. A voice the library lacks is made once at Inworld, through [voice-kit](./voice-kit.md), and reused after that.
 
 It reads Markdown, HTML (Notion exports included), Word (`.docx`, and `.doc`, `.rtf`, `.odt` through LibreOffice or macOS `textutil`) and PDFs that have a text layer.
 
@@ -10,12 +10,14 @@ Ask for a document to be narrated or read aloud, or say you want to listen to a 
 
 ## Prerequisites
 
-A Python 3.12 environment with the skill's `requirements.txt` installed, and `ffmpeg`. `scripts/narrate.sh --check` says what is missing. The first run downloads the Kokoro weights (about 330 MB).
+A Python 3.12 environment with the skill's `requirements.txt` installed, `ffmpeg`, and the [tts-voice](./tts-voice.md) skill beside this one with its Chatterbox install. The narrator (by default `inworld/Amber`) and the commenter voices must be in the voice library. `scripts/narrate.sh --check` says what is missing.
 
 ## What you get
 
 - `<name> - narrated.html`, which opens from `file://` with no server.
 - `<name> - narrated-audio/`, with one MP3 per section. A long document can be heard while the later sections are still rendering.
+
+Chatterbox is slower than a small TTS model: a 30-second test document took about 70 seconds on an Apple Silicon Mac, model load included. Clips are cached, so a re-render only says the paragraphs that changed.
 
 Keys:
 - Space: play or pause.
@@ -44,7 +46,9 @@ A comment whose text cannot be found is still read, at the end of the page. Your
 
 **Why is a big table announced and not read?** Reading 60 rows aloud is no help. Tables up to 40 rows are read row by row with their column names. `--read-tables` changes the limit.
 
-**A word is pronounced wrong.** Add it to a lexicon JSON, for example `{"SCORM": "scorm"}`, and pass `--lexicon`. Acronyms in capitals are usually spelled out correctly with no help.
+**A word is pronounced wrong.** Add it to a lexicon JSON, for example `{"SCORM": "scorm"}`, and pass `--lexicon`.
+
+**Can I choose the voices?** Yes. `--voice inworld/Luna` sets the narrator and `--voices "Justin=inworld/Brandon"` sets a commenter. Add a mood after a colon, `inworld/Luna:warm`, to use that voice's warm reference.
 
 ## It's working if
 

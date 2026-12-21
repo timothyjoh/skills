@@ -2,13 +2,15 @@
 
 Reads HTML (Notion exports included), Markdown, Word or PDF; places each
 comment next to the block it is attached to; synthesizes speech per block with
-Kokoro (local); stitches one MP3 per section; and adds a player that highlights
-the block being read and lets the reader pause and add their own comments
-(stored in the browser, exportable as Markdown).
+Chatterbox (local, through the tts-voice skill), cloned from voice library
+references (the voice-kit method: one reference per voice per emotion, made at
+Inworld on first use); stitches one MP3 per section; and adds a player that
+highlights the block being read and lets the reader pause and add their own
+comments (stored in the browser, exportable as Markdown).
 
 Usage:
-  python narrate.py INPUT [--out OUTPUT.html] [--extract-only] [--max-sections N]
-Audio goes to <OUTPUT stem>-audio/ beside the page. Block audio is cached in
+  python narrate.py INPUT [--out OUTPUT.html] [--voice SOURCE/VOICE[:EMOTION]] [--extract-only] [--max-sections N]
+Audio goes to <OUTPUT stem>-audio/ beside the page. Clips are cached in
 $NARRATE_DOC_CACHE (default ~/.cache/narrate-doc).
 """
 
@@ -16,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -32,14 +35,19 @@ from sources import norm  # noqa: E402
 
 SKILL = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get("NARRATE_DOC_CACHE", Path.home() / ".cache" / "narrate-doc"))
-SR = 24000
+SR = 24000  # Chatterbox's output rate
+TTS = Path(os.environ.get("NARRATE_DOC_TTS") or SKILL.parent / "tts-voice" / "scripts" / "tts-voice.sh")
 
 HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
 CANDIDATES = set(HEADINGS) | {"p", "li", "blockquote", "summary", "tr", "figcaption", "dt", "dd", "pre", "div"}
 STOP = {"ul", "ol", "table", "details", "style", "script", "noscript", "nav", "footer", "svg", "math"}
 SKIP_INSIDE = ["nav", "footer", "noscript", "svg", "math"]
 
-COMMENTER_POOL = ["bf_emma", "bm_george", "af_bella", "am_michael", "bf_isabella", "am_adam", "af_nicole", "bm_lewis"]
+DEFAULT_VOICE = "inworld/Amber"
+COMMENTER_POOL = ["inworld/Alistair", "inworld/Ashley", "inworld/Brandon", "inworld/Beatrice",
+                  "inworld/Banjo", "inworld/Aoife", "inworld/Conrad", "inworld/Eleanor"]
+CHUNK_CHARS = 250  # one Chatterbox job; it stops at about 40 s of speech, so keep each well under
+CHUNK_GAP = 0.12  # seconds of silence between the clips of one block
 PAUSE = {"h1": 0.8, "h2": 0.8, "h3": 0.6, "h4": 0.6, "comment": 0.5}
 DEFAULT_PAUSE = 0.35
 OURS = {"say-comment", "say-comment-head", "say-comment-body", "say-inserted-row"}
@@ -254,8 +262,37 @@ def card(soup, c):
     return box
 
 
-def voice_lang(v):
-    return v, v[0] if v[0] in "ab" else "a"
+def parse_voice(spec):
+    """'inworld/Amber:warm' -> ('inworld/Amber', 'warm'). The emotion defaults to neutral."""
+    name, _, emotion = spec.partition(":")
+    return name.strip(), emotion.strip() or "neutral"
+
+
+_refs = {}
+
+
+def reference(spec):
+    """The voice library WAV for VOICE[:EMOTION]. Raises LookupError with the library's message."""
+    if spec not in _refs:
+        lib = TTS.parent / "voice_library.py"
+        if not lib.exists():
+            raise LookupError(f"{lib} not found: install the tts-voice skill beside this one, or set NARRATE_DOC_TTS")
+        name, emotion = parse_voice(spec)
+        r = subprocess.run([sys.executable, "-I", str(lib), "path", name, "--emotion", emotion],
+                           capture_output=True, text=True)
+        msg = r.stderr.strip().removeprefix("Error: ") or f"{spec}: not in the voice library"
+        _refs[spec] = r.stdout.strip() if r.returncode == 0 else LookupError(msg)
+    if isinstance(_refs[spec], LookupError):
+        raise _refs[spec]
+    return _refs[spec]
+
+
+def available(spec):
+    try:
+        reference(spec)
+        return True
+    except LookupError:
+        return False
 
 
 def build_blocks(soup, root, comments, opts):
@@ -266,7 +303,8 @@ def build_blocks(soup, root, comments, opts):
     report = place_comments(soup, root, comments, opts.read_tables)
 
     voices = dict(opts.voices)
-    pool = [v for v in COMMENTER_POOL if v != opts.voice and v not in voices.values()] or COMMENTER_POOL
+    pool = [v for v in COMMENTER_POOL if parse_voice(v)[0] != parse_voice(opts.voice)[0] and v not in voices.values()]
+    pool = [v for v in pool if available(v)] or pool or COMMENTER_POOL
     seq, used, seen_tables = [], set(), set()
     for el in root.find_all(list(CANDIDATES) + ["table"]):
         if el.name == "div" and "say-comment" in classes(el):
@@ -321,7 +359,7 @@ def build_blocks(soup, root, comments, opts):
             bid = f"b{h}-{n}"
         used.add(bid)
         el["data-say"] = bid
-        seq.append({"id": bid, "kind": kind, "text": text, "spoken": spoken, "voice": voice_lang(voice)})
+        seq.append({"id": bid, "kind": kind, "text": text, "spoken": spoken, "voice": voice})
     return seq, report, voices
 
 
@@ -342,25 +380,120 @@ def sections_of(seq, chunk=40):
     return secs
 
 
-_pipes = {}
+def split_long(sentence, limit):
+    """Cut a sentence longer than limit at a comma, else at a space."""
+    out = []
+    while len(sentence) > limit:
+        i = sentence.rfind(", ", 0, limit)
+        if i < limit // 3:
+            i = sentence.rfind(" ", 0, limit)
+        if i <= 0:
+            i = limit
+        out.append(sentence[: i + 1].strip())
+        sentence = sentence[i + 1:].strip()
+    return out + ([sentence] if sentence else [])
 
 
-def synth(spoken, voice):
-    import numpy as np
+def chunks(spoken, limit=CHUNK_CHARS):
+    """The Chatterbox jobs for one block: whole sentences, joined up to limit characters.
 
+    Joining also keeps short sentences ("Thanks.") off on their own, where Chatterbox garbles them.
+    """
+    pieces = []
+    for sent in re.split(r"(?<=[.?!;:])\s+(?=\S)", spoken):
+        pieces += split_long(sent.strip(), limit) if sent.strip() else []
+    out = []
+    for p in pieces:
+        if out and len(out[-1]) + 1 + len(p) <= limit:
+            out[-1] += " " + p
+        else:
+            out.append(p)
+    return out
+
+
+_digests = {}
+
+
+def ref_digest(path):
+    """Content hash of a reference, so a remade reference renders its clips again."""
+    if path not in _digests:
+        _digests[path] = hashlib.sha1(Path(path).read_bytes()).hexdigest()[:12]
+    return _digests[path]
+
+
+def missing_voices(secs):
+    """Every VOICE[:EMOTION] the sections use that the library cannot give, with the reason."""
+    out = {}
+    for s in secs:
+        for b in s["blocks"]:
+            if b["voice"] not in out:
+                try:
+                    reference(b["voice"])
+                    out[b["voice"]] = None
+                except LookupError as e:
+                    out[b["voice"]] = str(e)
+    return {k: v for k, v in out.items() if v}
+
+
+def plan_clips(secs):
+    """Give each block its clip paths in the cache; return the Chatterbox jobs not yet rendered."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    vname, lang = voice
-    f = CACHE / (hashlib.sha1(f"{vname}|{spoken}".encode()).hexdigest() + ".npy")
-    if f.exists():
-        return np.load(f)
-    if lang not in _pipes:
-        from kokoro import KPipeline
+    jobs = {}
+    for s in secs:
+        for b in s["blocks"]:
+            ref = reference(b["voice"])
+            b["clips"] = []
+            for text in chunks(b["spoken"]):
+                h = hashlib.sha1(f"chatterbox|{ref_digest(ref)}|{text}".encode()).hexdigest()
+                out = CACHE / f"{h}.wav"
+                b["clips"].append(out)
+                if not out.exists():
+                    jobs[str(out)] = {"text": text, "out": str(out), "ref": ref, "seed": int(h[:7], 16)}
+    return list(jobs.values())
 
-        _pipes[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
-    chunks = [a.numpy() if hasattr(a, "numpy") else a for _, _, a in _pipes[lang](spoken, voice=vname)]
-    audio = np.concatenate(chunks).astype("float32") if chunks else np.zeros(1, dtype="float32")
-    np.save(f, audio)
-    return audio
+
+def run_batch(jobs, device):
+    """Render jobs with tts-voice in one model load. Returns the jobs that failed, with their errors."""
+    fd, path = tempfile.mkstemp(suffix=".jsonl", dir=CACHE)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(j) + "\n" for j in jobs)
+    by_out = {j["out"]: j for j in jobs}
+    failed, done = [], 0
+    try:
+        proc = subprocess.Popen(["bash", str(TTS), "--batch", path, f"--{device}"], stdout=subprocess.PIPE, text=True)
+        for line in proc.stdout:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("status") == "error":
+                failed.append((by_out[r["out"]], r.get("error", "")))
+            done += 1
+            if done % 10 == 0 or done == len(jobs):
+                print(f"  clips {done}/{len(jobs)}", flush=True)
+        proc.wait()
+    finally:
+        os.unlink(path)
+    if proc.returncode and not failed:
+        raise SystemExit(f"tts-voice failed (exit {proc.returncode}); its output is above")
+    return failed
+
+
+def synthesize(jobs, device):
+    if not jobs:
+        print("all clips cached")
+        return
+    secs = sum(len(j["text"]) for j in jobs) / 15
+    print(f"rendering {len(jobs)} clips with Chatterbox on {device} (about {secs / 60:.0f} min of speech)", flush=True)
+    failed = run_batch(jobs, device)
+    # A block of a few words that no carrier take could cut cleanly: say it as is.
+    retry = [dict(j, short="raw") for j, err in failed if "short line" in err]
+    failed = [(j, err) for j, err in failed if "short line" not in err]
+    if retry:
+        failed += run_batch(retry, device)
+    if failed:
+        lines = "\n".join(f"  {j['text'][:70]!r}: {err}" for j, err in failed)
+        raise SystemExit(f"{len(failed)} clips failed; rerun to retry them (done clips are cached):\n{lines}")
 
 
 def render_audio(secs, outdir):
@@ -368,12 +501,18 @@ def render_audio(secs, outdir):
     import soundfile as sf
 
     outdir.mkdir(parents=True, exist_ok=True)
-    total = sum(len(s["blocks"]) for s in secs)
-    done, data = 0, []
+    gap = np.zeros(int(CHUNK_GAP * SR), dtype="float32")
+    data = []
     for si, s in enumerate(secs):
         parts, t, timing = [], 0.0, []
         for b in s["blocks"]:
-            a = synth(b["spoken"], b["voice"])
+            clips = []
+            for c in b["clips"]:
+                a, sr = sf.read(c, dtype="float32", always_2d=True)
+                if sr != SR:
+                    raise SystemExit(f"{c}: {sr} Hz, expected {SR}; delete it and rerun")
+                clips += [a.mean(axis=1), gap]
+            a = np.concatenate(clips[:-1])
             pre = PAUSE["comment"] if b["kind"] == "comment" else 0.0
             if pre:
                 parts.append(np.zeros(int(pre * SR), dtype="float32"))
@@ -385,15 +524,18 @@ def render_audio(secs, outdir):
             post = PAUSE.get(b["kind"], DEFAULT_PAUSE)
             parts.append(np.zeros(int(post * SR), dtype="float32"))
             t += post
-            done += 1
-        print(f"  section {si:02d} {s['title'][:50]!r}: {len(s['blocks'])} blocks, {t/60:.1f} min ({done}/{total})", flush=True)
+        print(f"  section {si:02d} {s['title'][:50]!r}: {len(s['blocks'])} blocks, {t/60:.1f} min", flush=True)
         name = f"sec{si:02d}.mp3"
-        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-            sf.write(tmp.name, np.concatenate(parts), SR)
+        fd, tmp = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            sf.write(tmp, np.concatenate(parts), SR)
             subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, "-ac", "1", "-b:a", "64k", str(outdir / name)],
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-b:a", "64k", str(outdir / name)],
                 check=True,
             )
+        finally:
+            os.unlink(tmp)
         data.append({"title": s["title"], "file": quote(f"{outdir.name}/{name}"), "dur": round(t, 3), "blocks": timing})
     return data
 
@@ -442,13 +584,17 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Turn a document into a narrated HTML page.")
     ap.add_argument("input")
     ap.add_argument("--out", help="output page (default: '<input stem> - narrated.html' beside the input)")
-    ap.add_argument("--voice", default="af_heart", help="narrator voice (Kokoro voice id, default af_heart)")
-    ap.add_argument("--voices", default="", help="commenter voices, 'Name=voice,Name=voice'")
-    ap.add_argument("--lexicon", help="JSON file of word -> spoken form, for words Kokoro says wrong")
+    ap.add_argument("--voice", default=DEFAULT_VOICE,
+                    help=f"narrator: a voice library voice, SOURCE/VOICE[:EMOTION] (default {DEFAULT_VOICE})")
+    ap.add_argument("--voices", default="", help="commenter voices, 'Name=SOURCE/VOICE[:EMOTION],...'")
+    ap.add_argument("--lexicon", help="JSON file of word -> spoken form, for words the voice says wrong")
     ap.add_argument("--read-tables", type=int, default=40, help="read tables up to this many rows; bigger ones are announced (default 40)")
     ap.add_argument("--extract-only", action="store_true", help="write the blocks JSON and report; no audio")
     ap.add_argument("--max-sections", type=int, help="render only the first N sections (to listen while the rest builds)")
     ap.add_argument("--update-player", action="store_true", help="INPUT is a narrated page: replace its player with the current template")
+    apple = sys.platform == "darwin" and platform.machine() == "arm64"
+    ap.add_argument("--device", choices=["cpu", "mps"], default="mps" if apple else "cpu",
+                    help="where Chatterbox runs (default mps on Apple Silicon, else cpu)")
     args = ap.parse_args(argv)
     if args.update_player:
         return update_player(Path(args.input).expanduser().resolve())
@@ -470,9 +616,12 @@ def main(argv=None):
     for r in report:
         print(" | ".join(r))
     chars = sum(len(b["spoken"]) for b in seq)
-    print(f"{len(seq)} blocks, {len(secs)} sections, {chars} spoken chars, about {chars / 15 / 60:.0f} min")
-    if voices:
-        print("voices: narrator " + args.voice + ", " + ", ".join(f"{k}={v}" for k, v in voices.items()))
+    clips = sum(len(chunks(b["spoken"])) for b in seq)
+    print(f"{len(seq)} blocks, {len(secs)} sections, {clips} clips, {chars} spoken chars, about {chars / 15 / 60:.1f} min")
+    print("voices: narrator " + args.voice + "".join(f", {k}={v}" for k, v in voices.items()))
+    missing = missing_voices(secs)
+    for spec, why in missing.items():
+        print(f"MISSING {spec}: {why}")
     if args.extract_only:
         for s in secs:
             print(f"## {s['title']} ({len(s['blocks'])} blocks, {sum(len(b['spoken']) for b in s['blocks'])} chars)")
@@ -481,8 +630,12 @@ def main(argv=None):
         print(f"wrote {blocks_file}")
         return 0
 
+    if missing:
+        raise SystemExit("make the missing references with the voice-kit skill, or pick voices the library has")
+    todo = secs[: args.max_sections] if args.max_sections else secs
+    synthesize(plan_clips(todo), args.device)
     audio_dir = out.with_name(f"{out.stem}-audio")
-    data = render_audio(secs[: args.max_sections] if args.max_sections else secs, audio_dir)
+    data = render_audio(todo, audio_dir)
     title = norm(soup.title.get_text()) if soup.title else src.stem
     payload = {
         "title": title,

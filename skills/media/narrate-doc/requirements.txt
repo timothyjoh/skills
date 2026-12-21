@@ -1,4 +1,4 @@
-kokoro==0.9.4
+numpy
 soundfile
 beautifulsoup4
 markdown-it-py

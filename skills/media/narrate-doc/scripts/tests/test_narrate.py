@@ -143,7 +143,7 @@ class Extraction(unittest.TestCase):
         soup = BeautifulSoup("<html><head><title>T</title></head><body><article><p>Only this.</p></article></body></html>", "html.parser")
 
         class O:
-            read_tables, voice, voices, lexicon = 40, "af_heart", {}, {}
+            read_tables, voice, voices, lexicon = 40, "inworld/Amber", {}, {}
 
         seq, report, _ = narrate.build_blocks(soup, soup.article, comments, O)
         self.assertEqual(report[0][0], "UNPLACED")
@@ -158,6 +158,23 @@ class Extraction(unittest.TestCase):
         self.assertEqual(narrate.speakify("Ship it \U0001F680", {}), "Ship it.")
         self.assertEqual(narrate.speakify("Hi Adam,", {}), "Hi Adam.")
         self.assertEqual(narrate.speakify("$30/hr at site.com/~bob", {}), "$30 an hour at site.com/bob.")
+
+    def test_chunks_join_sentences_under_the_limit(self):
+        text = "Thanks. " + "This sentence has exactly eight words in it. " * 12
+        parts = narrate.chunks(text.strip(), limit=120)
+        self.assertTrue(all(len(p) <= 120 for p in parts))
+        self.assertTrue(parts[0].startswith("Thanks. This sentence"))
+        self.assertEqual(" ".join(parts), text.strip())
+
+    def test_chunks_cut_a_long_sentence_at_a_comma(self):
+        text = "word " * 30 + "and then, " + "more " * 40 + "end."
+        parts = narrate.chunks(text.strip(), limit=200)
+        self.assertTrue(all(len(p) <= 200 for p in parts))
+        self.assertTrue(parts[0].endswith("then,"))
+
+    def test_parse_voice(self):
+        self.assertEqual(narrate.parse_voice("inworld/Amber"), ("inworld/Amber", "neutral"))
+        self.assertEqual(narrate.parse_voice("Luna:warm"), ("Luna", "warm"))
 
     def test_key_value_table_from_converter(self):
         p = self.dir / "kv.md"
