@@ -24,8 +24,8 @@ function venice(answers) {
     return typeof next === "function" ? next() : next;
   };
   const lines = [];
-  const go = (argv, env = { VENICE_API_KEY: "secret-key" }) =>
-    main(argv, { fetch, env, sleep: async () => {}, seconds: () => 4.2, log: (l) => lines.push(l), note: (l) => lines.push(l) });
+  const go = (argv, env = { VENICE_API_KEY: "secret-key" }, storedKey = () => undefined) =>
+    main(argv, { fetch, env, storedKey, sleep: async () => {}, seconds: () => 4.2, log: (l) => lines.push(l), note: (l) => lines.push(l) });
   return { calls, lines, go, count: (p) => calls.filter((c) => c.path === p).length };
 }
 
@@ -113,6 +113,16 @@ test("a missing key is named before anything is sent", async () => {
   const v = venice({});
   await assert.rejects(v.go(["run", "--prompt", "p", "--out", join(dir, "nokey.mp4")], {}), /VENICE_API_KEY is not set/);
   assert.equal(v.calls.length, 0);
+});
+
+test("a key stored after the session started is used, and the session's own key wins", async () => {
+  const answers = () => ({ "/api_keys/rate_limits": [json(200, { data: { accessPermitted: true } })] });
+  const late = venice(answers());
+  await late.go(["check"], {}, () => "stored-key");
+  assert.equal(late.calls[0].headers.Authorization, "Bearer stored-key");
+  const both = venice(answers());
+  await both.go(["check"], { VENICE_API_KEY: "session-key" }, () => "stored-key");
+  assert.equal(both.calls[0].headers.Authorization, "Bearer session-key");
 });
 
 test("a queue call that never answers is not repeated", async () => {

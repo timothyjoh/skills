@@ -19,7 +19,7 @@ Text, images, clips and audio in, one MP4 out. `scripts/happywan.mjs` picks the 
 | Node 18 or newer | No packages to install. |
 | `ffprobe` (ffmpeg) | Only to price jobs with `--ref-video`, and to check results. |
 
-Resolve the script from this skill folder, not the caller's working directory. `node scripts/happywan.mjs check` is free: it proves the key works and prints the balance. If the key is missing or rejected, tell the user and stop. A key set after the agent app started is visible only once the app restarts.
+Resolve the script from this skill folder, not the caller's working directory. `node scripts/happywan.mjs check` is free: it proves the key works and prints the balance. If the key is missing or rejected, tell the user and stop. On Windows the script also finds a key saved as a user environment variable after the agent app started; elsewhere, the app must restart first.
 
 ## Choose the inputs
 

@@ -26,6 +26,9 @@ Clips run 2 to 45 seconds at 480p, 720p or 1080p. The Prime tier is faster, cost
 
 ## Common questions
 
+**I set the key, but the agent says it is missing.**
+An app sees only the variables that existed when it started. On Windows the script also reads the saved user variable, so a new key works at once. On a Mac or Linux, restart the app or terminal.
+
 **What does a clip cost?**
 On 2026-12-23, five seconds cost $0.33 at 480p, $0.65 at 720p and $1.30 at 1080p. Reference clips are billed by their length on top, an edit costs twice the length of the source, and extending bills the source as well as the new footage.
 

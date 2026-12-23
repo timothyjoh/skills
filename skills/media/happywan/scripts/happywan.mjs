@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // HappyWan video generation through the Venice API: quote, queue, poll, save.
-// Node 18 or newer, no packages. The key comes from VENICE_API_KEY only.
+// Node 18 or newer, no packages. The key comes from the environment variable VENICE_API_KEY only.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
@@ -140,16 +140,28 @@ function describe(status, body) {
   return parts.join("\n");
 }
 
+// A process keeps the environment it started with, so an agent app that was already running
+// never sees a key added later. On Windows, read the stored user variable directly.
+function windowsUserKey() {
+  if (process.platform !== "win32") return undefined;
+  try {
+    const out = execFileSync("reg.exe", ["query", "HKCU\\Environment", "/v", "VENICE_API_KEY"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+    return out.match(/VENICE_API_KEY\s+REG_\w+\s+(\S+)/)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
 const isVideo = (res) => (res.headers.get("content-type") ?? "").startsWith("video/");
 const readJson = (res) => res.json().catch(() => ({}));
 
 export async function main(argv, deps = {}) {
-  const { fetch = globalThis.fetch, env = process.env, seconds = ffprobeSeconds, log = console.log, note = console.error,
+  const { fetch = globalThis.fetch, env = process.env, storedKey = windowsUserKey, seconds = ffprobeSeconds, log = console.log, note = console.error,
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = deps;
   const o = parseArgs(argv);
 
   const key = () => {
-    const value = env.VENICE_API_KEY?.trim();
+    const value = env.VENICE_API_KEY?.trim() || storedKey();
     if (!value) throw new Error("VENICE_API_KEY is not set. Create a key at https://venice.ai/settings/api and set it as an environment variable.");
     return value;
   };
