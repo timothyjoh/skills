@@ -11,7 +11,7 @@ Code draws shapes, icons, type, charts and simple 3D well. It cannot make a phot
 
 Work down this list and stop at the first engine that can do the job.
 
-1. **The user named a service or model.** Use it, if it is set up (below).
+1. **The user named a service or model.** Use it, if it is set up (below). For video with HappyWan or Venice, call the Skill tool with `happywan`.
 2. **Free and local:**
    - Still images: call the Skill tool with `moss-image` (Apple Silicon Mac; photoreal scenes, product shots, readable text in images, transparent cutouts, inpainting, restyling).
    - Voice: call the Skill tool with `narrate` (Kokoro voices with word timings) or `tts-voice` (a cloned or character voice).

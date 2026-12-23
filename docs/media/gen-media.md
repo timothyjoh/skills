@@ -6,7 +6,7 @@ The defining constraint is the order. Free and local first: [moss-image](./moss-
 
 ## When to reach for it
 
-The agent reaches for it when a design job needs a generated image or clip, when you ask to generate media with kie, poyo or fal, and when [landing-page](../design/landing-page.md), [social-images](./social-images.md) or [product-demo](./product-demo.md) hand it a request. You can also type `/gen-media`.
+The agent reaches for it when a design job needs a generated image or clip, when you ask to generate media with kie, poyo or fal, and when [landing-page](../design/landing-page.md), [social-images](./social-images.md) or [product-demo](./product-demo.md) hand it a request. You can also type `/gen-media`. When you name HappyWan or Venice for a video, it hands over to [happywan](./happywan.md).
 
 ## Prerequisites
 
