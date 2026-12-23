@@ -29,7 +29,8 @@
     "test:voice-kit": "node --test skills/media/voice-kit/scripts/tests/*.test.mjs",
     "test:tts-voice": "python3 -I -m unittest discover -s skills/media/tts-voice/scripts/tests -p 'test_*.py'",
     "test:inworld-tts": "python3 -I -m unittest discover -s skills/media/inworld-tts/scripts/tests -p 'test_*.py'",
-    "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'"
+    "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'",
+    "test:explainer-video": "node --test skills/media/explainer-video/scripts/tests/*.test.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",

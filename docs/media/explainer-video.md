@@ -8,11 +8,15 @@ The defining constraint: no image model, video model, stock art or footage. The 
 
 The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 22 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
 
-For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks, use `threejs-3d-styles`. To run several third-party video skills on one brief and compare them, use `video-lineup`.
+For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks, use `threejs-3d-styles`. For a video in Rust with no script or narration step, use [fframes-video](./fframes-video.md) on its own. To run several third-party video skills on one brief and compare them, use `video-lineup`.
 
 ## Prerequisites
 
 Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`, and the [narrate](./narrate.md) skill installed beside this one, which makes the voice and word timings. Each project installs about 1 GB of packages. After each finished render the agent offers to delete them (recommended) and reinstalls them with `npm install` when you ask for a change. The first narration sets up narrate's shared cache under `~/.cache/narrate` (about 700 MB: its packages, the Kokoro voice, and whisper.cpp with a small model); building whisper needs a C compiler, and without one the word timings are estimated instead.
+
+## Two engines
+
+Remotion is the default. Ask for the explainer "with fframes" to build it in Rust with [fframes](https://github.com/dmtrKovalenko/fframes) instead: the script, shot list, styles and narration stay the same, the [fframes-video](./fframes-video.md) skill builds one Rust crate per style, and you get fframes's live preview window, where you comment on a frame by right-clicking it. That route needs Rust and fframes's system libraries, has no side-by-side comparison, and does not synthesise music: it uses the voice alone or music you supply.
 
 ## The styles
 

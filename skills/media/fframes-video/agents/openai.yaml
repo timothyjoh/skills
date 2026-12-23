@@ -1,0 +1,3 @@
+interface:
+  display_name: "fframes Video"
+  short_description: "Programmatic videos in Rust with fframes: preview, review, render"

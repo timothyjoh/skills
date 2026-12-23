@@ -1,11 +1,13 @@
 ---
 name: explainer-video
-description: Make short animated explainer videos built entirely in code with Remotion and three.js, in one or more of 22 visual styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
+description: Make short animated explainer videos built entirely in code with Remotion and three.js (or fframes in Rust on request), in one or more of 22 visual styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, an explainer built with fframes, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
 ---
 
 # Explainer Video
 
 Make a narrated, captioned explainer in which every frame is computed by code: SVG, canvas, shaders and three.js scenes inside a Remotion project. No image model, video model, stock art or footage. One script and one narration drive every style, so several styles can be built from the same story and compared side by side.
+
+The steps below build with Remotion. When the user asks for [fframes](https://github.com/dmtrKovalenko/fframes) (video from Rust, with a live preview window), steps 1 and 4 stay the same and [references/fframes.md](references/fframes.md) says what changes in the others; it hands the build to the **fframes-video** skill beside this one.
 
 ## Inputs
 
@@ -16,6 +18,7 @@ Make a narrated, captioned explainer in which every frame is computed by code: S
 | Aspect ratio | ask with the styles; 9:16 for a "short" or "reel", 16:9 for a "video" or "explainer for YouTube"; any W:H works (1:1, 4:5, 21:9) |
 | Length | short: 40 to 55 words, under 20 s |
 | Narration | on, voice `af_heart`; `--silent` for a style piece with music only |
+| Engine | Remotion; fframes (Rust) when the user names fframes or Rust: follow [references/fframes.md](references/fframes.md) |
 | Project folder | the one the user names, else `<topic-slug>-explainer` under the user's projects folder (`~/wrk` for this user; a bare `./` can be a temp dir) |
 
 ## 1. Pick styles
@@ -106,3 +109,4 @@ After every finished render (the first one and every re-render after a change), 
 | [references/kit.md](references/kit.md) | Before the first scene: project layout, timeline, motion, captions, canvas, shaders, 3D, known problems |
 | [references/techniques.md](references/techniques.md) | The sections a style file links: how each look is built in code |
 | [references/audio.md](references/audio.md) | Writing a score: instruments, kits, effects, mix |
+| [references/fframes.md](references/fframes.md) | The user asked for fframes: what changes from scaffold to render |
