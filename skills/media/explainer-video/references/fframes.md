@@ -46,7 +46,7 @@ Then, before the first build:
 - Add `"captions"` to the `fframes` features in the crate's `Cargo.toml`; the `Captions` component is behind it.
 - Put the style's fonts in `media/` (the template ships only DM Sans). Google Fonts files come from `https://raw.githubusercontent.com/google/fonts/main/ofl/<family>/<File>.ttf`, for example `ofl/poppins/Poppins-ExtraBold.ttf`. Refer to them by family name and numeric weight (`font-family="Poppins" font-weight="800"`).
 
-Map the aspect ratio to `--format`: 9:16 is `portrait`, 16:9 is `landscape`, 1:1 is `square`. Other ratios (4:5, 21:9): scaffold the nearest format, then set `WIDTH` and `HEIGHT` on the `Video` impl (keep the short side 1080 px). The `multi-scene` template accepts only `landscape` and `uhd`; on other formats, start from `single-scene` and add scenes in code. Start `cargo build --release` in each crate straight away: the first build compiles for several minutes and `target/` grows to a few GB.
+Map the aspect ratio to `--format`: 9:16 is `portrait`, 16:9 is `landscape`, 1:1 is `square`. Other ratios (4:5, 21:9): scaffold the nearest format, then set `WIDTH` and `HEIGHT` on the `Video` impl (keep the short side 1080 px). The `multi-scene` template accepts only `landscape` and `uhd`; on other formats, start from `single-scene` and add scenes in code. Start `cargo build --release` in each crate straight away: with the crates already downloaded, a clean release build took 25 to 31 seconds on an M5 Pro, and the first build on a machine also downloads the crates. Each `target/` grows to about 2 GB.
 
 ## Narrate
 
@@ -61,7 +61,7 @@ Add `--silent` to the narrate call for a film with no voice. `EXPLAINER_NARRATE`
 
 ## Build
 
-- Read `styles/<id>.md` for the look, palette, motion, sound and its "Check the stills" list. Its links into [techniques.md](techniques.md) describe Remotion and React code: keep the idea and rebuild it with fframes's parts (`svgr!` SVG, `timeline!` and springs, `fframes::Shader` for SkSL or Shadertoy GLSL on the Skia backend, `fframes::three_d` for 3D). If fframes cannot draw part of the look, say so to the user before you build, as fframes-video requires.
+- Read `styles/<id>.md` for the look, palette, motion, sound and its "Check the stills" list. Its links into [techniques.md](techniques.md) describe Remotion and React code: keep the idea and rebuild it with fframes's parts (`svgr!` SVG, `timeline!` and springs, `fframes::Shader` for SkSL or Shadertoy GLSL on the Skia backend, `fframes::three_d` for 3D). For a 3D style, add `"3d"` and `"wgpu"` to the `fframes` features and draw repeated parts as instances, one set per part type. For stop motion, round the time down to the exposure clock (12 a second) before anything reads it. A raymarched scene works as one full-screen SkSL shader, with the animated values (camera, moving parts, glow) computed in Rust from the word times and passed in as uniforms; it was the slowest of four films to render (18 seconds for 20 seconds of film, against 1 to 3 seconds). If fframes cannot draw part of the look, say so to the user before you build, as fframes-video requires.
 - Read `<project>/narration/beats.json` and `words.json`, and write the beat starts and the times of the key words from `shots.md` as named Rust constants (`const DOUBLED: f64 = 4.82; // "doubled", beat 3`). Write them by hand: fframes-video does not allow generated data tables.
 - Captions: one `Captions` component on the video, reading `narration.captions.json` ([captions.md](../../fframes-video/references/captions.md) in fframes-video). On a tall frame they live in the bottom quarter, and nothing that matters goes under them.
 - Voice: `AudioTrack::new("narration.wav", Second(0.)..Eof).voice()`.
@@ -84,4 +84,4 @@ There is no `compare.mp4` or `compare.html` on this route; with several styles, 
 
 ## Free the space
 
-After a finished render, measure each crate's `target/` with `du -sh` and ask, as in step 10, whether to delete it (`cargo clean` inside the crate, or `rm -rf <crate>/target`). Keep `src/`, `media/`, `Cargo.toml`, `Cargo.lock` and `out/`. The next change rebuilds `target/` in a few minutes.
+After a finished render, measure each crate's `target/` with `du -sh` and ask, as in step 10, whether to delete it (`cargo clean` inside the crate, or `rm -rf <crate>/target`). Keep `src/`, `media/`, `Cargo.toml`, `Cargo.lock` and `out/`. The next change rebuilds `target/` from scratch (25 to 31 seconds on an M5 Pro).

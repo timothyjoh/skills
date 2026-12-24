@@ -32,10 +32,10 @@
 
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
-| [toy-brick](toy-brick.md) | Glossy toy bricks in tabletop stop motion, macro lens | three.js | Remotion; fframes with `fframes::three_d` (untested) | How things are built, playful processes |
+| [toy-brick](toy-brick.md) | Glossy toy bricks in tabletop stop motion, macro lens | three.js | Remotion; fframes (tested) | How things are built, playful processes |
 | [pixel-diorama](pixel-diorama.md) | Pixel-art sprites stood up in a lit 3D miniature, tilt-shift | three.js | Remotion; fframes with `fframes::three_d` (untested) | Games, journeys, retro tech |
 | [neon-megacity](neon-megacity.md) | Rain-soaked neon city at night, reflections, teal and magenta | three.js | Remotion; fframes with `fframes::three_d` (untested) | Tech, cities, the future, cyber topics |
-| [raymarched-sci-fi](raymarched-sci-fi.md) | One-shader sci-fi world: canyon flight, ringed planet, film optics | Shader (SDF) | Remotion; fframes with a Shadertoy shader (untested) | Space, speed, epic openers |
+| [raymarched-sci-fi](raymarched-sci-fi.md) | One-shader sci-fi world: canyon flight, ringed planet, film optics | Shader (SDF) | Remotion; fframes (tested) | Space, speed, epic openers |
 | [holo-3d](holo-3d.md) | Holographic interfaces, glass and chrome, cyan and magenta light | three.js | Remotion; fframes with `fframes::three_d` (untested) | AI, tech, data, futures |
 | [map-desk](map-desk.md) | Documentary map table: pins, red string, taped photos, desk lamp | three.js | Remotion; fframes with `fframes::three_d` (untested) | Geography, investigations, history |
 
@@ -43,7 +43,7 @@
 
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
-| [mono-motion-graphics](mono-motion-graphics.md) | Black, white and one yellow: glowing counters, block figures, app panels | SVG | Remotion; fframes (untested) | Tech claims, numbers, phone-first shorts |
+| [mono-motion-graphics](mono-motion-graphics.md) | Black, white and one yellow: glowing counters, block figures, app panels | SVG | Remotion; fframes (tested) | Tech claims, numbers, phone-first shorts |
 | [data-3d](data-3d.md) | 3D data journalism: instanced figures, column maps, bars, node graphs | three.js | Remotion; fframes with `fframes::three_d` (untested) | Statistics, studies, "the numbers say" |
 
 ## Choosing

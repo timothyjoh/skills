@@ -10,7 +10,7 @@ The agent reaches for it when you ask for an fframes video, a motion graphic or 
 
 ## Prerequisites
 
-Rust from rustup, plus the system libraries fframes's ffmpeg is built with (on macOS, `pkg-config`, `ffmpeg`, `x264`, `x265`, `opus`, `nasm` and `ninja` from Homebrew). The first build of a project compiles for several minutes and its `target/` folder takes a few GB. On Windows it needs a prebuilt FFmpeg 9 shared build and LLVM.
+Rust from rustup, plus the system libraries fframes's ffmpeg is built with (on macOS, `pkg-config`, `ffmpeg`, `x264`, `x265`, `opus`, `nasm` and `ninja` from Homebrew). A project's first build takes about half a minute on an M5 Pro once the crates are downloaded, and its `target/` folder takes about 2 GB. On Windows it needs a prebuilt FFmpeg 9 shared build and LLVM.
 
 ## The review loop
 
