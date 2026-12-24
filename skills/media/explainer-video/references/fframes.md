@@ -16,7 +16,7 @@ The **fframes-video** skill beside this one is the guide for the build. Call the
 | 6. Build | `Scene.tsx` per style | the crate's Rust, per fframes-video |
 | 7. Stills | `tools/render.mjs --stills` | `F strip` and `F frame` at beat times |
 | 8. Render | `tools/render.mjs` | `F render -o <project>/out/<id>.mp4` |
-| 10. Free the space | ask, then delete `node_modules` | delete each crate's `target/`, without asking |
+| 10. Free the space | delete `node_modules` | delete each crate's `target/` |
 
 ## Layout
 
