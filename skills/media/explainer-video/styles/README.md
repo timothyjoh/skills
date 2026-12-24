@@ -35,7 +35,7 @@
 | [toy-brick](toy-brick.md) | Glossy toy bricks in tabletop stop motion, macro lens | three.js | Remotion; fframes (tested) | How things are built, playful processes |
 | [pixel-diorama](pixel-diorama.md) | Pixel-art sprites stood up in a lit 3D miniature, tilt-shift | three.js | Remotion; fframes with `fframes::three_d` (untested) | Games, journeys, retro tech |
 | [neon-megacity](neon-megacity.md) | Rain-soaked neon city at night, reflections, teal and magenta | three.js | Remotion; fframes with `fframes::three_d` (untested) | Tech, cities, the future, cyber topics |
-| [raymarched-sci-fi](raymarched-sci-fi.md) | One-shader sci-fi world: canyon flight, ringed planet, film optics | Shader (SDF) | Remotion; fframes (tested) | Space, speed, epic openers |
+| [raymarched-sci-fi](raymarched-sci-fi.md) | One-shader sci-fi world built around the subject: teal shadow, orange light, glowing seams, one take | Shader (SDF) | Remotion; fframes (tested) | A hero object or machine, how-to steps, space and speed |
 | [holo-3d](holo-3d.md) | Holographic interfaces, glass and chrome, cyan and magenta light | three.js | Remotion; fframes with `fframes::three_d` (untested) | AI, tech, data, futures |
 | [map-desk](map-desk.md) | Documentary map table: pins, red string, taped photos, desk lamp | three.js | Remotion; fframes with `fframes::three_d` (untested) | Geography, investigations, history |
 
@@ -47,6 +47,8 @@
 | [data-3d](data-3d.md) | 3D data journalism: instanced figures, column maps, bars, node graphs | three.js | Remotion; fframes with `fframes::three_d` (untested) | Statistics, studies, "the numbers say" |
 
 ## Choosing
+
+A style file fixes the look: materials, light, palette, motion and type. The places and characters it names are examples. Set every film in the world of its own topic, and leave out any prop from a style file that the topic does not explain.
 
 - Numbers and claims: mono-motion-graphics, data-3d, flat-vector-science.
 - History and place: woodblock-print, ink-scroll, map-desk, watercolour, cartoon-3d.

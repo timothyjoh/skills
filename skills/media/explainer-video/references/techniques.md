@@ -56,7 +56,7 @@ Hundreds or thousands of the same object with `THREE.InstancedMesh`, one matrix 
 
 ## Raymarching signed-distance fields
 
-The whole world is one fragment shader in a `ShaderPass`: a distance function for terrain, arches, a ship, a planet with rings, combined with smooth min; march a ray per pixel, shade with normals from the distance gradient, fog by distance, glow from emissive seams. Raymarch at half resolution if slow. Camera path, banking and reveal are uniforms driven by the frame. Effects (bloom, streaks, god rays, aberration, grain, letterbox) go in the same shader or a second pass. Style: raymarched-sci-fi.
+The whole world is one fragment shader in a `ShaderPass`: a distance function for the subject, the place it lives in and whatever acts on it, combined with smooth min; march a ray per pixel, shade with normals from the distance gradient, fog by distance, glow from emissive seams. Raymarch at half resolution if slow. Camera path, banking and reveal are uniforms driven by the frame. Effects (bloom, streaks, god rays, aberration, grain, letterbox) go in the same shader or a second pass. Style: raymarched-sci-fi.
 
 ## Sprites in a 3D diorama
 

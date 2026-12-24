@@ -89,6 +89,8 @@ Give the film paths, the comparison paths when there are several styles, the scr
 
 ## 10. Free the space
 
+On the fframes route, delete each crate's `target/` after its render without asking ([references/fframes.md](references/fframes.md)). The rest of this step is for Remotion.
+
 After every finished render (the first one and every re-render after a change), measure `<project>/node_modules` with `du -sh` and ask with `AskUserQuestion` whether to delete it. Make "Delete node_modules (Recommended)" the first option and "Keep it" the second, and put the measured size and the reinstall command in the question. On "delete", run `rm -rf <project>/node_modules` and nothing else: keep `package-lock.json`, `src/`, `public/`, `scores/`, `out/` and the shared caches under `~/.cache/explainer-video`. Say how much space came back.
 
 ## Changes and reuse

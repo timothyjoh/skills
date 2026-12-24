@@ -16,7 +16,7 @@ The **fframes-video** skill beside this one is the guide for the build. Call the
 | 6. Build | `Scene.tsx` per style | the crate's Rust, per fframes-video |
 | 7. Stills | `tools/render.mjs --stills` | `F strip` and `F frame` at beat times |
 | 8. Render | `tools/render.mjs` | `F render -o <project>/out/<id>.mp4` |
-| 10. Free the space | `node_modules` | each crate's `target/` |
+| 10. Free the space | ask, then delete `node_modules` | delete each crate's `target/`, without asking |
 
 ## Layout
 
@@ -84,4 +84,4 @@ There is no `compare.mp4` or `compare.html` on this route; with several styles, 
 
 ## Free the space
 
-After a finished render, measure each crate's `target/` with `du -sh` and ask, as in step 10, whether to delete it (`cargo clean` inside the crate, or `rm -rf <crate>/target`). Keep `src/`, `media/`, `Cargo.toml`, `Cargo.lock` and `out/`. The next change rebuilds `target/` from scratch (25 to 31 seconds on an M5 Pro).
+Delete each crate's `target/` as soon as its film is rendered and checked, without asking: run `cargo clean` inside the crate. It holds only build output, grows to about 2 GB, and comes back with the next build (25 to 31 seconds on an M5 Pro). With several styles, clean each crate when its film is done, before you start the next. Keep `src/`, `media/`, `Cargo.toml`, `Cargo.lock` and `out/`. Say in the report how much space came back.
