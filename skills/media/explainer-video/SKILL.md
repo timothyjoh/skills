@@ -25,8 +25,8 @@ The steps below build with Remotion. When the user asks for [fframes](https://gi
 
 If the user named styles, map each to an id in [styles/README.md](styles/README.md) (they may use the display name). Otherwise read that catalogue, choose two to four that suit the topic (its "Choosing" list helps; mix rows for a useful comparison), and ask the user to pick one or more:
 
-- With an ask-the-user tool (Claude Code `AskUserQuestion`): one multi-select question with your recommended styles as options (up to four, each with its one-line look), and say in the question that any other id from the catalogue can be typed in. When the aspect ratio is not given, ask it in the same call (9:16, 16:9, 1:1).
-- Without one: post the catalogue's ids and looks as a numbered list, recommend two to four, ask for numbers or ids and the aspect ratio, and stop until the user answers.
+- With an ask-the-user tool (Claude Code `AskUserQuestion`): one multi-select question with your recommended styles as options (up to four, each with its one-line look and its "Renders in" engine from the catalogue), and say in the question that any other id from the catalogue can be typed in. When the aspect ratio is not given, ask it in the same call (9:16, 16:9, 1:1).
+- Without one: post the catalogue's ids, looks and "Renders in" engines as a numbered list, recommend two to four, ask for numbers or ids and the aspect ratio, and stop until the user answers.
 
 One style makes one film. Two or more make one film per style plus a side-by-side comparison.
 

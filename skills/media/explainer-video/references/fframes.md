@@ -39,6 +39,13 @@ cargo fframes new <id> --dir <project>/fframes/<id> --format portrait --fps 30 -
 
 The crate name is the style id (lowercase letters, digits, `-` and `_`); `--dir` puts the crate inside the project.
 
+`cargo-fframes` 1.5.0 does not compile on Rust 1.97 (`map_or_default` is unstable there); it builds on 1.100. If `cargo install` fails with E0658, run `rustup update stable` and install again.
+
+Then, before the first build:
+
+- Add `"captions"` to the `fframes` features in the crate's `Cargo.toml`; the `Captions` component is behind it.
+- Put the style's fonts in `media/` (the template ships only DM Sans). Google Fonts files come from `https://raw.githubusercontent.com/google/fonts/main/ofl/<family>/<File>.ttf`, for example `ofl/poppins/Poppins-ExtraBold.ttf`. Refer to them by family name and numeric weight (`font-family="Poppins" font-weight="800"`).
+
 Map the aspect ratio to `--format`: 9:16 is `portrait`, 16:9 is `landscape`, 1:1 is `square`. Other ratios (4:5, 21:9): scaffold the nearest format, then set `WIDTH` and `HEIGHT` on the `Video` impl (keep the short side 1080 px). The `multi-scene` template accepts only `landscape` and `uhd`; on other formats, start from `single-scene` and add scenes in code. Start `cargo build --release` in each crate straight away: the first build compiles for several minutes and `target/` grows to a few GB.
 
 ## Narrate
@@ -58,7 +65,7 @@ Add `--silent` to the narrate call for a film with no voice. `EXPLAINER_NARRATE`
 - Read `<project>/narration/beats.json` and `words.json`, and write the beat starts and the times of the key words from `shots.md` as named Rust constants (`const DOUBLED: f64 = 4.82; // "doubled", beat 3`). Write them by hand: fframes-video does not allow generated data tables.
 - Captions: one `Captions` component on the video, reading `narration.captions.json` ([captions.md](../../fframes-video/references/captions.md) in fframes-video). On a tall frame they live in the bottom quarter, and nothing that matters goes under them.
 - Voice: `AudioTrack::new("narration.wav", Second(0.)..Eof).voice()`.
-- Music and effects: `tools/synth.mjs` belongs to the Remotion project and does not run here. Use music or effect files the user supplies, placed through the audio map with `duck_under_voice()`, or ship the voice alone and say so in the report.
+- Music and effects: `tools/synth.mjs` belongs to the Remotion project and does not run here. Use music or effect files the user supplies, placed through the audio map with `duck_under_voice()`. Without them, fframes-video's audio reference allows placeholder tones made with `ffmpeg -f lavfi -i sine=...` (a short high sine for a pop, a low one for a clunk), timed to the same word constants as the picture; say in the report that they are placeholders.
 
 ## Check and render
 
