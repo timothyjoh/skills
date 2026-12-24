@@ -1,3 +1,17 @@
+# cake-problem skill (2026-12-23)
+
+Study of interviewcake.com question pages (stock-price, merging-ranges, cake-thief, reverse-words, find-rotation-point) done in Ardia; notes in this session's scratchpad.
+
+- [x] Engine: two decks (gotchas, breakdown) plus forks with back-up; pure state machine, testable in Node
+- [x] Builder: problem.md to one self-contained HTML page; validates sections, ids, targets, concepts, reachability
+- [x] Tests for builder and engine (`npm run test:cake-problem`)
+- [x] Worked example of our own (not Interview Cake content), solution verified by running it
+- [x] SKILL.md, references (format, writing the cards), agents/openai.yaml
+- [x] Walk the example page in the browser: both decks, each fork, back-up, both endings
+- [x] README (top and writing bucket), plugin.json, docs page, changeset, `npm run validate` (fails only on the existing CLAUDE.md-at-root warning, same as main)
+- [x] Fresh Sonnet run on a new problem (deploy lookup, binary search): built clean, check passed; its five unclear spots fixed (code from page, gotcha rule, card-ending exemptions, map location, choice order)
+- [ ] Tim: decide on an in-page code editor with Run and test cases (Interview Cake has one; v1 leaves it out)
+
 # graphic-novel skill set (plan, 2026-12-10)
 
 Skills: graphic-novel (user-invoked orchestrator), screenplay, casting, character-sheet (extend), storytime (extend: per-character engine, timeline.json, per-chapter render), story-panels, story-player, story-video. Shared story folder; stable line IDs (L0001) link screenplay, audio timeline and panels.

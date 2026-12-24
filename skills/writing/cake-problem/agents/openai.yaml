@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cake Problem"
+  short_description: "Turn a problem into a step-by-step reveal page"

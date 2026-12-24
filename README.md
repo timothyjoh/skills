@@ -79,7 +79,7 @@ Turning sources into knowledge an agent can work with.
 
 ### Writing
 
-Explaining things: to a reader who is lost, to one who needs a picture, or to one who needs a reason to care.
+Explaining things: to a reader who is lost, to one who needs a picture, to one who needs a reason to care, or to one who should work out the answer step by step.
 
 **Model-invoked**
 
@@ -88,6 +88,7 @@ Explaining things: to a reader who is lost, to one who needs a picture, or to on
 - **[wat](./skills/writing/wat/SKILL.md)**: Re-explain the previous answer with one picture and plain words. Fires on a bare "wat", on "ELI5", or when the reader says they are lost. Docs: [wat](./docs/writing/wat.md).
 - **[jira-writing](./skills/writing/jira-writing/SKILL.md)**: Write or rewrite a Jira card body for a bug, story or task under a per-section word budget: one visual, path-and-symbol references, a typed Contract block when a shape changes, and QA steps a tester can run alone. Depends on `show-me` and `asd-ste100`. Docs: [jira-writing](./docs/writing/jira-writing.md).
 - **[story-coach](./skills/writing/story-coach/SKILL.md)**: Coach a piece that has to make a reader care (an executive-team topic introduction, a blog post, a talk) before the draft exists, then edit the draft against ten ordered storytelling checks. Never invents the anecdotes; techniques distilled from David Perell on the Sweat Equity podcast. Docs: [story-coach](./docs/writing/story-coach.md).
+- **[cake-problem](./skills/writing/cake-problem/SKILL.md)**: Turn a problem (a coding question, a bug, a query, an incident) into one HTML page that reveals the way to the answer a step at a time: "I have an answer" opens gotchas that check the reader's answer, "I need a hint" opens the next breakdown card, and forks let the reader follow an approach to a dead end and back up. A Node builder checks the Markdown source and writes a page that opens from a file. Docs: [cake-problem](./docs/writing/cake-problem.md).
 - **[screenplay](./skills/writing/screenplay/SKILL.md)**: Adapt a story, article, blog post or transcript into a screenplay stored as `story.json`, then build a Fountain screenplay, a tagged script for `storytime` and chapters of about five minutes. Every spoken line carries a stable ID, an emotion and an intensity (which set Chatterbox's voice reference and exaggeration); real people speak only their quoted words. Needs Node 20 or newer. Docs: [screenplay](./docs/writing/screenplay.md).
 
 ### Design

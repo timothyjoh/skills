@@ -1,0 +1,96 @@
+:root {
+  --bg: #fbfaf7;
+  --ink: #1d1d1b;
+  --muted: #6b6860;
+  --line: #e4e0d6;
+  --card: #ffffff;
+  --accent: #b4412f;
+  --accent-ink: #ffffff;
+  --gotcha: #a86a00;
+  --dead: #8a8478;
+  --code-bg: #f2efe8;
+  --flash: #fff3c4;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614;
+    --ink: #ecebe6;
+    --muted: #a19d93;
+    --line: #34322d;
+    --card: #201f1c;
+    --accent: #e0745f;
+    --accent-ink: #1a1a18;
+    --gotcha: #e2a84a;
+    --dead: #8f897d;
+    --code-bg: #2a2925;
+    --flash: #3a3420;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.25rem 0; }
+header { position: relative; margin-bottom: 1.5rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; }
+.subtitle { color: var(--muted); margin: 0; }
+h2 {
+  font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem;
+}
+h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+p { margin: .6rem 0; }
+a { color: var(--accent); }
+code { font: .88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code-bg); padding: .1em .3em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: .85rem; }
+blockquote { margin: .8rem 0; padding: .1rem 1rem; border-left: 3px solid var(--line); color: var(--muted); }
+table { border-collapse: collapse; margin: .8rem 0; }
+td, th { border: 1px solid var(--line); padding: .3rem .6rem; text-align: left; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .4rem 1.1rem; margin: .8rem 0; }
+.card.gotcha { border-left: 4px solid var(--gotcha); }
+.card.current { border-color: var(--accent); }
+.card.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: var(--flash); } to { background: var(--card); } }
+.card.abandoned { padding: .3rem 1.1rem; color: var(--dead); border-style: dashed; }
+.card.abandoned > :not(.card-toggle) { display: none; }
+.card.abandoned.open > :not(.card-toggle) { display: block; }
+.card-toggle {
+  all: unset; cursor: pointer; display: block; width: 100%; font-size: .9rem; color: var(--dead);
+}
+.card-toggle::before { content: "\21A9\FE0E  "; }
+.card-toggle:focus-visible { outline: 2px solid var(--accent); }
+.concept {
+  font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.concept-mark { font-size: .8em; margin-left: .1em; }
+.concept-body {
+  margin: .6rem 0 1rem; padding: .5rem 1rem; border-radius: 8px;
+  background: var(--code-bg); font-size: .95rem;
+}
+.concept-title { font-weight: 600; margin-top: .3rem; }
+.controls {
+  position: sticky; bottom: 0; margin-top: 2rem; padding: 1rem 0 1.25rem;
+  background: linear-gradient(to bottom, transparent, var(--bg) 1.2rem);
+}
+.prompt { font-weight: 600; margin: 0 0 .6rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn {
+  font: inherit; font-size: .95rem; cursor: pointer; border-radius: 999px; padding: .5rem 1.1rem;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-answer { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-choice { border-style: dashed; }
+.btn.tried { color: var(--dead); text-decoration: line-through; }
+.reset { position: absolute; top: .4rem; right: 0; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+details summary { cursor: pointer; color: var(--muted); }
+.end-section { margin-bottom: 1rem; }
+body:not(.js) .controls { display: none; }
+@media (max-width: 520px) { body { font-size: 16px; } h1 { font-size: 1.6rem; } }
