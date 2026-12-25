@@ -1,6 +1,6 @@
 # The fframes engine
 
-Use this route when the user asks for fframes (or a Rust build) instead of Remotion. [fframes](https://github.com/dmtrKovalenko/fframes) renders video from Rust: every frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, and an audio mixer. The script, shot list, styles and narration are the same as on the Remotion route; only the build, the stills and the render change.
+Use this route for the styles whose catalogue row says fframes, and for any style when the user names fframes or Rust. [fframes](https://github.com/dmtrKovalenko/fframes) renders video from Rust: every frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, and an audio mixer. The script, shot list, styles and narration are the same as on the Remotion route; only the build, the stills and the render change.
 
 The **fframes-video** skill beside this one is the guide for the build. Call the Skill tool with `fframes-video` before step 6 and follow its rules (plan the motion first, no slop, keep every creative edit inside the crate, no FFmpeg or custom scripts to compose the video). Where it and this file disagree about the build, follow fframes-video.
 
@@ -20,12 +20,13 @@ The **fframes-video** skill beside this one is the guide for the build. Call the
 
 ## Layout
 
-One explainer project folder holds the shared story and one crate per style:
+The project layout is the shared one in `SKILL.md` step 3. The parts this route uses:
 
 ```
 <project>/
   script.json  shots.md  sources (as step 4 writes them)
   narration/              narrate's output: narration.wav, words.json, beats.json, captions.json
+                          (.cache/narration/ instead when the project also has a Remotion style)
   fframes/<id>/           one fframes crate per style (its media/ holds the voice and captions)
   out/<id>.mp4
 ```
@@ -65,7 +66,13 @@ Add `--silent` to the narrate call for a film with no voice. `EXPLAINER_NARRATE`
 - Read `<project>/narration/beats.json` and `words.json`, and write the beat starts and the times of the key words from `shots.md` as named Rust constants (`const DOUBLED: f64 = 4.82; // "doubled", beat 3`). Write them by hand: fframes-video does not allow generated data tables.
 - Captions: one `Captions` component on the video, reading `narration.captions.json` ([captions.md](../../fframes-video/references/captions.md) in fframes-video). On a tall frame they live in the bottom quarter, and nothing that matters goes under them.
 - Voice: `AudioTrack::new("narration.wav", Second(0.)..Eof).voice()`.
-- Music and effects: `tools/synth.mjs` belongs to the Remotion project and does not run here. Use music or effect files the user supplies, placed through the audio map with `duck_under_voice()`. Without them, fframes-video's audio reference allows placeholder tones made with `ffmpeg -f lavfi -i sine=...` (a short high sine for a pop, a low one for a clunk), timed to the same word constants as the picture; say in the report that they are placeholders.
+- Music and effects: write the score as [audio.md](audio.md) describes and make one finished track:
+
+  ```bash
+  node <skill>/template/tools/synth.mjs --narration <project>/narration --score <project>/scores/<id>.json --out <project>/fframes/<id>/media/bed.wav
+  ```
+
+  Play it beside the voice with `AudioTrack::new("bed.wav", Second(0.)..Eof).gain_db(-3.)` and no `duck_under_voice()`: it is already at its level and quieter while a word is spoken. The 3 dB is measured: fframes 1.5.0 plays a stereo file from the embedded `media/` folder that much louder than the file. For music the user supplies, use the audio map with `duck_under_voice()`.
 
 ## Check and render
 
@@ -80,7 +87,7 @@ F render -o <project>/out/<id>.mp4
 
 Check the stills against the same list as step 7: the style file's "Check the stills", the event of each beat, and legibility. Offer `F preview --json` for the first cut, as fframes-video says, when the user is at the machine. Verify the render with `ffprobe`: its duration matches the narration's `seconds` and it has an audio stream.
 
-There is no `compare.mp4` or `compare.html` on this route; with several styles, report each film's path.
+With several styles, make the side-by-side comparison with `compare.mjs`, as `SKILL.md` step 8 shows.
 
 ## Free the space
 

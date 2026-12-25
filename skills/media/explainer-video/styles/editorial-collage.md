@@ -4,7 +4,8 @@ A documentary explainer made of torn paper, halftone photo cutouts and risograph
 
 | | |
 |---|---|
-| Engine | Canvas + shader: `makeLayer` plates and pieces into one `ShaderPass` |
+| Renders in | Remotion |
+| Drawn with | Canvas + shader: `makeLayer` plates and pieces into one `ShaderPass` |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Documentary, politics, economics, history with evidence, "the record shows" stories |
 | Less good for | Playful or cosy topics, colour-coded data with many series |

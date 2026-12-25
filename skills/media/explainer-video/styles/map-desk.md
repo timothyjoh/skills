@@ -4,7 +4,8 @@ A documentary investigation shot from above on a vintage map table: parchment ma
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + `FilmPass`, canvas textures for every paper, HTML label layer above |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, canvas textures for every paper, HTML label layer above |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Geography, investigations, history, migrations and routes, "where did it start" stories |
 | Less good for | Abstract tech, the future, fast action |

@@ -4,7 +4,15 @@
 //   node tools/synth.mjs --style <id>                 # reads scores/<id>.json
 //   node tools/synth.mjs --style <id> --score my.json
 //
-// Writes public/audio/<id>/music.wav and sfx.wav (48 kHz stereo) and marks them in
+// Without a Remotion project (fframes, HyperFrames), give the narration folder and an output file:
+//
+//   node synth.mjs --narration <narrate --out dir> --score <id>.json --out <media folder>/bed.wav
+//
+// That writes one finished track: music and effects already at their levels under the voice and
+// ducked while a word is spoken. Play it at full volume beside the narration. --music-db,
+// --duck-db and --sfx-db change the levels (defaults -20, -4, -6).
+//
+// In a Remotion project it writes public/audio/<id>/music.wav and sfx.wav (48 kHz stereo) and marks them in
 // src/data/project.json so the Soundtrack plays them. Both are peak-normalised; the mix
 // levels (music about 20 dB under the voice) live in project.json "mix".
 //
@@ -49,8 +57,10 @@ const opt = (n, d) => {
   return i >= 0 ? args[i + 1] : d;
 };
 const style = opt("style");
-if (!style) {
-  console.error("usage: synth.mjs --style <id> [--score scores/<id>.json]");
+const narration = opt("narration");
+const bedPath = opt("out");
+if (narration ? !bedPath || !opt("score") : !style) {
+  console.error("usage: synth.mjs --style <id> [--score scores/<id>.json]\n       synth.mjs --narration <dir> --score <file> --out <bed.wav> [--music-db -20] [--duck-db -4] [--sfx-db -6]");
   process.exit(2);
 }
 const scorePath = path.resolve(root, opt("score", `scores/${style}.json`));
@@ -60,11 +70,12 @@ if (!fs.existsSync(scorePath)) {
 }
 const score = JSON.parse(fs.readFileSync(scorePath, "utf8"));
 const projPath = path.join(root, "src/data/project.json");
-const proj = JSON.parse(fs.readFileSync(projPath, "utf8"));
-const words = JSON.parse(fs.readFileSync(path.join(root, "src/data/words.json"), "utf8"));
+const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+const proj = narration ? null : readJson(projPath);
+const words = readJson(narration ? path.join(narration, "words.json") : path.join(root, "src/data/words.json"));
 
 const SR = 48000;
-const DUR = proj.durationInFrames / proj.fps;
+const DUR = proj ? proj.durationInFrames / proj.fps : readJson(path.join(narration, "narration.json")).seconds;
 const N = Math.ceil(DUR * SR);
 const TAU = Math.PI * 2;
 const dbg = (d) => Math.pow(10, d / 20);
@@ -447,6 +458,32 @@ const writeWav = (file, b) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, out);
 };
+
+if (narration) {
+  // One track at the levels the Remotion Soundtrack uses, with 60 ms ramps on the duck.
+  const hasMusic = m && rmsNorm(music) > 0;
+  const hasSfx = fxCount && peakNorm(sfx) > 0;
+  if (!hasMusic && !hasSfx) {
+    console.error(`${scorePath} has no music and no effects`);
+    process.exit(2);
+  }
+  const musicGain = dbg(Number(opt("music-db", -20)));
+  const duck = dbg(Number(opt("duck-db", -4)));
+  const sfxGain = dbg(Number(opt("sfx-db", -6)));
+  const speaking = new Uint8Array(N);
+  for (const w of words) speaking.fill(1, Math.max(0, Math.round((w.start - 0.08) * SR)), Math.max(0, Math.round((w.end + 0.15) * SR)));
+  const bed = bus();
+  const step = 1 - Math.exp(-1 / (0.02 * SR));
+  let g = speaking[0] ? duck : 1;
+  for (let i = 0; i < N; i++) {
+    g += ((speaking[i] ? duck : 1) - g) * step;
+    for (let c = 0; c < 2; c++) bed[c][i] = (hasMusic ? music[c][i] * musicGain * g : 0) + (hasSfx ? sfx[c][i] * sfxGain : 0);
+  }
+  const file = path.resolve(root, bedPath);
+  writeWav(file, bed);
+  console.log(JSON.stringify({ seconds: +DUR.toFixed(2), music: !!hasMusic, sfx: fxCount, bed: file }, null, 2));
+  process.exit(0);
+}
 
 const dir = path.join(root, "public/audio", style);
 const flags = {};

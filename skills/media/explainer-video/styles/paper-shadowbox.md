@@ -4,7 +4,8 @@ A layered cut-paper diorama: flat paper layers stacked in depth, with real soft 
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + `FilmPass` |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + `FilmPass` |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [multiplane camera](../references/techniques.md#multiplane-camera), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Science "inside the thing" explainers, anatomy, how a machine or organism works, sea and forest worlds |
 | Less good for | Fast data comparisons, many numbers in one beat, gritty or urban topics |

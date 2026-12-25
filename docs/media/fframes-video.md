@@ -6,7 +6,7 @@ The defining constraint: the crate is the video. Every cut, caption, grade and a
 
 ## When to reach for it
 
-The agent reaches for it when you ask for an fframes video, a motion graphic or promo built in Rust, or a change to an existing fframes project. For a narrated explainer in one of the 22 styles, ask `explainer-video` for it "with fframes": that skill writes the script and the narration and hands the build to this one. With no engine named, `explainer-video` uses Remotion.
+The agent reaches for it when you ask for an fframes video, a motion graphic or promo built in Rust, or a change to an existing fframes project. For a narrated explainer in one of the 23 styles, use `explainer-video`; two of its styles build here, and any other does when you ask for it "with fframes": that skill writes the script and the narration and hands the build to this one. Its style catalogue says which engine each style uses.
 
 ## Prerequisites
 

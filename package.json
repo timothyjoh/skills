@@ -31,6 +31,7 @@
     "test:inworld-tts": "python3 -I -m unittest discover -s skills/media/inworld-tts/scripts/tests -p 'test_*.py'",
     "test:cake-problem": "node --test skills/writing/cake-problem/scripts/tests/*.test.mjs",
     "test:screenplay": "node --test skills/writing/screenplay/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/writing/screenplay/scripts/tests -p 'test_*.py'",
+    "test:narrate": "node --test skills/media/narrate/scripts/tests/*.test.mjs",
     "test:explainer-video": "node --test skills/media/explainer-video/scripts/tests/*.test.mjs"
   },
   "devDependencies": {

@@ -4,7 +4,8 @@ A painted feature-anime look: lush gouache skies with towering cumulus, warm gol
 
 | | |
 |---|---|
-| Engine | Canvas + shader: `makeLayer` layers composited in a `ShaderPass` |
+| Renders in | Remotion |
+| Drawn with | Canvas + shader: `makeLayer` layers composited in a `ShaderPass` |
 | Techniques | [paint medium shader](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [stroke engines](../references/techniques.md#stroke-engines), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [multiplane camera](../references/techniques.md#multiplane-camera), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion) |
 | Best for | Nostalgic and human stories, nature, seasons, journeys, a life or a place remembered |
 | Less good for | Hard data, comedy that needs snap, clinical or dark subjects |

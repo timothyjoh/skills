@@ -4,7 +4,8 @@ An atomic-age poster come to life: gouache flats and airbrushed gradients, round
 
 | | |
 |---|---|
-| Engine | SVG + shader: SVG path data drawn into canvas layers for a `ShaderPass`, with labels and panels in an SVG overlay |
+| Renders in | Remotion |
+| Drawn with | SVG + shader: SVG path data drawn into canvas layers for a `ShaderPass`, with labels and panels in an SVG overlay |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [multiplane camera](../references/techniques.md#multiplane-camera), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Space, inventions, transport, "the future that was", big optimistic claims |
 | Less good for | Grim or intimate stories, organic nature subjects |

@@ -4,7 +4,8 @@ A crude construction-paper cutout cartoon: flat bright shapes with rough scissor
 
 | | |
 |---|---|
-| Engine | Canvas + shader: `makeLayer` depth layers into one `ShaderPass` |
+| Renders in | Remotion |
+| Drawn with | Canvas + shader: `makeLayer` depth layers into one `ShaderPass` |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Comic history, absurd true stories, "you won't believe this" facts, crowds and armies |
 | Less good for | Subtle emotion, elegant or premium subjects, precise diagrams |

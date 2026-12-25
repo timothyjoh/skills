@@ -4,7 +4,8 @@ Chunky pixel-art sprites and tiles, drawn in code from one 32-colour palette, st
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + `FilmPass`, sprites drawn with `makeLayer` |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, sprites drawn with `makeLayer` |
 | Techniques | [sprites in a 3D diorama](../references/techniques.md#sprites-in-a-3d-diorama), [film pipeline](../references/techniques.md#the-film-pipeline), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion) |
 | Best for | Games, journeys and routes, retro tech, step-by-step stories with one hero |
 | Less good for | Precise data, photographic realism, long passages of on-screen text |

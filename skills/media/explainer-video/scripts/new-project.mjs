@@ -79,7 +79,7 @@ else {
     const from = path.join(templateDir, sub);
     for (const f of fs.readdirSync(from)) fs.copyFileSync(path.join(from, f), path.join(root, sub, f));
   }
-  for (const f of ["src/Root.tsx", "src/Compare.tsx", "src/index.ts", "remotion.config.ts"]) {
+  for (const f of ["src/Root.tsx", "src/index.ts", "remotion.config.ts"]) {
     fs.copyFileSync(path.join(templateDir, f), path.join(root, f));
   }
 }

@@ -4,7 +4,8 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 
 | | |
 |---|---|
-| Engine | SVG (React) |
+| Renders in | Remotion |
+| Drawn with | SVG (React) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Claims with numbers, tech and science explainers, "is this true?" stories, anything that needs to be legible on a phone |
 | Less good for | Warm, emotional or place-driven stories |

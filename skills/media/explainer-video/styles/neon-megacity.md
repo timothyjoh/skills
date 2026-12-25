@@ -4,7 +4,8 @@ A rain-soaked city at night: towers of lit rooms, signs in invented glyphs, wet 
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + a copied `FilmPass` with streaks and lens rain |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with streaks and lens rain |
 | Techniques | [city tricks](../references/techniques.md#city-tricks-interior-mapping-reflections-rain), [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Tech, cities, surveillance and privacy, the future, "how many people, devices, homes" numbers |
 | Less good for | Nature, history before electricity, bright cheerful topics |

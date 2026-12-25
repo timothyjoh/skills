@@ -4,7 +4,8 @@ Flat hand-drawn cartoon characters stood up on camera-facing cards inside a chun
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + a copied `FilmPass` with a depth-edge ink pass |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with a depth-edge ink pass |
 | Techniques | [billboards in a toon 3D world](../references/techniques.md#billboards-in-a-toon-3d-world), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Comic history, mysteries, accidental inventions, plans that went wrong, absurd true stories |
 | Less good for | Abstract ideas with no people or places, dense numbers, sombre topics |

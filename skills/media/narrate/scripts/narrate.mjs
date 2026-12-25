@@ -25,6 +25,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { showTimes } from "./show-times.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -296,11 +297,7 @@ lines.forEach((l, bi) => {
   const show = tokens(l.show ?? l.say);
   const heard = words.filter((w) => w.beat === bi);
   if (!heard.length) return;
-  // Map shown token k onto the heard word at the same relative position in the line.
-  const tokTimes = show.map((text, k) => {
-    const j = show.length === 1 ? 0 : Math.round((k * (heard.length - 1)) / (show.length - 1));
-    return { text, start: heard[j].start, end: heard[j].end };
-  });
+  const tokTimes = showTimes(show, heard);
   // Pages of up to maxWords, breaking early after punctuation.
   let page = [];
   const flush = () => {

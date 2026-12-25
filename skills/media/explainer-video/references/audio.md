@@ -13,13 +13,15 @@ All music and effects are synthesised in code by `tools/synth.mjs` from one scor
 
 ## Mix
 
+This section is for Remotion projects. For fframes and HyperFrames, `synth.mjs` writes one finished track at the same levels ([below](#score-file)); `--music-db`, `--duck-db` and `--sfx-db` change them.
+
 Voice and music are both levelled to RMS -18 dBFS when written. `src/data/project.json` sets the mix:
 
 ```json
 "mix": { "musicDb": -20, "duckDb": -4, "sfxDb": -6 }
 ```
 
-Music sits 20 dB under the voice and ducks a further 4 dB while a word is spoken; effects sit 6 dB under the voice. Silent films (no narration) can raise music to about -6.
+Music sits 20 dB under the voice and ducks a further 4 dB while a word is spoken; effects sit 6 dB under the voice. Films with no narration can raise music to about -6.
 
 ## Score file
 
@@ -50,7 +52,19 @@ Music sits 20 dB under the voice and ducks a further 4 dB while a word is spoken
 - An effect is placed by `word` (with optional `beat` and `nth`, the same lookup the scenes use), or by `at` in seconds. `offset` nudges it; `every`/`from`/`to` repeats it; `dur` sets the length of ambiences; `db` and `pan` set level and position.
 - `seed` makes the melody repeatable; change it to hear another tune.
 
-Run `node tools/synth.mjs --style <id>` after narration (effects need `words.json`). Re-run after any change to the score or the narration.
+Run it after narration, because effects need `words.json`. In a Remotion project:
+
+```bash
+node tools/synth.mjs --style <id>
+```
+
+For fframes or HyperFrames, from any folder:
+
+```bash
+node <skill>/template/tools/synth.mjs --narration <narration folder> --score <project>/scores/<id>.json --out <media folder>/bed.wav
+```
+
+Re-run after any change to the score or the narration.
 
 ## Instruments, parts and kits
 

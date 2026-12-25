@@ -4,7 +4,8 @@ Loose wet-on-wet watercolour on cold-press paper: soft bleeding washes, pigment 
 
 | | |
 |---|---|
-| Engine | Canvas + shader: `makeLayer` pigment masks into one `ShaderPass` |
+| Renders in | Remotion |
+| Drawn with | Canvas + shader: `makeLayer` pigment masks into one `ShaderPass` |
 | Techniques | [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [stroke engines](../references/techniques.md#stroke-engines), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Gentle history, travel, nature, landscapes, reflective or human stories |
 | Less good for | Hard data, technology, fast comedy |

@@ -4,7 +4,8 @@ A prime-time TV cartoon: bold clean black outlines, flat cel colours, round-eyed
 
 | | |
 |---|---|
-| Engine | SVG (React) |
+| Renders in | Remotion |
+| Drawn with | SVG (React) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Comic explainers, everyday science, "how does that work" stories, history told with jokes |
 | Less good for | Calm or sombre stories, fine texture, lush scenery |

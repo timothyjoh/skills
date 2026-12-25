@@ -4,7 +4,8 @@ One fragment shader draws a whole science fiction world, built around the thing 
 
 | | |
 |---|---|
-| Engine | Shader (SDF): one `ShaderPass`, SVG and `<Captions />` layered above |
+| Renders in | fframes ([references/fframes.md](../references/fframes.md)) |
+| Drawn with | One full-screen SkSL shader (SDF), with SVG type layered above |
 | Techniques | [raymarching](../references/techniques.md#raymarching-signed-distance-fields), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | One object or machine shown as the hero, how-to steps on it, space, speed and scale, epic openers |
 | Less good for | People and faces, dense diagrams, anything that needs many labels at once |
@@ -34,12 +35,12 @@ Every large shape must be the subject, its place, or the thing acting on it. If 
 
 ## Build
 
-1. One `ShaderPass` with no layers. Per-frame uniforms computed in JS: `uCamPos`, `uCamTarget`, `uRoll`, `uSunDir`, one uniform per moving part of the subject, `uPower` (0..1, the state light), `uLit` (index of a lit item, or -1) and `uDrain` (0..1 grade drain for the reversal). Keep the camera spline in one `camera.ts` shared by the uniforms and the SVG projection, so labels can pin to points in the world.
+1. One full-screen `fframes::Shader` in SkSL. Per-frame uniforms computed in Rust from the word times: `uCamPos`, `uCamTarget`, `uRoll`, `uSunDir`, one uniform per moving part of the subject, `uPower` (0..1, the state light), `uLit` (index of a lit item, or -1) and `uDrain` (0..1 grade drain for the reversal). Keep the camera spline in one `camera.rs` shared by the uniforms and the SVG projection, so labels can pin to points in the world.
 2. `map(p)` returns distance and material id for the set, the subject and whatever acts on it. Wrap a detailed group in a bounding box and skip it while the ray is far away. March up to 96 steps, stop at `0.001 * t`, far plane 400. Normals from a 4-tap tetrahedron gradient; 16-step soft shadow toward the sun; 5-tap ambient occlusion; exponential fog tinted toward the sky colour.
 3. Glow is accumulated along each ray from its closest approach to the seams and the state light (`glow += exp(-d * 8.0)`), so the bloom around them is computed, not blurred.
 4. Film effects stay in the same shader. Take 4 samples per pixel, each with a jittered lens offset (depth of field focused on the subject) and a sub-frame time offset (motion blur that streams radially at speed). Anamorphic streaks are a horizontal falloff from the projected screen positions of the state light and the sun; god rays are an 8-sample march of sun visibility along the view ray. Chromatic aberration offsets the glow and streak terms per channel toward the edges. Finish with grain from `hash(fragCoord, uFrame)`, then black bars for 2.39:1.
-5. Remotion renders offline, so full resolution at 4 samples is usually fine. If a frame takes longer than about 2 s, drop to 2 samples first, then copy `ShaderPass` beside the scene and render at half size, scaled up.
-6. Above the shader: one full-frame `<svg>` for counters, labels and thin HUD lines, then `<Captions />` last. Type is Barlow Condensed SemiBold (`@remotion/google-fonts/BarlowCondensed`), ice white `#f4efe6` with orange `#ff8a3d` for the number that matters.
+5. Render at full resolution. If a full film takes too long, drop to 2 samples per pixel first (two 20 second films took 13 and 18 seconds to render on an M5 Pro).
+6. Above the shader: one full-frame `<svg>` for counters, labels and thin HUD lines, then the captions last. Type is Barlow Condensed SemiBold (its `.ttf` in `media/`), ice white `#f4efe6` with orange `#ff8a3d` for the number that matters.
 
 ## Motion and camera
 
@@ -56,12 +57,12 @@ Every large shape must be the subject, its place, or the thing acting on it. If 
 - Evidence: an SVG panel with thin orange corner brackets pinned to the subject's projected position, its readout typed on word by word; a scan plane sweeps a glowing seam behind it.
 - Map or diagram: the camera pitches down to top-down over the set. The route draws on as an SVG line through projected spline points, and a region tints inside a growing 2D mask uniform in xz.
 - Comparison: pillars raised from the floor of the set by SDF boxes with height uniforms, eased to their values, labels projected above each one.
-- Reversal: hard cut, the state light sputters (down to 20 percent), `kick` on the camera, `uDrain` pulls the orange out of the grade for the beat.
+- Reversal: hard cut, the state light sputters (down to 20 percent), a short decaying shake on the camera, `uDrain` pulls the orange out of the grade for the beat.
 - Payoff question: the camera pulls back until the subject is small in its place; the question sets in SVG in the dark space above it and holds.
 
 ## Captions
 
-Put captions inside the lower letterbox bar (about 138 px tall at 1920x1080): `<Captions fontFamily="Barlow Condensed" size={56} bottom={0.03} highlight="#ff8a3d" />`. Labels stay inside the picture, never in the bars.
+At 16:9 put captions inside the lower letterbox bar (about 138 px tall at 1920x1080): fframes's `Captions` component in Barlow Condensed at 56 px, the spoken word in `#ff8a3d`. At 9:16 there is no bar: put them in the bottom quarter. Labels stay inside the picture, never in the bars.
 
 ## Score
 
@@ -88,7 +89,7 @@ The `engine` bed suits machines and flight; drop it for other topics, and stop i
 
 - With the type hidden, a viewer could still name the topic, and every large shape has a reason to be there.
 - Shadows are teal and lit faces orange; no frame drifts to neutral grey.
-- The bars are pure black, the captions sit inside the lower bar, and every label sits inside the picture.
+- At 16:9 the bars are pure black and the captions sit inside the lower bar; every label sits inside the picture.
 - The state light is the brightest point after the sun, and the subject reads at phone size.
 - Streaks are horizontal only, grain shows in the darks, and the sky has no banding.
 - On the reveal frame the whole subject sits inside the frame.

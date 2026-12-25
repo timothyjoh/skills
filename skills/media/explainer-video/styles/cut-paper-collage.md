@@ -4,7 +4,8 @@ Stop-motion collage of real-looking paper stocks, scissor-cut or hand-torn, laye
 
 | | |
 |---|---|
-| Engine | Canvas + shader: `Canvas2D` piece compositing, then a `ShaderPass` camera pass |
+| Renders in | Remotion |
+| Drawn with | Canvas + shader: `Canvas2D` piece compositing, then a `ShaderPass` camera pass |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [multiplane camera](../references/techniques.md#multiplane-camera), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Cities, nature, cosy stories, cycles and processes (a day, a season, how a thing is made) |
 | Less good for | Precise data, hard-edged technology, dark or violent topics |

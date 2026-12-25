@@ -4,7 +4,8 @@ An absurd cartoon in pastel candy colours: wobbly hand-drawn lines that boil, go
 
 | | |
 |---|---|
-| Engine | SVG (React) |
+| Renders in | Remotion |
+| Drawn with | SVG (React) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Weird facts, comedy, absurd true stories, light science with a silly angle |
 | Less good for | Sombre or sensitive topics, precise data, anything that needs authority |

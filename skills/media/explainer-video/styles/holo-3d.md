@@ -4,7 +4,8 @@ High-end sci-fi built as three.js sets: holographic interfaces and floating data
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + a copied `FilmPass` with a glitch, SVG HUD layer above |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with a glitch, SVG HUD layer above |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | AI, tech, data, science of the future, "what the scan revealed" stories |
 | Less good for | Earthy history, warm human stories, comedy |

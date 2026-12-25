@@ -4,7 +4,8 @@ A tabletop film of glossy plastic toy bricks, shot on a macro lens one exposure 
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + `FilmPass` |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + `FilmPass` |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | How things are built, processes in steps, playful science and history, anything with counting |
 | Less good for | Sombre topics, fine detail, faces with subtle expression |

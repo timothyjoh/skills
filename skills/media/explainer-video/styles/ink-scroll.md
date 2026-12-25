@@ -4,7 +4,8 @@ A sumi-e handscroll unrolled sideways: brushed ink figures, translucent washes a
 
 | | |
 |---|---|
-| Engine | SVG (React) |
+| Renders in | Remotion |
+| Drawn with | SVG (React) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [stroke engines](../references/techniques.md#stroke-engines), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Calm history, philosophy, timelines, lineages and family trees, slow reveals |
 | Less good for | Fast comedy, modern tech, anything that needs more colour coding than ink and one red |

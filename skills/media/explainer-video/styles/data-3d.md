@@ -4,7 +4,8 @@ Data journalism in three.js on near-black navy: thousands of tiny instanced figu
 
 | | |
 |---|---|
-| Engine | three.js: `ThreeCanvas` + `FilmPass`, HTML type layer above |
+| Renders in | Remotion |
+| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, HTML type layer above |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Statistics, studies, genetics and demography, "the numbers say" stories with a twist |
 | Less good for | Warm or emotional stories, anything without numbers, places that need texture and atmosphere |

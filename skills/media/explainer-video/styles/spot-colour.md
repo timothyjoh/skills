@@ -4,7 +4,8 @@ A flat storybook drawn in near-black, charcoal and white with one spot colour, s
 
 | | |
 |---|---|
-| Engine | SVG (React) |
+| Renders in | Remotion |
+| Drawn with | SVG (React) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Personal and anecdotal true stories, AI and tech stories with one character, "a thing happened" narratives, stories built on quotes from a post, chat or article |
 | Less good for | Dense statistics (use mono-motion-graphics), anything that needs real colour coding |
