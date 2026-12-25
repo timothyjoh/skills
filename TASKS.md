@@ -1,3 +1,12 @@
+# illusion-of-novelty skill (2026-12-25)
+
+Source: Kallaway, "The Illusion of Novelty" doc (12 pages), read in Ardia from Scribd.
+
+- [x] SKILL.md (Gut Check, Co-Writer, Pattern Analyst), references/framework.md, agents/openai.yaml
+- [x] Honesty rules on top of the framework: true facts only, no invented proof or urgency
+- [x] README (top and writing bucket), plugin.json, docs page, changeset; validate fails only on the existing CLAUDE.md-at-root warning
+- [x] Fresh Sonnet run (insurance Gut Check, dental Co-Writer): rules held; fixed its five gaps (urgency score, "just write it", outcome and proof scoring, report order)
+
 # cake-problem skill (2026-12-23)
 
 Study of interviewcake.com question pages (stock-price, merging-ranges, cake-thief, reverse-words, find-rotation-point) done in Ardia; notes in this session's scratchpad.
