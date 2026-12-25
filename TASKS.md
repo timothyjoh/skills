@@ -10,7 +10,7 @@ Study of interviewcake.com question pages (stock-price, merging-ranges, cake-thi
 - [x] Walk the example page in the browser: both decks, each fork, back-up, both endings
 - [x] README (top and writing bucket), plugin.json, docs page, changeset, `npm run validate` (fails only on the existing CLAUDE.md-at-root warning, same as main)
 - [x] Fresh Sonnet run on a new problem (deploy lookup, binary search): built clean, check passed; its five unclear spots fixed (code from page, gotcha rule, card-ending exemptions, map location, choice order)
-- [ ] Tim: decide on an in-page code editor with Run and test cases (Interview Cake has one; v1 leaves it out)
+- [x] Tim decided (2026-12-24): no in-page code editor for now; keep the skill model-invoked
 
 # graphic-novel skill set (plan, 2026-12-10)
 
