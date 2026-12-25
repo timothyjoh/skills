@@ -1,5 +1,258 @@
 # timothyjoh-skills
 
+## 0.10.0
+
+### Minor Changes
+
+- [#10](https://github.com/timothyjoh/skills/pull/10) [`df2b00f`](https://github.com/timothyjoh/skills/commit/df2b00f6bdfd8117cb4b50ac64af0d4e64c57c1a) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `brave-browser`, a model-invoked development skill that sends browser work to Brave when the request names it ("do this in Brave", "test in Brave").
+
+  - Loads Anthropic's `chrome-browser` skill, then selects the Brave browser connected to the Claude in Chrome extension by name.
+  - When no connected browser is named Brave, checks the browser in use first, and asks you to click Connect in Brave only when that one is not Brave.
+  - Confirms Brave with `navigator.brave.isBrave()` on the first page before acting.
+  - Keeps the T3 Code built-in browser and desktop automation out of these tasks.
+
+- [`b25ceb7`](https://github.com/timothyjoh/skills/commit/b25ceb781ea9a3ab7b0147cb80d5355840a84d29) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `cake-problem`, a model-invoked writing skill that turns a problem into one HTML page that reveals the way to the answer a step at a time.
+
+  - "I have an answer" opens gotchas one at a time, to check the reader's answer; "I need a hint" opens the next breakdown card. Each deck keeps its place.
+  - Forks let the reader pick an approach, follow it to a dead end and back up; dead-end cards collapse into rows the reader can reopen.
+  - `scripts/build.mjs` (Node, no packages) checks `problem.md` and writes one self-contained page that opens from a file.
+  - Ships a worked example with a check script that proves every claim on the page.
+
+- [`e98acb8`](https://github.com/timothyjoh/skills/commit/e98acb8b7bfe593a51635b86346f6c1b1aaac6a7) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `casting`, a model-invoked media skill that casts a screenplay's characters before art or audio is made.
+
+  - Draws five photoreal actor options per main character as turnaround sheets (front, side, back and close-ups) with `moss-image`, each labelled with a first name.
+  - Records three Inworld voice options per speaking character, narrator included, reading one of the character's own lines, each labelled with a letter.
+  - Shows all options on one picker page that writes the pick sentence for chat ("For Rosa, I pick image Darlene and voice B").
+  - Keeps every option, with its prompt, seed, voice and model, in `casting/casting-options.json`. Re-casting adds a round and never overwrites one, and `voice-kit` reads the chosen voice from it.
+
+- [`e98acb8`](https://github.com/timothyjoh/skills/commit/e98acb8b7bfe593a51635b86346f6c1b1aaac6a7) Thanks [@timothyjoh](https://github.com/timothyjoh)! - `character-sheet` works from a `screenplay` story folder: it takes the cast, facts and outfits from `story.json`, starts each character from the actor chosen in `casting` (identity block, seed and the casting sheet as the default turnaround), makes one turnaround sheet per outfit, and makes a new master for an outfit that changes the head.
+
+- [`4efd65c`](https://github.com/timothyjoh/skills/commit/4efd65c21e21dba1846ad7a0afafc5aef9428011) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `character-sheet`, a model-invoked media skill that turns the characters in a story into consistent character sheets with the local `moss-image` skill. The method is adapted from AI Samson's 360 character reference guide (delightfuldesignstudio.com), written for GPT Image and Seedance.
+
+  - Writes one character file per character: story facts with quotes, invented facts marked, 3 to 5 locked details, one identity paragraph copied word for word into every prompt, outfits and a seed.
+  - Makes a master portrait (best of three seeds), a turnaround sheet, an optional labelled sheet, an expression sheet, outfit variants by inpainting the master, and scene images, including two characters in one scene.
+  - Saves every kept call to `prompts.json` in the `moss-image` batch format, so the set rebuilds byte for byte.
+  - Rules come from tests on MOSS: write "own left" or "own right" (a bare side word is read from the viewer's side), lock bold details, and describe expressions by what the face does.
+
+- [`47a0719`](https://github.com/timothyjoh/skills/commit/47a071951a7d070a2a90718243f2ad1b8c6cacfc) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Short lines in Chatterbox. Said alone, lines of four words or fewer came out garbled in a test ("Hey!" as "Go on holiday!"; one-word lines heard right in 35 of 96 takes). tts-voice now says each one at the end of a carrier sentence and cuts it out at the longest pause (173 of 176 clean), with `--short auto|carrier|raw` and a per-job `short` key. storytime sends a short line with no clean cut to the character's cast Inworld voice, with the kit's steering for that emotion and Inworld's padding trimmed; `--short inworld` sends every short line there. `--verify` pads clips with silence before whisper and also flags lines with two or more extra words. voice-kit and inworld-tts say how their kits and voices serve short lines.
+
+- [`c01b468`](https://github.com/timothyjoh/skills/commit/c01b4685ac8e21707feb6a8a322d18fbcbb2a180) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `check-usage`, a model-invoked development skill that reports how much of your Claude, ChatGPT and Gemini plans you have used and have left, when each limit resets, and when each plan renews.
+
+  - Reads `claude.ai/settings/usage` and `/settings/billing`, `chatgpt.com/settings/usage` and `/settings/billing`, `gemini.google.com/usage`, Google One and Google Play subscriptions, in the user's own signed-in browser (Ardia, Claude in Chrome or similar).
+  - Read-only: never types credentials and never clicks reset, buy, upgrade or cancel.
+  - Takes only plan name, price and renewal date from billing pages, which also show cards and addresses.
+  - Reports one table with every meter as percent used and relative resets turned into dates.
+
+- [#9](https://github.com/timothyjoh/skills/pull/9) [`009fbd4`](https://github.com/timothyjoh/skills/commit/009fbd44cbaba57ce841799fddef5a8a0246c8cb) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Vendor `cook` by Leon Lin from [Leonxlnx/cook](https://github.com/Leonxlnx/cook) (MIT), a model-invoked media skill for visual builds that must match reference images or videos.
+
+  - One intake with every question and a default, then long autonomous rounds: build, render stills at fixed shots, compare side by side, score with zero-context critics, fix the weakest part, log the round.
+  - A numeric bar per dimension, calibrated against your own estimates, and a time floor for demos.
+  - No final render before you approve the stills.
+  - Vendored unmodified at commit `b23cac6`; `ORIGIN.md` records the source and license.
+
+- [`ddac072`](https://github.com/timothyjoh/skills/commit/ddac0722a69883daaa3117a4f0ddbeced6979f29) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `cut-review` (review a cut of a film made with `film-bible` and `shot-prompts`: frames and contact sheets with timecodes, detected cuts mapped to shots, and a word-timed whisper.cpp transcript checked against the script; the agent checks faces against the reference sheets and frames against the world rules without generating anything, keeps four timecoded notes and one most important fix, and writes the one-prompt fix list and a version log with a lesson per cut).
+
+- [`47a0719`](https://github.com/timothyjoh/skills/commit/47a071951a7d070a2a90718243f2ad1b8c6cacfc) Thanks [@timothyjoh](https://github.com/timothyjoh)! - New skill decepticon: lightweight operator guide for planning, configuring, and running authorized security tests with BitterSecurity/Decepticon (prerequisites, authorization and LLM data-flow gates, mode and workflow selection, CLI and MCP commands, and workspace layout).
+
+- [#10](https://github.com/timothyjoh/skills/pull/10) [`df2b00f`](https://github.com/timothyjoh/skills/commit/df2b00f6bdfd8117cb4b50ac64af0d4e64c57c1a) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add a design set based on Ben AI's video "Claude Design 2.0 is Unbelievably Good": a new `design` bucket and four user-invoked skills, plus `gen-media`.
+
+  - `design-system`: build a brand's `DESIGN.md` (open DESIGN.md format, read by Impeccable) from its own site or from Refero design systems mixed together, with Fontshare fonts (bundled `fontshare.mjs`: list, CSS links, base64 embed), a preview page and a lint pass.
+  - `landing-page`: Lapa Ninja section maps, 21st.dev sections and competitor copy patterns, plan and copy approved first, then two or three variations side by side, an Impeccable audit, and an optional storyboarded scroll story.
+  - `social-images`: concepts first, then many variations drawn in code (bundled `social.mjs` renders HTML to exact-size PNGs with a local Chrome) or generated, a numbered picker page, and refinement rounds.
+  - `product-demo`: app screens captured and rebuilt in HTML, or real product photos; storyboard before any render; `narrate` voiceover; HyperFrames or Remotion, picked per run.
+  - `gen-media` (model-invoked): free local first (`moss-image`, `narrate`), then kie.ai, poyo.ai, fal.ai in that order; every file recorded in `media.jsonl`.
+
+- [`4ac739d`](https://github.com/timothyjoh/skills/commit/4ac739d930b03cd3d195a1c6017bf37a43d9fc8f) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: each style now has one render engine, and the agent uses it unless you name another. HyperFrames renders `flat-vector-science` and the new `newsroom-chart` style, fframes renders `woodblock-print` and `raymarched-sci-fi`, and Remotion renders the other 19. Synthesised music and the side-by-side comparison now work with all three engines. New: `references/hyperframes.md`, `scripts/new-hyperframes.mjs` and `tools/compare.mjs`.
+
+- [`ce6bb1d`](https://github.com/timothyjoh/skills/commit/ce6bb1d0eaea923e70cd526e958067a256210439) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: add the `spot-colour` style, a flat night storybook in black, charcoal and white with one spot colour (orange by default, any colour on request), a small mascot, full-frame colour floods, highlighted quote cards, chat screens and mid-frame captions. `new-project.mjs` now creates the `scores/` folder, so `synth.mjs` no longer fails on a fresh project.
+
+- [`98339be`](https://github.com/timothyjoh/skills/commit/98339bee1caccc7073509bed5b47c74b8a568973) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `explainer-video`, a model-invoked media skill: make a narrated, captioned explainer video drawn entirely in code with Remotion and three.js, in one or more of 21 styles, at any aspect ratio.
+
+  - 21 style files: paper and print (cut-paper collage, paper shadowbox, construction paper, editorial collage, woodblock print, watercolour, retro-futurism), illustration and cartoon (painted anime, TV cartoon, quirky absurd, flat vector science, ink scroll, cartoon 3D), 3D and cinematic (toy brick, pixel diorama, neon megacity, raymarched sci-fi, holographic 3D, map desk), and motion graphics (mono motion graphics, data 3D). Looks adapted from AI Samson's Claude Video Prompt Library; styles that used an image model there are rebuilt to be drawn in code.
+  - With no style named, the agent recommends two to four and asks you to pick one or more. Several picks render from one script, narration and shot list, plus a side-by-side MP4 and a local HTML page that plays them in sync.
+  - A Remotion project template with a word-keyed timeline, captions that show digits while the voice says the words, canvas and shader helpers, and a film pass for three.js (bloom, depth of field, grade, grain, letterbox).
+  - Local narration with Kokoro and word timings from whisper.cpp aligned to the script; music and effects synthesised in code from a small score file per style, mixed 20 dB under the voice.
+  - After each finished render it offers to delete the project's `node_modules` (about 1.5 GB) and reinstalls it before the next change.
+
+- [`060d1b2`](https://github.com/timothyjoh/skills/commit/060d1b2819982d2bc7a8a6cc271c5a9ff0a756a9) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `fast-talk-deck`, a model-invoked design skill for fast talks: one idea per slide, about eight slides a minute.
+
+  - Builds one reveal.js HTML file from a script with one line per slide: WORD, LINE, HAND, TERM, QUOTE, STAT, MODEL, SPLIT, SECTION, KANJI, EN, MAP, MONTAGE, FINAL, and BUILD diagrams (chain, ring, hub, kanban, kanji row) that grow one piece per slide.
+  - A fixed look: black, white and warm paper, one red accent, Noto Sans 800/900 with tight tracking, Caveat handwritten notes.
+  - `assets/theme.css` applies the same look to pages that are not decks; `references/style.md` gives the tokens for other formats.
+  - `bundle.py` embeds montage images so the deck is one file to send.
+
+- [`23609a4`](https://github.com/timothyjoh/skills/commit/23609a4f40ac16e7ae05f7801bceaa007a978e42) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Vendor `fframes-video` by Dmitriy Kovalenko from [dmtrKovalenko/fframes](https://github.com/dmtrKovalenko/fframes) (MIT), a model-invoked media skill that builds programmatic videos in Rust with fframes, and add fframes as a second engine in `explainer-video`.
+
+  - `fframes-video`: plan the motion first, scaffold a crate with `cargo fframes new`, review the cut in a live preview window with frame comments, check frames, contact sheets and loudness from the command line, render an MP4. Vendored unmodified at commit `71b9259`; `ORIGIN.md` records the source and license.
+  - `explainer-video`: ask for an explainer "with fframes" to build it in Rust. The script, shot list, styles and narration stay the same; one fframes crate per style; `references/fframes.md` says what changes from scaffold to render. Remotion stays the default.
+  - `explainer-video/scripts/fframes-media.mjs` puts a narrate run's voice and word-timed captions into an fframes project in fframes's caption format.
+
+- [`9659495`](https://github.com/timothyjoh/skills/commit/965949543ecc3d796dfeb02d901da062b225940d) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `film-bible` (develop a short AI film idea into characters with a want, a fear and a contradiction, six world rules with a hex palette, a story spine and storyboard beats, and production engines; builds the world text, constants, a playbook, a treatment for `screenplay` and characters for `character-sheet`). Method adapted from AI Samson's Model Wife prompt pack, which is kept verbatim in `skills/media/filmmaker-library/`.
+
+- [`a0f0331`](https://github.com/timothyjoh/skills/commit/a0f03317ae08a59703ddf708af2845881273a810) Thanks [@timothyjoh](https://github.com/timothyjoh)! - `gen-media` runs still images on a ComfyUI server with tested workflows for MOSS-Image, Z-Image Turbo, MOSS-Image edit (from a reference image) and a manga and anime model, through a new runner script (`scripts/comfyui-run.mjs`) that fills titled nodes, waits, saves and logs to `media.jsonl`. A README gives each workflow's model files, settings, timings and test results. `shot-prompts` and `film-bible` now send start frames and sheets through it.
+
+- [`577f801`](https://github.com/timothyjoh/skills/commit/577f80191da11a7799570d038049cc937f5a1c92) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `happywan`, a model-invoked media skill for paid video generation with the HappyWan models on the Venice API.
+
+  - One script takes a prompt, first and last frames, reference images, videos and audio, or a clip to edit or extend, and picks the matching model.
+  - Every job is quoted for free first; a quote over $2 is not queued without `--max-cost`.
+  - The queue ID is saved beside the output, so an interrupted job is resumed instead of paid for twice.
+  - Reads the key from `VENICE_API_KEY` and stops with the variable's name when it is missing. On Windows it also finds a key saved after the agent app started.
+  - `gen-media` hands over to it when the user names HappyWan or Venice for a video.
+
+- [`8c8fe1a`](https://github.com/timothyjoh/skills/commit/8c8fe1a7fe91f68039075f2c8aa60022ffb11b05) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `illusion-of-novelty`, a model-invoked writing skill for short video scripts and hooks, from Kallaway's Illusion of Novelty framework.
+
+  - Gut Check scores a script or hook on five components out of 10, runs a pass or fail illusion-integrity check, and rewrites only the weak lines beside the originals.
+  - Co-Writer turns a topic into a script through the framework questions and scores its own draft before handing it over.
+  - Pattern Analyst compares winning and losing videos from the creator's own transcripts and view counts and returns rules for the next batch.
+  - Honesty rules added on top of the framework: the novelty is in the framing, never in the facts; no invented studies, dates, statistics or testimonials; no fake urgency.
+
+- [`dde90f7`](https://github.com/timothyjoh/skills/commit/dde90f7962e460aa150059c0ffb800aed68da221) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add a shared voice library for Chatterbox references, from any source. `tts-voice` catalogs `~/.config/voice-kit/<source>/<voice>/<emotion>.wav` (or `VOICE_LIBRARY`), each voice with a `voice.json` card (language, gender, tags, description, origin), through `scripts/voice_library.py` (`list` with filters, `path`, `add` to import a recording or another engine's output). `--voice NAME --emotion E` clones from the library; flat `_supercuts` WAVs in `~/wrk/tts-voice-samples` keep working. `inworld-tts` fills the library's `inworld/` folder on first use: `--reference VOICE --emotion a,b` prints each file's path and makes it at Inworld only when missing or when its recipe changed, with the card filled from the voice catalog. The skill now documents the cheaper route for long English voiceovers: Inworld references once, Chatterbox renders every line. `voice-kit` takes its references from the library and copies them into the story, so a voice and mood any earlier story used costs nothing, and a recast character gets new references without `--force`.
+
+- [#10](https://github.com/timothyjoh/skills/pull/10) [`df2b00f`](https://github.com/timothyjoh/skills/commit/df2b00f6bdfd8117cb4b50ac64af0d4e64c57c1a) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `inworld-tts`, a model-invoked media skill for paid cloud text-to-speech through Inworld, moved into this repo from a local install and rebuilt for Realtime TTS-2.
+
+  - Defaults to `inworld-tts-2`; `inworld-tts-2-flash` and the deprecated 1.5 models stay selectable with `--model`.
+  - Reads the key from `INWORLD_API_KEY` and stops with the variable's name when it is missing; no key is stored in the skill.
+  - The voice cache now holds all 411 Inworld system voices with tags, gender, age group, locale, categories and descriptions. `--list-voices` filters it offline by locale, gender, age, tag, use-case category (`--category`) or description words, and `--long` prints descriptions and categories; `--refresh-voices` rewrites it and prints the voices added and removed, and workspace voices are never cached.
+  - `--preview` saves Inworld's free sample clip of a voice.
+  - Text over 2,000 characters is split into chunks, the previous chunk is sent as context, and the steering instruction in force carries into each new chunk.
+  - New options: `--delivery`, `--speed`, `--language`, `--reasoning`, `--format wav`.
+
+- [`9c42ab2`](https://github.com/timothyjoh/skills/commit/9c42ab2336c58dd6d6b58b0f7b811e954ff635bf) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `moss-image`, a model-invoked media skill that makes images locally on an Apple Silicon Mac with MOSS-Image through [moss-image-mac](https://github.com/abhishekaryan23/moss-image-mac) by abhishekaryan23 (MIT), installed from vitaliyhan's fork at a pinned commit.
+
+  - Six tools: text to image, text and objects placed in boxes, transparent cutouts, inpainting, restyling, and a backend check.
+  - Uses the `moss-image` MCP tools when the session has them, otherwise a bundled script that calls the same tools with the same arguments and loads the models once per batch.
+  - `check` reports the platform and install; `install` clones a pinned commit and runs its checksum-verified setup (about 10 GB), only after the user agrees.
+  - The agent opens every image and checks spelling and unrequested text before it reports the result.
+
+- [`93d7563`](https://github.com/timothyjoh/skills/commit/93d7563a7db1cb358f3dc70024bf12375f0f2357) Thanks [@timothyjoh](https://github.com/timothyjoh)! - narrate-doc: speech now comes from the shared voice library, cloned locally by Chatterbox through `tts-voice`, the same way `storytime` voices a story. Kokoro is gone.
+
+  - `--voice` and `--voices` take library voices, `SOURCE/VOICE[:EMOTION]` (default narrator `inworld/Rosalind`); commenters get distinct library voices from a fixed pool.
+  - A voice or mood the library lacks shows as `MISSING` in the extract report and stops the render, with a pointer to `voice-kit`.
+  - Paragraphs are cut into whole-sentence chunks of up to 250 characters and rendered in one `tts-voice --batch` call; clips are seeded and cached, so reruns only say what changed.
+  - New `--device mps|cpu` (mps by default on Apple Silicon). `requirements.txt` drops Kokoro; the default environment is `~/.venvs/narrate-doc`.
+
+- [#10](https://github.com/timothyjoh/skills/pull/10) [`df2b00f`](https://github.com/timothyjoh/skills/commit/df2b00f6bdfd8117cb4b50ac64af0d4e64c57c1a) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `narrate`, a model-invoked media skill split out of `explainer-video`: a script in, a levelled voiceover WAV out, with word timings aligned by whisper.cpp, beats and caption pages. Local Kokoro voice; packages and models live once in `~/.cache/narrate`.
+
+  `explainer-video` now narrates through it: `new-project.mjs` records the narrate script's path in the project and `tools/narrate.mjs` copies the results into the Remotion project. Projects no longer install Kokoro or whisper themselves (about 1 GB per project instead of 1.5 GB). The old `EXPLAINER_MODEL_DIR`, `EXPLAINER_WHISPER_DIR` and `EXPLAINER_WHISPER_MODEL` variables still work; the first narration after updating downloads the voice and whisper again into the new cache. Existing projects keep their own narration tool until `new-project.mjs` is re-run on them.
+
+- [`981d850`](https://github.com/timothyjoh/skills/commit/981d850c4c81260fd0bd820f312ae5d58c97637d) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `nosepilot`, a model-invoked media skill that makes images in the style of Alex Sacui's graphic novel Nosepilot: angular, posterized flat-color vector comic art with whimsical caricatures.
+
+  - Three layouts: a comic page on white, a comic page on black, and a single spot figure.
+  - Generates through OpenAI image generation in Codex (a T3 Code delegate or the `codex` CLI), or prints a prompt and reference list to paste into ChatGPT.
+  - `--char` attaches a picture of existing characters as a costume reference.
+  - The nineteen style references in `refs/` were made with the skill itself, not taken from the book. `--refs N` attaches the first N for the layout.
+
+- [`3081e40`](https://github.com/timothyjoh/skills/commit/3081e40f78bcfa2832f94860ff1df910745ff478) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `screenplay`, a model-invoked writing skill that adapts a story, article, blog post or transcript into a screenplay stored as `story.json`, the first piece of a composable storytelling set (screenplay, casting, voices, panels, player, video).
+
+  - Fiction is dramatized; nonfiction defaults to a documentary adaptation, where a narrator carries the facts and real people speak only words the source quotes.
+  - Every line has a stable ID (in steps of 10) that later audio timelines and panels refer to. Visual lines describe what each panel shows; narration and dialogue are spoken.
+  - Every spoken line carries an emotion (which voice reference Chatterbox clones) and an intensity (calm, normal, heightened, intense, which set Chatterbox's exaggeration and cfg weight).
+  - `scripts/build-screenplay.mjs` checks `story.json` (including every line marked as a quote against the source, allowing for removed speech tags and spelled-out numbers) and writes `screenplay.fountain`, a tagged `story.script` for storytime and `chapters.json` (about five minutes each, split at scene breaks), and prints each character's line count and emotions. It warns on digits in spoken text, visual lines that would get no screen time, and characters over the emotion budget. No dependencies beyond Node 20.
+  - `references/story-format.md` defines the shared story folder and files for the whole set.
+
+- [`47a0719`](https://github.com/timothyjoh/skills/commit/47a071951a7d070a2a90718243f2ad1b8c6cacfc) Thanks [@timothyjoh](https://github.com/timothyjoh)! - New skill set-sheet: turn a story's recurring places and main props into set files (landmarks, one fixed description, a seed) and four-view reference sheets drawn with moss-image, three seeds to pick from, plus a full-size view for engines that take a reference image. story-panels reads the set files: a place becomes the background of every scene it lists, with only the light written per scene, and a prop is described once in any shot that names it. `--refresh` takes a set's slug and keeps the light already written.
+
+- [`4fc6a38`](https://github.com/timothyjoh/skills/commit/4fc6a389d1f4b132b20138aabe4c523d9a53e576) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `shot-prompts` (turn a `film-bible` story folder into a shot list with a start-frame prompt and a video prompt per shot, people named by look, dialogue quoted with a delivery, constants and world rules in every prompt, and a manifest of reference sheets and voice clips). `gen-media` now lists ComfyUI on your own GPU machine as a free local engine for images and video (untested so far).
+
+- [#10](https://github.com/timothyjoh/skills/pull/10) [`df2b00f`](https://github.com/timothyjoh/skills/commit/df2b00f6bdfd8117cb4b50ac64af0d4e64c57c1a) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `story-coach`, a model-invoked writing skill for pieces that have to make a reader care: a topic introduced to an executive team, a blog post or newsletter, a talk or a pitch.
+
+  - Coach mode asks for the raw material first (the claim, the five-second moment of change, want and obstacle, scene, feeling, the small concrete example, the skeptic's objection) and returns a story spine and two or three opening lines.
+  - Editor mode restates the claim and the change, runs ten ordered checks, and reports at most seven ranked fixes with the passage, the reason and a rewrite or a question.
+  - Separate shapes for an executive reader (the story serves the ask, three lines of three words) and a blog reader (the story is the piece).
+  - Never invents anecdotes, feelings, quotes or numbers; gaps become bracketed placeholders.
+  - Techniques distilled from David Perell on the Sweat Equity podcast, with a test and a failure mode for each.
+
+- [`75728ad`](https://github.com/timothyjoh/skills/commit/75728ad1354c97b6ea8ef229c3b4bb4e9e13ca98) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `story-panels` (draw a screenplay's visual lines as panels with MOSS-Image in one of five styles, with a style-trial picker page and vertical copies) and `story-player` (static per-chapter HTML pages that play the audio and scroll the panels and lines in step with it).
+
+- [`e98acb8`](https://github.com/timothyjoh/skills/commit/e98acb8b7bfe593a51635b86346f6c1b1aaac6a7) Thanks [@timothyjoh](https://github.com/timothyjoh)! - `story-panels` takes a cast character's looks from their `character-sheet` file: the Outfits list gives each look its sentence, and a look marked `(changes head)` brings its own base, so a haircut keeps the actor's hair colour. New `--refresh <slug>` rebuilds one character's entry in `panels/identities.json` after a re-cast without losing edits to the rest; the next draw redraws only the panels whose prompt changed.
+
+- [`f166bad`](https://github.com/timothyjoh/skills/commit/f166bad3e75ae6b9520a8641e17b6689c9ff43bd) Thanks [@timothyjoh](https://github.com/timothyjoh)! - story-panels: each panel is drawn from a shot, one frozen frame written for its visual line in the new `panels/shots.json` (framing, who is where and how big, the background), which the user can review before anything is drawn. Each character is described once, inside the shot, from a short `look` in `identities.json`, and everyone in the shot shares one prompt; the two-box layout is gone. A shot can change a character's outfit for that moment, and a setting under a line ID overrides its scene. On a 12-panel test the share drawn right went from 6 to 10.
+
+- [`3081e40`](https://github.com/timothyjoh/skills/commit/3081e40f78bcfa2832f94860ff1df910745ff478) Thanks [@timothyjoh](https://github.com/timothyjoh)! - storytime: voice a `screenplay` story folder line by line. Each line uses the speaker's `voice-kit` reference for its emotion and Chatterbox exaggeration from its intensity, renders in one batch, and is joined into one MP3 per chapter with a `timeline.json` of line and panel timings. `--verify` checks every clip with whisper and `--redo` renders flagged lines again.
+
+- [`cdb9d5d`](https://github.com/timothyjoh/skills/commit/cdb9d5d3c67ea50d8e795851dfbffd0267695e7f) Thanks [@timothyjoh](https://github.com/timothyjoh)! - storytime: casting now starts from the shared voice-kit library, so stories render free with Chatterbox from voices already made. A script line can carry a mood (`[RITA:sad]`), which picks that voice's reference for the mood, falling back to neutral with a note. Story folders get their voice kits from voice-kit before rendering instead of falling back to the default voice; voice-kit bills Inworld only for voices and moods the library lacks.
+
+- [#8](https://github.com/timothyjoh/skills/pull/8) [`15c3743`](https://github.com/timothyjoh/skills/commit/15c37438d7edb388734db1b7ecf8fc3cfcd40295) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `threejs-3d-styles`, a model-invoked media skill: make a short 3D motion-graphic video in three.js, built entirely in code, in one of 37 ready-made styles from Futurepedia's 3D Style Atlas.
+
+  - Each style ships its style card and complete reference animation; the agent keeps the look and rebuilds the story around your content.
+  - The agent picks the best-fitting style from a table of what each one is good for, or uses the style you name.
+  - A storyboard of key-frame stills comes first. The build is one self-contained HTML player with sound, plus an MP4 when Chromium and ffmpeg are available.
+  - Voiceover mode times every visual to an SRT or word-level timestamps and ducks the effects under the narration.
+  - The styles, reference sources and rendering kits are Futurepedia's work and are not covered by this repo's MIT license; see the skill's `ORIGIN.md`.
+
+- [`cbfbd93`](https://github.com/timothyjoh/skills/commit/cbfbd93791fe06b963c6cc541f532d208f20558f) Thanks [@timothyjoh](https://github.com/timothyjoh)! - tts-voice: the default device is now `--auto`, the GPU where the machine has one set up (`--cuda` when a CUDA venv exists, `--mps` on Apple Silicon), else the CPU. Under `--auto`, a GPU that cannot load the model or fails its first clip hands the run to the CPU and says so; a device named outright still fails loudly. `CHATTERBOX_DEVICE` sets a machine's default. This changes Apple Silicon single-line calls from CPU to `--mps`.
+
+  storytime: `storytime.sh` renders every line in one tts-voice batch, so the model loads once, and uses the same default device. A four-line story on a Radeon 8060S went from 160 s to 86 s, and 61 s on a second run. A clip the batch did not make is rendered alone afterwards, and an unknown voice or missing reference now stops the run before anything renders. Story folders (`render-story.mjs`) and narrate-doc (`--device auto`) take the same default.
+
+- [`3081e40`](https://github.com/timothyjoh/skills/commit/3081e40f78bcfa2832f94860ff1df910745ff478) Thanks [@timothyjoh](https://github.com/timothyjoh)! - tts-voice: add `--exaggeration`, `--cfg`, `--temperature` and `--seed`, and a `--batch` mode that renders many lines with the model loaded once, skips finished lines on a rerun and reports one JSON line per job. The skill now ships its own Chatterbox runner, so it needs only a venv with `chatterbox-tts` instead of a separate `generate.py` adapter.
+
+- [`1bca581`](https://github.com/timothyjoh/skills/commit/1bca58173e4e38581b7bb2d28782f9b62f0aa099) Thanks [@timothyjoh](https://github.com/timothyjoh)! - tts-voice: `--cuda` renders Chatterbox on an NVIDIA GPU, or on an AMD GPU through a ROCm build of PyTorch. It uses a second venv, `.venv-cuda` (or `CHATTERBOX_CUDA_PYTHON`), because AMD's ROCm build is unusably slow on CPU; the skill has the setup commands. On a Radeon 8060S a batch rendered nearly 3 times faster than on the same machine's CPU. On `--cuda` the decoder runs in half precision (`CHATTERBOX_FLOW_FP32=1` turns that off), and on ROCm MIOpen is switched off. storytime (`--cuda`) and narrate-doc (`--device cuda`) pass the option through. The runner now writes WAVs with `soundfile`, since `torchaudio.save` needs TorchCodec from torchaudio 2.9 on.
+
+- [`1b3cb70`](https://github.com/timothyjoh/skills/commit/1b3cb70db55d74becb0388b7885cdf02c9350abe) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `url-to-markdown`, a user-invoked knowledge skill that turns a web page into Markdown after its JavaScript has run.
+
+  - Opens the URL in headless Chromium with Playwright, then runs Mozilla Readability and Turndown inside the rendered page.
+  - Ships as one Rollup bundle, `scripts/url-to-markdown.cjs`, with no npm dependencies; Playwright is found at run time from `PATH`, the project's `node_modules`, the global npm root or `URL_TO_MARKDOWN_PLAYWRIGHT`.
+  - Needs the Playwright CLI. The skill asks before installing it, and `--channel chrome` uses an installed Google Chrome instead of a Chromium download.
+  - `--full`, `--selector`, `--wait-for` and `--scroll` cover pages where Readability picks the wrong block or content arrives late. Layout tables become plain lines; data tables become GFM tables.
+
+- [`3081e40`](https://github.com/timothyjoh/skills/commit/3081e40f78bcfa2832f94860ff1df910745ff478) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Add `voice-kit`, a model-invoked media skill that makes Chatterbox reference recordings with Inworld: one per character per emotion the story's screenplay uses, from the voice chosen in casting, with a `voice-kit.json` per character and a listening page.
+
+- [`5ad8cda`](https://github.com/timothyjoh/skills/commit/5ad8cdafac4fe33915c0bfe9915052f9934e3d30) Thanks [@timothyjoh](https://github.com/timothyjoh)! - The voice library keeps a voice's references in other languages in a subfolder named by the language, such as `inworld/Hina/ja/`, with its own card. `inworld-tts --reference VOICE --language ja` makes them from a built-in Japanese version of the reference script (English and Japanese ship; another language takes a `--script` once) and tells Inworld the language. `voice_library.py list` shows each language as its own row (`inworld/Hina/ja`), `path` takes `--lang` or `SOURCE/VOICE/LANG`, and `add --lang` files a recording there. A name without a language still resolves to the voice folder. Inworld cards now record the language the references speak, with the voice's own as `native_language` when they differ.
+
+- [`d393e4c`](https://github.com/timothyjoh/skills/commit/d393e4cd897a9a250ac59efb4c2936d376632c8b) Thanks [@timothyjoh](https://github.com/timothyjoh)! - `tts-voice`: `voice_library.py page` writes `voices.html` at the voice library root, a listening page with one row per voice and language folder and one player per mood, grouped by the projects in each card's new `used_in` list, with a filter box. `inworld-tts`: `--catalog [PATH]` writes `inworld-voices.yaml` beside the library for casting: voices grouped by locale (every English locale, then Spanish, Italian, Japanese, Chinese, Korean, Portuguese, French, German, Norwegian, Swedish and Russian; `--lang` picks others), with tags, description, casting notes and the moods each voice already has in the library. The voice cache is refreshed to 472 voices, adding Norwegian, Finnish, Ukrainian, Czech, Slovak, Indonesian and more Indian languages.
+
+### Patch Changes
+
+- [`a6b474c`](https://github.com/timothyjoh/skills/commit/a6b474c3e263a38b540ce4480764ede01ea7a072) Thanks [@timothyjoh](https://github.com/timothyjoh)! - casting: guidance to keep garment words out of body descriptions and to name outfit pieces the model tends to drop between panels.
+
+- [`d0b562c`](https://github.com/timothyjoh/skills/commit/d0b562c755d594ba14e78cfc593b2661a0a0a958) Thanks [@timothyjoh](https://github.com/timothyjoh)! - cut-review: when whisper stretches several words in a row over the silence before a line, prepare-cut now packs them in just before the first real word, so the line's time lands in the right shot. Found on the first real video cut. shot-prompts: video prompts for the tested MiniMax H3 ComfyUI workflow describe motion only and leave out light words like "pulses", with the 20-step workflow for faces and lit close-ups.
+
+- [`dbda6d6`](https://github.com/timothyjoh/skills/commit/dbda6d6abb6b5f4bd9d057c2af661dd7c6601215) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: `references/script.md` explains when narration timing falls back to `estimate` (more than 30% of spoken words, usually number words, fail to match whisper's transcript) and how to fix the script.
+
+- [`abd50b2`](https://github.com/timothyjoh/skills/commit/abd50b278997742c2a81e74289afb59504ca84b1) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: mono-motion-graphics, raymarched-sci-fi and toy-brick are now marked as tested with fframes in the style catalogue. The fframes route gives measured build times in place of "several minutes", and says how the shader and 3D styles are built.
+
+- [`ea53fb1`](https://github.com/timothyjoh/skills/commit/ea53fb124b1c9a46e482870f40511747e2e9c553) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: the style catalogue now says which engine renders each style ("Renders in": Remotion, and fframes where the look can be ported), and the style question shows it. The fframes route notes the Rust version cargo-fframes needs, the `captions` feature, fonts in `media/` and placeholder sound effects, from a first fframes film.
+
+- [`d0e15b3`](https://github.com/timothyjoh/skills/commit/d0e15b30de4515ab876b1db6ab858ed238acfe64) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: raymarched-sci-fi now builds its world around the topic, in place of a fixed ship, canyon and ringed planet, and the style catalogue says the same for every style. After each finished render the agent deletes `node_modules` (Remotion) or `target/` (fframes) without asking.
+
+- [`23ef996`](https://github.com/timothyjoh/skills/commit/23ef9967010413acb6e91d27a426e89b2fb4eddd) Thanks [@timothyjoh](https://github.com/timothyjoh)! - explainer-video: default the project folder to the user's projects folder (`~/wrk`), note when narration timing falls back to `estimate`, warn that `narrate.mjs` re-synthesises the voice on every run, and describe checking stills as an ffmpeg-tiled batch.
+
+- [`f8054da`](https://github.com/timothyjoh/skills/commit/f8054da8ada670fb8b49ab4056cfce9280390abd) Thanks [@timothyjoh](https://github.com/timothyjoh)! - gen-media: tested ComfyUI image to video workflows, `minimax-h3-i2v` (4 steps with the turbo LoRA) and `minimax-h3-i2v-20step` (slower, less brightening). They turn one start frame into a 5 second clip with sound (1344x768, 124 frames, 24 fps, mp4). The README gives their model files, settings, time per clip and test results. The ComfyUI runner now takes `--frames` for a video latent, fills a prompt held in a string primitive, and saves the video a workflow writes.
+
+- [`3b0f847`](https://github.com/timothyjoh/skills/commit/3b0f847f5f951e983e3ea4afefa54de99dd3871b) Thanks [@timothyjoh](https://github.com/timothyjoh)! - inworld-tts: built-in Russian reference script, so `--reference VOICE --language ru` needs no `--script`.
+
+- [`4ac739d`](https://github.com/timothyjoh/skills/commit/4ac739d930b03cd3d195a1c6017bf37a43d9fc8f) Thanks [@timothyjoh](https://github.com/timothyjoh)! - narrate: a number shown as digits now lights up on its own spoken words. "$6" for "six dollars" starts on "six" (it started on "dollars"), and the words after a number keep their own times.
+
+- [`6e14293`](https://github.com/timothyjoh/skills/commit/6e142933c13525a107a0ab90eccea0c26336d821) Thanks [@timothyjoh](https://github.com/timothyjoh)! - nosepilot: note that GPT Image 2 is still the best model for the style, and that MOSS-Image is adequate (about 70% of the look) for local-only generation, with a four-model local comparison in NOTES.md.
+
+- [`a6b474c`](https://github.com/timothyjoh/skills/commit/a6b474c3e263a38b540ce4480764ede01ea7a072) Thanks [@timothyjoh](https://github.com/timothyjoh)! - screenplay: a voice with no body (a character with no outfits, such as a game system or ship's computer) can speak without an entry in the scene cast, as the skill already described.
+
+  screenplay: the builder warns on "a.m." and "p.m." in spoken lines, which the voice reads unreliably.
+
+  screenplay: visual lines name each character in the picture by ID, so story-panels can give them their identity.
+
+  screenplay: every character gets a name that anchors their art and voice, read ahead from the source or invented when the source never names them.
+
+- [`e5a227a`](https://github.com/timothyjoh/skills/commit/e5a227aa7ec6ae6c783cac999171cba059da805c) Thanks [@timothyjoh](https://github.com/timothyjoh)! - Story skills use one invented example story (a seaside bakery) in their docs and tests instead of a published short story.
+
+  - `story-panels` names each character once at the start of their look in every prompt. Before, a two-person layout caption repeated the name, a single-person prompt drawn from `character.md` left it out, and a haircut look dropped it along with the old hair.
+
+- [`51ee0f2`](https://github.com/timothyjoh/skills/commit/51ee0f2431d76e5ec0c585394fd15558375e6a47) Thanks [@timothyjoh](https://github.com/timothyjoh)! - The shared story-folder format now lists the files `film-bible`, `shot-prompts` and `cut-review` write, so screenplay, voice and panel skills know a film folder when they meet one.
+
+- [`a6b474c`](https://github.com/timothyjoh/skills/commit/a6b474c3e263a38b540ce4480764ede01ea7a072) Thanks [@timothyjoh](https://github.com/timothyjoh)! - story-panels: a first name that several characters share ("Guard Captain", "Guard Sergeant") no longer puts all of them in every panel that mentions a guard.
+
+  story-panels: a visual line that names a character by an ID with an underscore (GUARD_CAPTAIN) now puts that character in the panel.
+
+- [`07c22d4`](https://github.com/timothyjoh/skills/commit/07c22d4eb6cb4638a3cc3d972342ac86ce15f4d8) Thanks [@timothyjoh](https://github.com/timothyjoh)! - story-panels: the count sentence now names who is in the picture ("Only Rosa and Biscuit in the picture, each drawn once") instead of counting "people", which drew a second man when one figure was an animal. Two characters who touch (held, carried, on a shoulder, handing something over) share one prompt instead of two layout boxes, which drew the held one twice. New `--accept` keeps checked panels when only the prompt wording changed.
+
+- [`07c22d4`](https://github.com/timothyjoh/skills/commit/07c22d4eb6cb4638a3cc3d972342ac86ce15f4d8) Thanks [@timothyjoh](https://github.com/timothyjoh)! - storytime: a render that is stopped partway (a time limit, Ctrl-C) now keeps the clips it finished. Each clip's hash is recorded before rendering starts; before, the next run found finished clips with no record and deleted them as changed. tts-voice now writes each clip beside its target and renames it, so a stopped batch never leaves half a clip.
+
+- [`c92004f`](https://github.com/timothyjoh/skills/commit/c92004fc06cc0a32fb37e426862a51d3c125668b) Thanks [@timothyjoh](https://github.com/timothyjoh)! - storytime and tts-voice: on Windows, where `python3` is often only the Microsoft Store placeholder, the scripts fall back to the `py` launcher. A `.gitattributes` keeps shell scripts LF on Windows checkouts.
+
+- [`4aaaf63`](https://github.com/timothyjoh/skills/commit/4aaaf6394276a9f5e10e30e9f079645d7a788945) Thanks [@timothyjoh](https://github.com/timothyjoh)! - storytime: stitching works in Git Bash on Windows (clip paths in ffmpeg's concat list are written as `C:/...` paths), and an ffmpeg failure now prints its error instead of exiting silently.
+
+- [`2158677`](https://github.com/timothyjoh/skills/commit/2158677c6f7362c93f5f9f23a35008267c1d23d6) Thanks [@timothyjoh](https://github.com/timothyjoh)! - tts-voice: the sampling temperature no longer travels in a variable named `TEMP`. Git Bash on Windows rewrites `TEMP` as a folder path for Windows programs, so every render there failed with "could not convert string to float".
+
 ## 0.9.1
 
 ### Patch Changes
