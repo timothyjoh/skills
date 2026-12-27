@@ -1,0 +1,66 @@
+/// Mono starter: one idea becomes three, and a number counts up.
+/// Replace the elements and their times. Every element is drawn from `t` alone, so its `life`
+/// decides when it is there; nothing is switched on or off between frames.
+namespace bloodshot.__film__
+
+priv const FPS: f32 = __fps__.0
+priv const CUT: f32 = 2.6
+priv const LONG: f32 = 5.0
+/// Middle of the picture and the top of the art, in points. A 1080x1920 frame is 540x960 points.
+priv const X: f32 = __cap_x__
+priv const Y: f32 = __art_y__
+
+priv struct Film { look: MonoLook, words: Captions }
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v0: ui.View<bloodshot.PreviewMsg>) {
+        v0.stack("frame", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v1 =>
+            let t = bloodshot.secs(sample.t_ns)
+            let k = r.look
+            k.ground(mut stage)
+            let one = between(-9.0, CUT - 0.2)
+            k.text(t, mut v1, mut stage, Text { key: "title", x: X, y: Y, lines: ["One request"], size: 36.0, life: one })
+            k.figure(t, mut v1, mut stage, "asker", X, Y + 90.0, 1.4, Tone.Lit, one)
+            for i in 0..3 {
+                let x = X + 125.0 * (i.to_f32() - 1.0)
+                let when = 0.6 + 0.35 * i.to_f32()
+                k.arrow(t, mut v1, mut stage, [bloodshot.pt2(X, Y + 150.0), bloodshot.pt2(x, Y + 215.0)], between(when, CUT - 0.2), false, true, true)
+                k.card(t, mut v1, mut stage, Card { key: "job$i", x, y: Y + 250.0, w: 110.0, h: 60.0, text: "Job ${i + 1}", life: between(when + 0.2, CUT - 0.2) })
+            }
+            k.text(t, mut v1, mut stage, Text { key: "sum", x: X, y: Y, lines: ["Work done"], size: 36.0, life: from(CUT) })
+            k.count(t, mut v1, mut stage, "n", X, Y + 110.0, 90.0, 0.0, 300.0, CUT + 1.4, 1.2, "")
+            k.bar(t, mut v1, mut stage, "b", X - 180.0, Y + 220.0, 120.0, 26.0, Tone.Grey, CUT + 0.3)
+            k.bar(t, mut v1, mut stage, "c", X - 180.0, Y + 262.0, 360.0, 26.0, Tone.Lit, CUT + 0.6)
+            r.words.draw(t, FPS, mut v1, mut stage)
+        }
+    }
+}
+
+priv fn film() -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let bank = bloodshot.gpu.ShaderTable {}
+    let accent = ui.Color.srgb(227u8, 227u8, 2u8, 1.0)
+    // Face 16 is a font from a file: see "Fonts" in the skill's references/writing.md.
+    let look = MonoLook.new(mut bank, accent, ui.FACE_BOLD)?
+    let words = Captions.lay(caption_pages(), CaptionStyle { mid_x: __cap_x__, top_y: __cap_y__, wide: __cap_w__, now: accent })
+    let long = ms(LONG)
+    let mix = sound_desk(long, "", "", 0.0)?
+    for i in 0..3 { mix.foley.stamp_thunk(ms(0.8 + 0.35 * i.to_f32()), 0.3 * (i.to_f32() - 1.0), 0.5) }
+    mix.foley.chime(ms(CUT + 1.4), 880.0, 700.0, 0.3, 0.0, 0.25)
+    bloodshot.Scene<Film> {
+        title: "__film__", duration_ns: long, tl: bloodshot.Seq.new().compile_timeline()?
+        // No shutter: flat graphics stay sharp, and the pinned engine stops on a blurred frame
+        // that holds more than 64 triangles.
+        spec: bloodshot.CanvasSpec {
+            width_px: bloodshot.EvenPx(__width__u32), height_px: bloodshot.EvenPx(__height__u32), fps: bloodshot.Fps(__fps__u32), shutter_deg: bloodshot.ShutterDeg(0u16)
+            ..bloodshot.CanvasSpec.hd1080p60()
+        }
+        rig: Film { look, words: move words }, shaders: move bank
+        audio: [master(mut mix)?]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(film()?) } catch { e => { std.sys.Stdio.eprintln("${e.detail}"); 1u8 } }
+    }
+}

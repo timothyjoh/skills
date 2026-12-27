@@ -1,0 +1,35 @@
+/// The film's sound: a voice, music that ducks under it, and effects made by the engine.
+///
+///     let mix = sound_desk(bloodshot.ms(6100), "media/narration.wav", "media/music.wav", -8.0)?
+///     mix.foley.stamp_thunk(ms(2.3), 0.0, 0.8)
+///     audio: [master(mut mix)?]
+///
+/// Recordings are 48 kHz WAV files; `film.mjs sound` makes them. With a voice or
+/// music the master lands near -16.5 LUFS; effects alone come out quieter.
+namespace bloodshot.__film__
+
+/// Seconds to the nanoseconds every sound call takes.
+pub fn ms(seconds: f32) -> u64 { bloodshot.ms((seconds * 1000.0 + 0.5).to_u64()) }
+
+/// `voice` and `music` are file paths; "" leaves one out. `music_db` is the level before ducking.
+pub fn sound_desk(long: u64, voice: str, music: str, music_db: f32) -> bloodshot.MixGraph needs { std.sys.Fs } fails { bloodshot.Error } {
+    let mix = bloodshot.MixGraph.new(long, 48000u32)
+    if voice.len > 0 { mix.add_voice(bloodshot.read_wav(voice)?, 0, 0, long, 0.0) }
+    if music.len > 0 { mix.add_music(bloodshot.read_wav(music)?, 0, 0, long, music_db) }
+    mix
+}
+
+/// A finished music and effects track that already gives way to the voice, such as the one
+/// explainer-video's synth writes. It plays at its own level and is not ducked a second time.
+/// Do not give `sound_desk` music as well.
+pub fn bed(mut mix: bloodshot.MixGraph, track: str, gain_db: f32) needs { std.sys.Fs } fails { bloodshot.Error } {
+    mix.music_duck = bloodshot.DuckConfig { depth_db: 0.0 }
+    mix.add_music(bloodshot.read_wav(track)?, 0, 0, mix.duration_ns, gain_db)
+}
+
+/// Mix everything down to media/mix.wav and return the clip for `Scene.audio`.
+pub fn master(mut mix: bloodshot.MixGraph) -> bloodshot.AudioClip needs { std.sys.Fs } fails { bloodshot.Error } {
+    let done = mix.bounce_report()
+    bloodshot.write_wav_i16("media/mix.wav", done.buffer)?
+    bloodshot.AudioClip.single("media/mix.wav")
+}

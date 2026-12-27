@@ -1,0 +1,182 @@
+/// Shared parts for a Bloodshot film: poses, timing curves, simple solids, 3D lettering, framing.
+/// Every curve takes seconds and is a pure function of its arguments, so any frame can be drawn alone.
+namespace bloodshot.__film__
+
+pub const HALF_PI: f32 = 1.5707964
+pub const TAU: f32 = 6.2831855
+
+// ── Poses ─────────────────────────────────────────────────────────────────────
+
+pub fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+pub fn at(x: f32, y: f32, z: f32) -> bloodshot.Transform3D { bloodshot.Transform3D.at(v(x, y, z)) }
+/// A pose placed inside another pose, so parts move with their parent.
+pub fn on(parent: bloodshot.Transform3D, x: f32, y: f32, z: f32) -> bloodshot.Transform3D { parent.compose(at(x, y, z)) }
+pub fn roll(m: bloodshot.Transform3D, a: f32) -> bloodshot.Transform3D { m.rotated_about(v(0.0, 0.0, 1.0), a) }
+pub fn size(m: bloodshot.Transform3D, s: f32) -> bloodshot.Transform3D { m.scaled(s, s, s) }
+
+// ── Timing ────────────────────────────────────────────────────────────────────
+
+/// Linear progress 0 to 1 through a window that starts at `from` and lasts `long` seconds.
+pub fn span(t: f32, from: f32, long: f32) -> f32 { ui.clamp01((t - from) / long) }
+pub fn soft(t: f32, from: f32, long: f32) -> f32 { bloodshot.ease_at(bloodshot.Ease.CubicInOut, span(t, from, long)) }
+pub fn out(t: f32, from: f32, long: f32) -> f32 { bloodshot.ease_at(bloodshot.Ease.QuintOut, span(t, from, long)) }
+/// Scale for something that springs into being. Never zero, because a zero scale is an invalid pose.
+pub fn pop(t: f32, from: f32) -> f32 { std.f32.max(0.001, bloodshot.ease_at(bloodshot.Ease.BackOut, span(t, from, 0.28))) }
+/// Height above rest of a weight released from `high` that lands at `hit`, with one small bounce.
+pub fn drop(t: f32, hit: f32, high: f32) -> f32 {
+    if t < hit {
+        let u = 1.0 - ui.clamp01((hit - t) / 0.3)
+        high * (1.0 - u * u)
+    } else {
+        let u = span(t, hit, 0.2)
+        0.1 * high * u * (1.0 - u)
+    }
+}
+/// A decaying shake that starts at `hit`.
+pub fn shake(t: f32, hit: f32, hz: f32) -> f32 {
+    if t < hit { 0.0 } else { std.f32.sin((t - hit) * hz * TAU) * std.f32.exp(-(t - hit) * 6.0) }
+}
+/// Fixed scatter in 0 to 1 for item `i`, lane `k`. There is no random call: this is it.
+pub fn hash(i: u64, k: u64) -> f32 {
+    let n = (i * 7919 + k * 104729 + 13) % 65521
+    let m = (n * n + n * 31 + 17) % 65521
+    m.to_f32() / 65521.0
+}
+pub fn mix(a: f32, b: f32, u: f32) -> f32 { a + (b - a) * u }
+
+// ── Solids ────────────────────────────────────────────────────────────────────
+
+/// A rounded box standing on `y`, centred on x and z.
+pub fn block(mut m: bloodshot.Mesh3D, w: f32, h: f32, d: f32, r: f32, x: f32, y: f32, z: f32) {
+    m.push_mesh(bloodshot.Mesh3D.slab_segs(v(w, h, d), r, 3), at(x, y + h * 0.5, z))
+}
+/// An upright cylinder standing on `y`.
+pub fn post(mut m: bloodshot.Mesh3D, r: f32, h: f32, x: f32, y: f32, z: f32) {
+    m.push_mesh(bloodshot.Mesh3D.cylinder(r, h, 40, true), at(x, y + h * 0.5, z))
+}
+/// A disc whose flat faces look along z, like a coin held up to the camera.
+pub fn drum(mut m: bloodshot.Mesh3D, r: f32, d: f32, x: f32, y: f32, z: f32) {
+    let e: f32 = 0.18 * d
+    let body = bloodshot.Mesh3D.lathe_profile([
+        bloodshot.profile3d(0.0, -d * 0.5), bloodshot.profile3d(r - e, -d * 0.5), bloodshot.profile3d(r, -d * 0.5 + e)
+        bloodshot.profile3d(r, d * 0.5 - e), bloodshot.profile3d(r - e, d * 0.5), bloodshot.profile3d(0.0, d * 0.5)
+    ], bloodshot.LatheOptions { segments: 56u32 })
+    m.push_mesh(body, at(x, y, z).pitch(HALF_PI))
+}
+/// A flat ring facing z.
+pub fn hoop(mut m: bloodshot.Mesh3D, inner: f32, outer: f32, d: f32, x: f32, y: f32, z: f32) {
+    m.push_mesh(bloodshot.Mesh3D.ring(inner, outer, d, 0.12 * (outer - inner), 72), at(x, y, z).pitch(HALF_PI))
+}
+/// A flat outline given depth. Points run anticlockwise seen from +z.
+pub fn prism(mut m: bloodshot.Mesh3D, pts: [bloodshot.Point2], d: f32, bevel: f32, x: f32, y: f32, z: f32) {
+    m.push_mesh(bloodshot.Mesh3D.extrude_polygon(pts, [], bloodshot.ExtrudeOptions {
+        depth: d, bevel, bevel_segments: 2u32, centered: true
+    }), at(x, y, z))
+}
+/// An ellipse cut from sheet, facing z: eyes, buttons, leaves, badges.
+pub fn oval(mut m: bloodshot.Mesh3D, rx: f32, ry: f32, d: f32, x: f32, y: f32, z: f32) {
+    let pts: Vec<bloodshot.Point2> = []
+    for i in 0..40 {
+        let a = TAU * i.to_f32() / 40.0
+        pts.push(bloodshot.pt2(rx * std.f32.cos(a), ry * std.f32.sin(a)))
+    }
+    prism(mut m, pts.view_of(), d, 0.0, x, y, z)
+}
+/// A round bar between two points: arms, wires, rails, brackets.
+pub fn bar(mut m: bloodshot.Mesh3D, a: bloodshot.V3, b: bloodshot.V3, r: f32) {
+    let mid = a.add(b).mul(0.5)
+    m.push_mesh(bloodshot.Mesh3D.cylinder(r, b.sub(a).length(), 20, true), bloodshot.Transform3D.align_y(mid, b.sub(a).unit()))
+    m.push_mesh(bloodshot.Mesh3D.sphere(r, 10), bloodshot.Transform3D.at(a))
+    m.push_mesh(bloodshot.Mesh3D.sphere(r, 10), bloodshot.Transform3D.at(b))
+}
+
+// ── Props ─────────────────────────────────────────────────────────────────────
+
+/// Meshes that move as one, each with its own finish. Build once before the first frame.
+pub struct Prop { pub meshes: Vec<bloodshot.MeshId> = [], pub skins: Vec<bloodshot.Material3D> = [] }
+
+pub fn Prop.add(mut p: Prop, mut g: bloodshot.Geometry3D, move mesh: bloodshot.Mesh3D, skin: bloodshot.Material3D) {
+    p.meshes.push(g.add(move mesh))
+    p.skins.push(skin.clone())
+}
+pub fn Prop.place(p: Prop, mut stage: bloodshot.Stage, xf: bloodshot.Transform3D) {
+    for i in 0..p.meshes.len() { stage.scene3d.instance(p.meshes[i], xf, p.skins[i]) }
+}
+/// The same, moving from `open` to `close` while the shutter is open, which gives real motion blur.
+pub fn Prop.sweep(p: Prop, mut stage: bloodshot.Stage, open: bloodshot.Transform3D, close: bloodshot.Transform3D) {
+    for i in 0..p.meshes.len() { stage.scene3d.moving_instance_trs(p.meshes[i], open, close, p.skins[i]) }
+}
+
+// ── Lettering ─────────────────────────────────────────────────────────────────
+
+/// Solid letters, centred on x, standing on y = 0, capitals `high` tall. Needs glyphs.blood
+/// (letters.mjs). `v` in the mesh's UVs runs 0 at the foot to 1 at the cap line, for gradients.
+pub fn lettering(text: str, high: f32, depth: f32, bevel: f32) -> bloodshot.Mesh3D {
+    let gap: f32 = 0.03
+    let total: f32 = -gap
+    for c in text.chars() { total += glyph_advance(c) + gap }
+    let m = bloodshot.Mesh3D {}
+    let x: f32 = -0.5 * total
+    for c in text.chars() {
+        for part in glyph_parts(c) {
+            let rings: Vec<Vec<bloodshot.Point2>> = []
+            for flat in part {
+                let ring: Vec<bloodshot.Point2> = []
+                for i in 0..(flat.len() / 2) { ring.push(bloodshot.pt2(flat[2 * i], flat[2 * i + 1])) }
+                rings.push(move ring)
+            }
+            let holes: Vec<Vec<bloodshot.Point2>> = []
+            for i in 1..rings.len() { holes.push(rings[i].clone()) }
+            let g = bloodshot.Mesh3D.extrude_polygon(rings[0].view_of(), holes.view_of(), bloodshot.ExtrudeOptions {
+                depth: depth / high, bevel, bevel_segments: 2u32, centered: true
+            })
+            m.push_mesh(g, at(x * high, 0.0, 0.0).scaled(high, high, high))
+        }
+        x += glyph_advance(c) + gap
+    }
+    for i in 0..m.positions.len() { m.uvs[i] = bloodshot.UV3D { u: 0.5, v: m.positions[i].y / high } }
+    m
+}
+/// Width of a line of `lettering` at capital height `high`.
+pub fn lettering_width(text: str, high: f32) -> f32 {
+    let total: f32 = -0.03
+    for c in text.chars() { total += glyph_advance(c) + 0.03 }
+    total * high
+}
+
+// ── Framing ───────────────────────────────────────────────────────────────────
+
+/// Where the camera stands (`eye`), what it is about (`mid`), and where `mid` lands in the frame:
+/// `high` and `side` are fractions of the frame height above and to the right of centre. Phone
+/// films keep the subject above centre and a little left, clear of the caption and the app buttons.
+@derive(Copy)
+pub struct Look { pub eye: bloodshot.V3, pub mid: bloodshot.V3, pub fov: f32 = 26.0, pub high: f32 = 0.13, pub side: f32 = -0.03, pub stop: f32 = 0.0 }
+
+pub fn Look.camera(q: Look) -> bloodshot.Camera3D {
+    let away = q.mid.sub(q.eye)
+    let half = std.f32.tan(q.fov * 0.5 * std.f32.PI / 180.0)
+    let tall = 2.0 * away.length() * half
+    let ahead = away.unit()
+    let right = ahead.cross(v(0.0, 1.0, 0.0)).unit()
+    let up = right.cross(ahead)
+    let aim = q.mid.sub(up.mul(tall * q.high)).sub(right.mul(tall * q.side))
+    // A 0.24 unit sensor keeps lens blur in proportion to sets a few units across.
+    bloodshot.Camera3D.photograph(q.eye, aim, away.dot(aim.sub(q.eye).unit()), 0.24, 0.12 / half, q.stop)
+}
+/// Where a point of the set shows on the frame, as fractions from the top left. `wide` and `high`
+/// are the frame's size in any unit. For a sunburst behind a prop, or text beside one.
+pub fn on_frame(cam: bloodshot.Camera3D, p: bloodshot.V3, wide: f32, high: f32) -> (f32, f32) {
+    let ahead = cam.target.sub(cam.eye).unit()
+    let right = ahead.cross(v(0.0, 1.0, 0.0)).unit()
+    let up = right.cross(ahead)
+    let to = p.sub(cam.eye)
+    let tall = 2.0 * std.f32.max(to.dot(ahead), 0.001) * std.f32.tan(cam.fov_y_deg * 0.5 * std.f32.PI / 180.0)
+    (0.5 + to.dot(right) / (tall * wide / high), 0.5 - to.dot(up) / tall)
+}
+/// Blend two framings, for a move inside one shot.
+pub fn Look.to(a: Look, b: Look, u: f32) -> Look {
+    Look {
+        eye: a.eye.lerp(b.eye, u), mid: a.mid.lerp(b.mid, u), fov: mix(a.fov, b.fov, u)
+        high: mix(a.high, b.high, u), side: mix(a.side, b.side, u), stop: mix(a.stop, b.stop, u)
+    }
+}

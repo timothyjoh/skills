@@ -1,0 +1,5 @@
+/// No 3D letters yet. letters.mjs replaces this file with outlines from a font.
+namespace bloodshot.__film__
+
+pub fn glyph_advance(c: u32) -> f32 { let _ = c; 0.3 }
+pub fn glyph_parts(c: u32) -> Vec<Vec<Vec<f32>>> { let _ = c; [] }

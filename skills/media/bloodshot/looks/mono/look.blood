@@ -1,0 +1,281 @@
+/// Mono: flat motion graphics on black with white type and one glowing accent.
+/// Nothing here is path traced, so it renders many times faster than the other looks. Every
+/// element is its own layer: that is what lets it pop, fade and glow as one piece. All positions
+/// and sizes are in points: half an output pixel count, so a 1080x1920 frame is 540x960.
+/// An element's `life` says when it pops in and when it fades out.
+namespace bloodshot.__film__
+
+@derive(Copy)
+pub struct MonoLook { pub accent: ui.Color, pub face: u8, priv dots: bloodshot.gpu.ShaderId }
+
+/// On screen from `from` (it pops in over nine frames) until `to` (it fades over six).
+@derive(Copy)
+pub struct Life { pub from: f32 = -9.0, pub to: f32 = 1.0e9 }
+pub fn from(t: f32) -> Life { Life { from: t } }
+pub fn between(a: f32, b: f32) -> Life { Life { from: a, to: b } }
+
+@derive(Copy, Eq)
+pub enum Tone { Plain, Lit, Grey, Dim }
+
+pub fn grey(level: u8) -> ui.Color { ui.Color.srgb(level, level, level, 1.0) }
+
+pub fn MonoLook.new(mut bank: bloodshot.gpu.ShaderTable, accent: ui.Color, face: u8) -> MonoLook fails { bloodshot.Error } {
+    MonoLook { accent, face, dots: bank.add(bloodshot.gpu.CustomShaderSpec { id: 0u32, name: "mono_dots", entry: "mono_dots", msl: MONO_DOTS })? }
+}
+
+/// Black with a faint grid of dots. Call it first.
+pub fn MonoLook.ground(k: MonoLook, mut stage: bloodshot.Stage) {
+    stage.full_frame(k.dots.stamp(bloodshot.gpu.CustomParams.zero()), 0.0)
+}
+
+pub fn MonoLook.tint(k: MonoLook, tone: Tone) -> ui.Color {
+    match tone { Tone.Lit => k.accent, Tone.Plain => grey(255u8), _ => grey(122u8) }
+}
+
+/// Start an element that turns and grows about (x, y). False means it is not on screen: draw nothing.
+priv fn MonoLook.open(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, x: f32, y: f32, turn: f32, life: Life, tone: Tone) -> bool {
+    let _ = k
+    if t < life.from - 0.0005 || t >= life.to + 0.2 { return false }
+    let into = span(t, life.from - 0.034, 0.3)
+    let grow = 0.72 + 0.28 * bloodshot.ease_at(bloodshot.Ease.BackOut, into)
+    let show = std.f32.min(span(t, life.from - 0.034, 0.1), 1.0 - span(t + 0.034, life.to, 0.2))
+    let level: f32 = if tone == Tone.Dim { 0.3 } else { 1.0 }
+    stage.layer_begin(v, bloodshot.gpu.LayerTransform { anchor_x: x, anchor_y: y, sx: grow, sy: grow, rotate_deg: turn, opacity: show * level })
+    true
+}
+priv fn MonoLook.close(k: MonoLook, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, glow: bool) {
+    if glow {
+        // A shadow in the accent colour: it lies behind the shape, so dark details on it stay dark.
+        stage.layer_effect(bloodshot.gpu.LayerEffect.drop_shadow(bloodshot.gpu.DropShadow { radius_px: 30.0, spread_px: 2.0, dx_px: 0.0, dy_px: 0.0, tint: ui.Color { a: 0.75, ..k.accent } }))
+    }
+    stage.layer_end(v)
+}
+
+/// One line of type, centred on (x, y) in a box `wide` points across.
+priv fn MonoLook.line(k: MonoLook, mut v: ui.View<bloodshot.PreviewMsg>, key: str, text: str, x: f32, y: f32, wide: f32, size: f32, ink: ui.Color) {
+    let high = 1.5 * size
+    let slot = bloodshot.place(mut v, key, x - 0.5 * wide, y - 0.5 * high, wide, high)
+    let style = v.style(ui.Style { font: ui.Font.aligned(size, k.face, ui.TextAlign.Center), color: .Some(ink) })
+    v.text_box("t", text, ui.Sizing.Fixed { pt: wide }, ui.Sizing.Fixed { pt: high }, style)
+    v.end(move slot)
+}
+
+pub struct Text {
+    pub key: str, pub x: f32, pub y: f32, pub lines: Vec<str>
+    pub size: f32 = 30.0
+    pub tone: Tone = Tone.Plain
+    pub glow: bool = false
+    pub life: Life = Life {}
+}
+/// Lines of type, centred on (x, y).
+pub fn MonoLook.text(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, q: Text) {
+    if !k.open(t, mut v, mut stage, q.x, q.y, 0.0, q.life, q.tone) { return }
+    let n = q.lines.len()
+    for i in 0..n {
+        k.line(mut v, "${q.key}$i", q.lines[i], q.x, q.y + (i.to_f32() - 0.5 * (n - 1).to_f32()) * 1.22 * q.size, 1.84 * std.f32.min(q.x, stage.canvas.w - q.x), q.size, k.tint(q.tone))
+    }
+    k.close(mut v, mut stage, q.glow)
+}
+
+pub struct Card {
+    pub key: str, pub x: f32, pub y: f32, pub w: f32, pub h: f32
+    pub text: str = ""
+    /// A smaller grey line under the text.
+    pub sub: str = ""
+    pub size: f32 = 22.0
+    pub tone: Tone = Tone.Plain
+    /// Three window dots in the corner, for a card that stands for a program.
+    pub window: bool = false
+    pub life: Life = Life {}
+}
+/// A dark rounded box with a thin outline, centred on (x, y). Lit, it takes the accent and glows.
+pub fn MonoLook.card(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, q: Card) {
+    if !k.open(t, mut v, mut stage, q.x, q.y, 0.0, q.life, q.tone) { return }
+    let lit = q.tone == Tone.Lit
+    let ink = if q.tone == Tone.Grey { grey(90u8) } else { k.tint(q.tone) }
+    let fill = if lit { ui.Color { r: 0.03 * k.accent.r + 0.004, g: 0.03 * k.accent.g + 0.004, b: 0.03 * k.accent.b + 0.004, a: 1.0 } } else { grey(20u8) }
+    let _ = bloodshot.draw_panel_spec(mut v, q.key, ui.Rect.new(q.x - 0.5 * q.w, q.y - 0.5 * q.h, q.w, q.h), bloodshot.PanelSpec { radius: 11.0, fill, border: ink, border_w: if lit { 3.0 } else { 1.5 } })
+    if q.window { for i in 0..3 { disc(mut stage, q.x - 0.5 * q.w + 17.0 + 12.0 * i.to_f32(), q.y - 0.5 * q.h + 16.0, 3.4, grey(90u8)) } }
+    let two = q.sub.len > 0
+    if q.text.len > 0 { k.line(mut v, "${q.key} a", q.text, q.x, if two { q.y - 0.36 * q.size } else { q.y }, q.w, q.size, if lit { k.accent } else { grey(255u8) }) }
+    if two { k.line(mut v, "${q.key} b", q.sub, q.x, q.y + 0.72 * q.size, q.w, 0.62 * q.size, grey(168u8)) }
+    k.close(mut v, mut stage, lit)
+}
+
+/// An arrow along `pts`, drawn over 0.4 seconds from `life.from`. `lit` turns it to the accent and
+/// `flow` sends two dots along it, one trip every 1.2 seconds.
+pub fn MonoLook.arrow(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, pts: [bloodshot.Point2], life: Life, lit: bool, flow: bool, head: bool) {
+    if t < life.from || t >= life.to { return }
+    let ink = if lit { k.accent } else { grey(138u8) }
+    stage.layer_begin(v, bloodshot.gpu.LayerTransform {})
+    let total: f32 = 0.0
+    for i in 1..pts.len { total += gap(pts[i - 1], pts[i]) }
+    let reach = total * out(t, life.from - 0.034, 0.4)
+    let done: f32 = 0.0
+    for i in 1..pts.len {
+        let long = gap(pts[i - 1], pts[i])
+        if reach > done + 0.01 { stroke(mut stage, pts[i - 1], along(pts, std.f32.min(reach, done + long)).0, 1.5, ink) }
+        done += long
+    }
+    if head {
+        let (p, d) = along(pts, reach)
+        tri(mut stage, bloodshot.pt2(p.x + 2.0 * d.x, p.y + 2.0 * d.y), bloodshot.pt2(p.x - 9.0 * d.x - 6.0 * d.y, p.y - 9.0 * d.y + 6.0 * d.x), bloodshot.pt2(p.x - 9.0 * d.x + 6.0 * d.y, p.y - 9.0 * d.y - 6.0 * d.x), ink)
+    }
+    if flow && reach > 0.99 * total {
+        for i in 0..2 {
+            let (p, _) = along(pts, total * std.f32.fract(t / 1.2 + 0.5 * i.to_f32()))
+            disc(mut stage, p.x, p.y, 4.0, k.accent)
+        }
+    }
+    stage.layer_end(v)
+}
+
+/// A block figure about 78 points tall at `s` 1, its middle at (x, y): a program or an agent.
+pub fn MonoLook.figure(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, x: f32, y: f32, s: f32, tone: Tone, life: Life) {
+    if !k.open(t, mut v, mut stage, x, y, 0.0, life, tone) { return }
+    let ink = k.tint(tone)
+    let top = y + std.f32.sin((t * 30.0 + x) / 22.0) - 39.0 * s
+    let _ = bloodshot.draw_panel_spec(mut v, "$key head", ui.Rect.new(x - 19.0 * s, top, 38.0 * s, 33.0 * s), bloodshot.PanelSpec { radius: 9.0 * s, fill: ink })
+    let _ = bloodshot.draw_panel_spec(mut v, "$key eyes", ui.Rect.new(x - 12.0 * s, top + 11.0 * s, 24.0 * s, 9.0 * s), bloodshot.PanelSpec { radius: 4.5 * s, fill: grey(0u8) })
+    stage.fill_polygon([ui.canvas.Pt { x: x - 17.0 * s, y: top + 38.0 * s }, ui.canvas.Pt { x: x + 17.0 * s, y: top + 38.0 * s }, ui.canvas.Pt { x: x + 24.0 * s, y: top + 77.0 * s }, ui.canvas.Pt { x: x - 24.0 * s, y: top + 77.0 * s }], ink, 1.0)
+    k.close(mut v, mut stage, tone == Tone.Lit)
+}
+
+/// A person: a round head and shoulders, about 60 points tall at `s` 1.
+pub fn MonoLook.person(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, x: f32, y: f32, s: f32, tone: Tone, life: Life) {
+    if !k.open(t, mut v, mut stage, x, y, 0.0, life, tone) { return }
+    let ink = k.tint(tone)
+    let up = y + std.f32.sin((t * 30.0 + x) / 22.0)
+    disc(mut stage, x, up - 15.0 * s, 15.5 * s, ink)
+    let pts: Vec<ui.canvas.Pt> = []
+    for i in 0..25 {
+        let a = std.f32.PI * i.to_f32() / 24.0
+        pts.push(ui.canvas.Pt { x: x - 26.0 * s * std.f32.cos(a), y: up + 32.0 * s - 28.0 * s * std.f32.sin(a) })
+    }
+    stage.fill_polygon(pts, ink, 1.0)
+    k.close(mut v, mut stage, tone == Tone.Lit)
+}
+
+/// A sheet of paper with a folded corner, about 44 points tall at `s` 1.
+pub fn MonoLook.sheet(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, x: f32, y: f32, s: f32, tone: Tone, life: Life) {
+    if !k.open(t, mut v, mut stage, x, y, 0.0, life, tone) { return }
+    let ink = if tone == Tone.Plain { grey(216u8) } else { k.tint(tone) }
+    stage.fill_polygon([ui.canvas.Pt { x: x - 17.0 * s, y: y - 22.0 * s }, ui.canvas.Pt { x: x + 8.0 * s, y: y - 22.0 * s }, ui.canvas.Pt { x: x + 17.0 * s, y: y - 13.0 * s }, ui.canvas.Pt { x: x + 17.0 * s, y: y + 22.0 * s }, ui.canvas.Pt { x: x - 17.0 * s, y: y + 22.0 * s }], ink, 1.0)
+    for i in 0..3 { stroke(mut stage, bloodshot.pt2(x - 9.0 * s, y + (8.0 * i.to_f32() - 5.5) * s), bloodshot.pt2(x + (if i == 2 { 1.0 } else { 9.0 }) * s, y + (8.0 * i.to_f32() - 5.5) * s), 1.6 * s, grey(0u8)) }
+    k.close(mut v, mut stage, tone == Tone.Lit)
+}
+
+/// A whole number that counts from `a` to `b` and lands at time `land`. Every digit has a place of
+/// its own that never moves, so the number does not shiver as it runs or jump as it grows.
+pub fn MonoLook.count(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, x: f32, y: f32, size: f32, a: f32, b: f32, land: f32, long: f32, unit: str) {
+    if !k.open(t, mut v, mut stage, x, y, 0.0, from(land - long), Tone.Lit) { return }
+    let now = mix(a, b, soft(t, land - long, long))
+    let before = mix(a, b, soft(t - 0.034, land - long, long)) + 0.5
+    let n = std.f32.round(now).to_u64()
+    let digits: u64 = 1
+    let most = std.f32.round(std.f32.max(a, b)).to_u64()
+    while most >= 10 { most = most / 10; digits += 1 }
+    let cell = 0.66 * size
+    let right = x + 0.5 * cell * (digits + unit.len).to_f32()
+    let place: u64 = 1
+    for i in 0..digits {
+        // A new leading digit fades up instead of snapping in.
+        let show = if i == 0 || before >= place.to_f32() { 1.0 } else { 0.6 }
+        if n >= place || i == 0 {
+            k.line(mut v, "$key $i", "${(n / place) % 10}", right - cell * (unit.len + i).to_f32() - 0.5 * cell, y, 1.4 * cell, size, ui.Color { a: show, ..k.accent })
+        }
+        place = place * 10
+    }
+    if unit.len > 0 { k.line(mut v, "$key unit", unit, right - 0.5 * cell * unit.len.to_f32(), y, 1.5 * cell * unit.len.to_f32(), size, k.accent) }
+    k.close(mut v, mut stage, true)
+}
+
+/// A bar that grows from its left end over 0.8 seconds. (x, y) is the middle of that end.
+pub fn MonoLook.bar(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, x: f32, y: f32, w: f32, h: f32, tone: Tone, at: f32) {
+    if t < at { return }
+    stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: span(t, at - 0.034, 0.1) })
+    let now = std.f32.max(h, w * out(t, at - 0.034, 0.8))
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y - 0.5 * h, now, h), bloodshot.PanelSpec { radius: 5.0, fill: k.tint(tone) })
+    k.close(mut v, mut stage, tone == Tone.Lit)
+}
+
+/// An outlined stamp that lands at a tilt, then is struck through at `strike` (never, if it is late).
+pub fn MonoLook.stamp(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, text: str, x: f32, y: f32, w: f32, size: f32, life: Life, strike: f32) {
+    let hit = 6.0 * shake(t, strike, 5.0)
+    if !k.open(t, mut v, mut stage, x, y, -6.0 + hit * 0.4, life, Tone.Plain) { return }
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x - 0.5 * w, y - 0.95 * size, w, 1.9 * size), bloodshot.PanelSpec { radius: 8.0, fill: grey(0u8), border: grey(255u8), border_w: 3.5 })
+    k.line(mut v, "$key a", text, x, y, w, size, grey(255u8))
+    let across = out(t, strike, 0.25)
+    if across > 0.0 { stroke(mut stage, bloodshot.pt2(x - 0.5 * w - 14.0, y + 7.0), bloodshot.pt2(x - 0.5 * w - 14.0 + (w + 28.0) * across, y + 7.0 - 14.0 * across), 0.07 * size, k.accent) }
+    k.close(mut v, mut stage, false)
+}
+
+/// A tick or a cross in a disc.
+pub fn MonoLook.mark(k: MonoLook, t: f32, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, x: f32, y: f32, s: f32, yes: bool, life: Life) {
+    if !k.open(t, mut v, mut stage, x, y, 0.0, life, Tone.Plain) { return }
+    disc(mut stage, x, y, 12.0 * s, if yes { k.accent } else { grey(255u8) })
+    let ink = grey(0u8)
+    if yes {
+        stroke(mut stage, bloodshot.pt2(x - 5.5 * s, y + 0.5 * s), bloodshot.pt2(x - 1.5 * s, y + 4.5 * s), 1.6 * s, ink)
+        stroke(mut stage, bloodshot.pt2(x - 1.5 * s, y + 4.5 * s), bloodshot.pt2(x + 6.0 * s, y - 4.5 * s), 1.6 * s, ink)
+    } else {
+        for d in [-1.0f32, 1.0f32] { stroke(mut stage, bloodshot.pt2(x - 4.5 * s, y - 4.5 * d * s), bloodshot.pt2(x + 4.5 * s, y + 4.5 * d * s), 1.6 * s, ink) }
+    }
+    k.close(mut v, mut stage, false)
+}
+
+// ── Shapes, inside an open layer ────────────────────────────────────────────
+
+priv fn gap(a: bloodshot.Point2, b: bloodshot.Point2) -> f32 { std.f32.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) }
+
+/// The point `d` along a line of points, and the way it is heading.
+priv fn along(pts: [bloodshot.Point2], d: f32) -> (bloodshot.Point2, bloodshot.Point2) {
+    let left = d
+    for i in 1..pts.len {
+        let a = pts[i - 1]
+        let b = pts[i]
+        let long = std.f32.max(gap(a, b), 0.001)
+        if left <= long || i + 1 == pts.len {
+            let u = ui.clamp01(left / long)
+            return (bloodshot.pt2(mix(a.x, b.x, u), mix(a.y, b.y, u)), bloodshot.pt2((b.x - a.x) / long, (b.y - a.y) / long))
+        }
+        left -= long
+    }
+    (pts[0], bloodshot.pt2(1.0, 0.0))
+}
+
+pub fn disc(mut stage: bloodshot.Stage, x: f32, y: f32, r: f32, ink: ui.Color) {
+    let pts: Vec<ui.canvas.Pt> = []
+    for i in 0..28 {
+        let a = TAU * i.to_f32() / 28.0
+        pts.push(ui.canvas.Pt { x: x + r * std.f32.cos(a), y: y + r * std.f32.sin(a) })
+    }
+    stage.fill_polygon(pts, ink, 1.0)
+}
+
+/// A straight line with round ends, `r` points either side of its middle.
+pub fn stroke(mut stage: bloodshot.Stage, a: bloodshot.Point2, b: bloodshot.Point2, r: f32, ink: ui.Color) {
+    let turn = std.f32.atan2(b.y - a.y, b.x - a.x)
+    let pts: Vec<ui.canvas.Pt> = []
+    for i in 0..18 {
+        let c = if i < 9 { b } else { a }
+        let w = turn - HALF_PI + std.f32.PI * (if i < 9 { i } else { i - 1 }).to_f32() / 8.0
+        pts.push(ui.canvas.Pt { x: c.x + r * std.f32.cos(w), y: c.y + r * std.f32.sin(w) })
+    }
+    stage.fill_polygon(pts, ink, 1.0)
+}
+
+priv fn tri(mut stage: bloodshot.Stage, a: bloodshot.Point2, b: bloodshot.Point2, c: bloodshot.Point2, ink: ui.Color) {
+    stage.fill_polygon([ui.canvas.Pt { x: a.x, y: a.y }, ui.canvas.Pt { x: b.x, y: b.y }, ui.canvas.Pt { x: c.x, y: c.y }], ink, 1.0)
+}
+
+priv const MONO_DOTS: str = "
+kernel void mono_dots(device uchar4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]], uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    float k = min(float(u.w), float(u.h)) / 1080.0f; float2 p = (float2(g) + 0.5f) / k;
+    float2 c = p - 36.0f * (floor(p / 36.0f) + 0.5f);
+    float d = smoothstep(2.6f, 1.6f, length(c)) * 0.10f;
+    float2 q = p / 1080.0f - 0.5f * float2(u.w, u.h) / (1080.0f * k); d *= 1.0f - 0.7f * smoothstep(0.35f, 0.95f, length(q));
+    uchar b = uchar(d * 255.0f + 0.5f); img[g.y * u.stride + g.x] = uchar4(b, b, b, 255);
+}
+"

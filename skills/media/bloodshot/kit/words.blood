@@ -1,0 +1,4 @@
+/// No captions yet. captions.mjs replaces this file with the words of the narration and their times.
+namespace bloodshot.__film__
+
+pub fn caption_pages() -> Vec<Page> { [] }

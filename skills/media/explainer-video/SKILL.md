@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Make short animated explainer videos built entirely in code (Remotion, fframes or HyperFrames, chosen by the style), in one or more of 23 visual styles (toy brick, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour, newsroom chart and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, an explainer built with fframes or HyperFrames, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
+description: Make short animated explainer videos built entirely in code (Remotion, fframes, HyperFrames or Bloodshot, chosen by the style), in one or more of 26 visual styles (toy brick, ink and toon comic, painted oil, tabletop miniature, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour, newsroom chart and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, an explainer built with fframes, HyperFrames or Bloodshot, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
 ---
 
 # Explainer Video
@@ -11,6 +11,7 @@ Each style has one render engine, in the "Renders in" column of [styles/README.m
 
 - fframes (Rust): [references/fframes.md](references/fframes.md), which hands the build to the **fframes-video** skill beside this one.
 - HyperFrames (HTML): [references/hyperframes.md](references/hyperframes.md).
+- Bloodshot (Blood, path-traced light): [references/bloodshot.md](references/bloodshot.md), which hands the build to the **bloodshot** skill beside this one. Apple silicon Macs only.
 
 ## Inputs
 
@@ -38,7 +39,7 @@ One style makes one film. Two or more make one film per style plus a side-by-sid
 Check before scaffolding, and report what is missing with the step it blocks:
 
 - `node --version` 20 or newer, `npm`, `ffmpeg -version` and `ffprobe -version`.
-- For the engines you picked: Remotion needs only the tools above; fframes needs Rust and HyperFrames needs `npx` (see their files).
+- For the engines you picked: Remotion needs only the tools above; fframes needs Rust, HyperFrames needs `npx`, and Bloodshot needs its engine, about 500 MB (see their files).
 - Remotion: each project's `npm install` takes about 1 GB while you work (including Remotion's headless Chrome, which the first render downloads); step 10 deletes it when the film is done.
 - Narration uses the **narrate** skill installed beside this one (`../narrate/scripts/narrate.mjs`; `new-project.mjs` records its path in the project, and `EXPLAINER_NARRATE` overrides it). Its first run installs its packages and the Kokoro voice and builds whisper.cpp with the `base.en` model, about 700 MB in all, into `~/.cache/narrate` (`NARRATE_HOME` overrides), shared by every project. Building whisper needs a C compiler (Xcode Command Line Tools on macOS); without it narration still works, with estimated word times. Every film needs the narrate skill, `--silent` ones too (they take their beat times from it), but a `--silent` run downloads nothing.
 
@@ -54,6 +55,7 @@ One project folder holds the shared story and every style, whatever the engine:
   src/  tools/  public/   the Remotion project, only when a Remotion style is picked
   fframes/<id>/           one crate per fframes style
   hyperframes/<id>/       one folder per HyperFrames style
+  bloodshot/<id>/         one film folder per Bloodshot style
   out/<id>.mp4            every finished film
 ```
 
@@ -77,17 +79,17 @@ Narrate once per project; every style uses the same files. With a Remotion style
 node tools/narrate.mjs            # or --silent for no voice
 ```
 
-With none, run the narrate skill directly, as the engine's file shows. Then set up the fframes and HyperFrames folders, which copy the narration in.
+With none, run the narrate skill directly, as the engine's file shows. Then set up the fframes, HyperFrames and Bloodshot folders, which copy the narration in.
 
 It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully. A script that speaks numbers as words often lands on `estimate` (whisper prints digits); the fix is in [references/script.md](references/script.md#when-timing-falls-back-to-estimate). `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
 
 ## 6. Build each style
 
-For a style on fframes or HyperFrames, follow the engine's file. For the Remotion styles, read [references/kit.md](references/kit.md) once per project. For each one: read `styles/<id>.md` and the [references/techniques.md](references/techniques.md) sections it links, then write `src/styles/<id>/Scene.tsx` (helpers go beside it) and `scores/<id>.json` ([references/audio.md](references/audio.md)), and run `node tools/synth.mjs --style <id>`.
+For a style on fframes, HyperFrames or Bloodshot, follow the engine's file. For the Remotion styles, read [references/kit.md](references/kit.md) once per project. For each one: read `styles/<id>.md` and the [references/techniques.md](references/techniques.md) sections it links, then write `src/styles/<id>/Scene.tsx` (helpers go beside it) and `scores/<id>.json` ([references/audio.md](references/audio.md)), and run `node tools/synth.mjs --style <id>`.
 
 Recompose for the project's aspect ratio rather than cropping: tall frames stack subjects, wide frames set them side by side, and nothing that matters enters the bottom quarter on a tall frame (captions live there).
 
-With three or more styles and a host that has subagents, give each style to its own subagent: the project path, the style id, the path to its style file and its engine's file, and `shots.md`. Each one writes only its own folder (`src/styles/<id>/`, `fframes/<id>/` or `hyperframes/<id>/`) and `scores/<id>.json`, runs synth and stills for its own style, and reports its stills. Shared files (`script.json`, `src/data`, `src/lib`, `tools`) are read-only to them.
+With three or more styles and a host that has subagents, give each style to its own subagent: the project path, the style id, the path to its style file and its engine's file, and `shots.md`. Each one writes only its own folder (`src/styles/<id>/`, `fframes/<id>/`, `hyperframes/<id>/` or `bloodshot/<id>/`) and `scores/<id>.json`, runs synth and stills for its own style, and reports its stills. Shared files (`script.json`, `src/data`, `src/lib`, `tools`) are read-only to them.
 
 ## 7. Check stills, then fix
 
@@ -123,12 +125,13 @@ After every finished and checked render (the first one and every re-render after
 - Remotion: `rm -rf <project>/node_modules` and nothing else. Keep `package-lock.json`, `src/`, `public/`, `scores/`, `out/` and the shared caches under `~/.cache/explainer-video`. Give the reinstall command (`npm install` in the project).
 - fframes: each crate's `target/` ([references/fframes.md](references/fframes.md)).
 - HyperFrames: nothing to delete.
+- Bloodshot: `film.mjs clean` on each film folder.
 
 ## Changes and reuse
 
 - Before a change to a Remotion style, check that `<project>/node_modules` exists. If it was deleted, run `npm install` in the project first (the lockfile brings back the same versions; it takes a minute or two and about 1.5 GB, and the next render downloads Remotion's headless Chrome again, which lives inside `node_modules`). The voice model and whisper stay in the shared cache, so narration needs no new download.
 - Asked to change a film ("slower", "warmer light", "bigger counter"): edit that style's scene or score and re-render only it (`--styles <id>`). The rest stays the same because the code is the film.
-- Script changes move every word time: re-run the narration, set up each fframes and HyperFrames folder again, then `synth.mjs` for each style, then stills.
+- Script changes move every word time: re-run the narration, set up each fframes, HyperFrames and Bloodshot folder again, then `synth.mjs` for each style, then stills.
 - A finished scene is an engine for its look. Copy `src/styles/<id>/` into a new project and key it to the new script for the same look on a new story.
 - Adding a Remotion style later: re-run `new-project.mjs --dir <project> --styles <new-id>`.
 
@@ -144,3 +147,4 @@ After every finished and checked render (the first one and every re-render after
 | [references/audio.md](references/audio.md) | Writing a score: instruments, kits, effects, mix |
 | [references/fframes.md](references/fframes.md) | A style renders in fframes: what changes from scaffold to render |
 | [references/hyperframes.md](references/hyperframes.md) | A style renders in HyperFrames: scaffold, scene, sound, checks, render |
+| [references/bloodshot.md](references/bloodshot.md) | A style renders in Bloodshot: looks and speeds, narration into the film, sound, checks, render |

@@ -1,0 +1,101 @@
+/// Tabletop: painted wood, plaster and polished metal on a seamless paper sweep, photographed with
+/// a long lens. The engine's own path tracer with nothing drawn over it, so this look costs the most.
+///
+/// Stage a shot as a function of time that fills a `Table`, then call it twice, at the opening and
+/// the closing of the shutter: `shoot` turns the difference into real motion blur.
+namespace bloodshot.__film__
+
+pub struct Placed { priv mesh: bloodshot.MeshId, priv xf: bloodshot.Transform3D, priv skin: bloodshot.Material3D }
+pub struct Table { priv things: Vec<Placed> = [] }
+
+/// Set a prop down. Place the same props in the same order for every time, and hide one by scaling
+/// it to 0.001: the two halves of a frame are matched by position in the list.
+pub fn Table.put(mut s: Table, p: Prop, xf: bloodshot.Transform3D) {
+    for i in 0..p.meshes.len() { s.things.push(Placed { mesh: p.meshes[i], xf, skin: p.skins[i].clone() }) }
+}
+
+@derive(Copy)
+pub struct Mood {
+    /// Light from every side, the main card on the left, the small one on the right, one behind.
+    pub sky: bloodshot.V3 = bloodshot.V3 { x: 0.15, y: 0.16, z: 0.19 }
+    pub key: bloodshot.V3 = bloodshot.V3 { x: 1650.0, y: 1450.0, z: 1180.0 }
+    pub fill: bloodshot.V3 = bloodshot.V3 { x: 360.0, y: 430.0, z: 560.0 }
+    pub rim: bloodshot.V3 = bloodshot.V3 { x: 700.0, y: 720.0, z: 800.0 }
+    /// Turn off for a set with a wall close behind it: the card would stand inside the wall.
+    pub back_light: bool = true
+    pub exposure: f32 = 0.62
+    /// Rays per pixel. 24 is enough to judge a still, 48 for the film.
+    pub rays: u32 = 48u32
+}
+pub fn day() -> Mood { Mood {} }
+/// Cool dusk with one warm lamp, for lit windows and snow.
+pub fn night() -> Mood {
+    Mood { sky: v(0.05, 0.085, 0.2), key: v(420.0, 560.0, 900.0), fill: v(620.0, 370.0, 170.0), back_light: false }
+}
+
+@derive(Copy)
+pub struct TableLook { priv card: bloodshot.MeshId }
+pub fn TableLook.new(mut g: bloodshot.Geometry3D) -> TableLook { TableLook { card: g.add(bloodshot.Mesh3D.panel()) } }
+
+/// Light and photograph the set. `open` and `close` are the camera and table at `t` and at
+/// `t + stage.shutter_s`.
+pub fn TableLook.shoot(k: TableLook, mut stage: bloodshot.Stage, cam_open: bloodshot.Camera3D, cam_close: bloodshot.Camera3D, m: Mood, open: Table, close: Table) {
+    stage.scene3d.begin_shutter(cam_open, cam_close, bloodshot.Trace3D {
+        spp: m.rays, bounces: 4u32, denoise_passes: 3u32, coverage_filter: 0.62
+        environment: m.sky, exposure: m.exposure, firefly_limit: 8.0
+    })
+    for i in 0..open.things.len() {
+        let a = open.things[i]
+        let b = close.things[i]
+        let moved = a.xf.origin.distance_sq(b.xf.origin) + a.xf.x.distance_sq(b.xf.x) + a.xf.y.distance_sq(b.xf.y)
+        // A prop that is popping in changes size too fast to blur well: leave it sharp.
+        let grown = std.f32.abs(a.xf.x.length() - b.xf.x.length()) > 0.2 * a.xf.x.length()
+        if moved > 0.0000001 && !grown { stage.scene3d.moving_instance_trs(a.mesh, a.xf, b.xf, a.skin) } else { stage.scene3d.instance(a.mesh, a.xf, a.skin) }
+    }
+    let up = v(0.0, 1.0, 0.0)
+    let aim = v(0.0, 1.6, 0.0)
+    // A broad dim card behind the camera gives flat metal something to reflect.
+    stage.scene3d.area_light(k.card, v(2.0, 9.0, 22.0), aim, up, 16.0, 9.0, v(900.0, 760.0, 560.0))
+    stage.scene3d.area_light(k.card, v(-6.0, 8.5, 8.0), aim, up, 5.0, 5.0, m.key)
+    stage.scene3d.area_light(k.card, v(8.0, 4.5, 6.0), aim, up, 2.0, 7.0, m.fill)
+    if m.back_light { stage.scene3d.area_light(k.card, v(3.5, 9.0, -5.0), aim, up, 5.0, 2.5, m.rim) }
+    stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+        log_contrast: 1.1, bloom_threshold: 1.4, bloom_intensity: 0.05, star_intensity: 0.0, bloom_radius_px: 22.0, vignette: 0.14
+    })
+}
+
+// ── Finishes. Colours are sRGB hex; the light warms and darkens them, so pick a step brighter. ──
+
+pub fn hue(hex: u32) -> bloodshot.V3 {
+    bloodshot.V3.srgb(((hex >> 16u32) & 255u32).to_u8(), ((hex >> 8u32) & 255u32).to_u8(), (hex & 255u32).to_u8())
+}
+/// Chalky and dry: plaster, card, unpainted wood.
+pub fn matte(hex: u32) -> bloodshot.Material3D { bloodshot.Material3D { albedo: hue(hex), roughness: 0.75 } }
+/// Enamel paint under a clear coat: letters, toys, signs.
+pub fn gloss(hex: u32) -> bloodshot.Material3D { bloodshot.Material3D { albedo: hue(hex), roughness: 0.4, clearcoat: 1.0, coat_roughness: 0.1 } }
+pub fn gold() -> bloodshot.Material3D { bloodshot.Material3D { albedo: v(0.95, 0.60, 0.20), metallic: 1.0, roughness: 0.25 } }
+pub fn steel() -> bloodshot.Material3D { bloodshot.Material3D { albedo: v(0.55, 0.58, 0.63), metallic: 1.0, roughness: 0.3 } }
+/// A lamp or a lit window. 1 is about as bright as lit plaster, 3 glows.
+pub fn lit(hex: u32, power: f32) -> bloodshot.Material3D { bloodshot.Material3D { albedo: v(0.05, 0.05, 0.05), emission: hue(hex).mul(power), roughness: 0.5 } }
+pub fn glass() -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.03, ior: 1.5, thin_thickness: 0.05, sigma_a: v(2.5, 0.5, 1.0), transparent_shadows: true }
+}
+
+// ── Set pieces ──────────────────────────────────────────────────────────────────
+
+/// Floor and back wall in one seamless curve. Put it at the origin.
+pub fn sweep(mut g: bloodshot.Geometry3D, hex: u32) -> Prop {
+    let p = Prop {}
+    p.add(mut g, bloodshot.Mesh3D.cyclorama(80.0, 20.0, -9.0, 6.0, 30.0), bloodshot.Material3D { albedo: hue(hex), roughness: 0.6 })
+    p
+}
+/// A round stand 0.8 tall and 2.8 across, white with a gold band.
+pub fn stand(mut g: bloodshot.Geometry3D) -> Prop {
+    let p = Prop {}
+    p.add(mut g, bloodshot.Mesh3D.lathe_profile([
+        bloodshot.profile3d(0.0, 0.0), bloodshot.profile3d(1.42, 0.0), bloodshot.profile3d(1.45, 0.03), bloodshot.profile3d(1.45, 0.68)
+        bloodshot.profile3d(1.40, 0.76), bloodshot.profile3d(1.32, 0.80), bloodshot.profile3d(0.0, 0.80)
+    ], bloodshot.LatheOptions { segments: 96u32 }), gloss(0xecebe6u32))
+    p.add(mut g, move { let m = bloodshot.Mesh3D {}; m.push_mesh(bloodshot.Mesh3D.ring(1.33, 1.49, 0.07, 0.02, 128), at(0.0, 0.70, 0.0)); m }, gold())
+    p
+}

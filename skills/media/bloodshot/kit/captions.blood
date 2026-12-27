@@ -1,0 +1,123 @@
+/// Word-synced captions that pass the engine's motion check.
+/// Every page has its own node keys and ramps its alpha over its first and last two frames, except
+/// at time 0, where the film opens with its words at full strength. A page
+/// that appears or vanishes at full strength, or that reuses a key somewhere else on the frame, is
+/// reported as a pop, a snap or strobing. words.blood holds the words (captions.mjs writes it).
+namespace bloodshot.__film__
+
+pub struct Word { pub text: str, pub at: f32 }
+pub struct Page { pub from: f32, pub to: f32, pub words: Vec<Word> }
+
+@derive(Copy)
+pub struct CaptionStyle {
+    pub face: u8 = ui.FACE_BOLD
+    pub size_pt: f32 = 29.0
+    pub line_pt: f32 = 35.0
+    /// Centre of the caption and the top of its first line, in points.
+    pub mid_x: f32 = 235.0
+    pub top_y: f32 = 556.0
+    /// Longest line, in points, before the page breaks into two.
+    pub wide: f32 = 390.0
+    pub ink: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 1.0)
+    pub now: ui.Color = ui.Color.srgb(255u8, 201u8, 60u8, 1.0)
+    /// Outline round the letters, in output pixels (0 to 12).
+    pub edge_px: f32 = 0.0
+    pub edge: ui.Color = ui.Color.srgb(12u8, 12u8, 18u8, 1.0)
+    /// A plate behind the words. Clear means none.
+    pub plate: ui.Color = ui.Color.clear()
+    pub plate_radius: f32 = 10.0
+}
+
+pub struct Run { pub text: str, pub at: f32, pub x: f32, pub y: f32, pub w: f32 }
+pub struct Strip { pub from: f32, pub to: f32, pub x: f32, pub y: f32, pub w: f32, pub h: f32, pub runs: Vec<Run> }
+pub struct Captions { pub strips: Vec<Strip>, pub style: CaptionStyle }
+
+/// Lay the pages out once, before the first frame. A page never shows its own later lines early:
+/// it starts at its `from` and is gone by its `to`.
+pub fn Captions.lay(pages: [Page], style: CaptionStyle) -> Captions needs { bloodshot.TextHost } {
+    let gap = bloodshot.exact_advance("a b", style.size_pt, style.face) - bloodshot.exact_advance("ab", style.size_pt, style.face)
+    let strips: Vec<Strip> = []
+    for page in pages {
+        let widths: Vec<f32> = []
+        let total: f32 = -gap
+        for w in page.words {
+            let a = bloodshot.exact_advance(w.text, style.size_pt, style.face)
+            widths.push(a)
+            total += a + gap
+        }
+        // Two lines of nearly equal length read better than one full line and one word.
+        let split: u64 = page.words.len()
+        if total > style.wide {
+            let best: f32 = 1.0e9
+            let left: f32 = -gap
+            for i in 0..page.words.len() {
+                left += widths[i] + gap
+                let longest = std.f32.max(left, total - left - gap)
+                if longest < best { best = longest; split = i + 1 }
+            }
+        }
+        let first: f32 = -gap
+        let second: f32 = -gap
+        for i in 0..widths.len() { if i < split { first += widths[i] + gap } else { second += widths[i] + gap } }
+        let runs: Vec<Run> = []
+        let x: f32 = style.mid_x - 0.5 * first
+        for i in 0..page.words.len() {
+            if i == split { x = style.mid_x - 0.5 * second }
+            let y: f32 = if i < split { style.top_y } else { style.top_y + style.line_pt }
+            runs.push(Run { text: page.words[i].text.clone(), at: page.words[i].at, x, y, w: widths[i] })
+            x += widths[i] + gap
+        }
+        let two = split < page.words.len()
+        let w = std.f32.max(first, second) + 28.0
+        strips.push(Strip {
+            from: page.from, to: page.to, x: style.mid_x - 0.5 * w, y: style.top_y - 6.0, w
+            h: (if two { 2.0 * style.line_pt } else { style.line_pt }) + 10.0, runs: move runs
+        })
+    }
+    Captions { strips: move strips, style }
+}
+
+/// The page on screen at `t`, if any, and its strength.
+pub fn Captions.showing(c: Captions, t: f32, fps: f32) -> (u64, f32) {
+    for n in 0..c.strips.len() {
+        let s = c.strips[n]
+        if t >= s.from - 0.0005 && t < s.to - 0.0005 {
+            let since = (t - s.from) * fps
+            let left = (s.to - t) * fps
+            let a: f32 = if left < 1.4 { 0.12 } else if left < 2.4 { 0.55 } else if since < 0.6 && t > 0.001 { 0.6 } else { 1.0 }
+            return (n, a)
+        }
+    }
+    (0, 0.0)
+}
+
+/// Draw the page for time `t`. Call it last, so the words sit above everything else.
+pub fn Captions.draw(c: Captions, t: f32, fps: f32, mut view: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage) {
+    let (n, a) = c.showing(t, fps)
+    if a <= 0.0 { return }
+    let s = c.strips[n]
+    let k = c.style
+    stage.layer_begin(view, bloodshot.gpu.LayerTransform {})
+    if k.plate.a > 0.001 {
+        let fill = ui.Color { a: k.plate.a * a, ..k.plate }
+        let _ = bloodshot.draw_panel_spec(mut view, "cap$n plate", ui.Rect.new(s.x, s.y, s.w, s.h), bloodshot.PanelSpec { radius: k.plate_radius, fill })
+    }
+    for i in 0..s.runs.len() {
+        let w = s.runs[i]
+        // The colour turns a frame early: a viewer hears the word before the eye gets there.
+        let ink = if t >= w.at - 0.034 { ui.Color { a, ..k.now } } else { ui.Color { a, ..k.ink } }
+        let past = i + 1 < s.runs.len() && t >= s.runs[i + 1].at - 0.034
+        // A box a little wider than the word: with a font from a file, the plain text call sizes its
+        // box from another font and the check reports an overflow.
+        let slot = bloodshot.place(mut view, "cap$n w$i", w.x, w.y, w.w + 3.0, 1.3 * k.size_pt)
+        let style = view.style(ui.Style { font: ui.Font.sized(k.size_pt, k.face), color: .Some(if past { ui.Color { a, ..k.ink } } else { ink }) })
+        view.text_box("t", w.text, ui.Sizing.Fixed { pt: w.w + 3.0 }, ui.Sizing.Fixed { pt: 1.3 * k.size_pt }, style)
+        view.end(move slot)
+    }
+    if k.edge_px > 0.0 {
+        stage.layer_effect(bloodshot.gpu.LayerEffect.drop_shadow(bloodshot.gpu.DropShadow {
+            radius_px: 0.0, spread_px: k.edge_px, dx_px: 0.0, dy_px: 0.0, tint: k.edge
+        }))
+    }
+    stage.layer_end(view)
+}

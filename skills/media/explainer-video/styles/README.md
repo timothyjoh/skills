@@ -1,6 +1,6 @@
 # Style catalogue
 
-23 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
+26 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
 
 "Drawn with" is how the picture is made. "Renders in" is the one engine that builds that style, unless the user names another:
 
@@ -9,8 +9,11 @@
 | Remotion (React) | [../references/kit.md](../references/kit.md) |
 | fframes (Rust) | [../references/fframes.md](../references/fframes.md) |
 | HyperFrames (HTML) | [../references/hyperframes.md](../references/hyperframes.md) |
+| Bloodshot (Blood, path-traced; Apple silicon Mac only) | [../references/bloodshot.md](../references/bloodshot.md) |
 
 flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen by a blind test of all three engines on the same script. The differences were small, so a style can move to another engine when there is a reason: a licence, a missing tool, or what the user knows.
+
+ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made looks in Bloodshot. tabletop-miniature renders there; the other three do when the user asks for Bloodshot.
 
 ## Paper and print
 
@@ -34,6 +37,8 @@ flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen b
 | [flat-vector-science](flat-vector-science.md) | Flat vector shapes, vivid gradients on deep navy, cute mouthless creatures | Canvas | HyperFrames | Science, space, biology, big numbers |
 | [ink-scroll](ink-scroll.md) | Sumi-e handscroll on rice paper, red seals, sideways scroll | SVG | Remotion | Calm history, philosophy, timelines |
 | [cartoon-3d](cartoon-3d.md) | 2D hand-drawn characters on billboards in a toon-shaded 3D world | three.js | Remotion | Comic history, mysteries, "what went wrong" |
+| [ink-toon](ink-toon.md) | Printed comic from chunky 3D sets: brush contours, halftone dots, hatching, sunburst skies, ruled paper panel | three.js + shader | Remotion | True stories with a bite, money and machines, plans that went wrong |
+| [painted](painted.md) | Thick oil dabs on linen that follow a real 3D set, warm light, cool shadow, ragged edge | three.js + shader | Remotion | Dramatic true stories, disasters, places, great machines |
 | [spot-colour](spot-colour.md) | Flat night storybook in black, charcoal and white with one spot colour (orange by default), a small mascot, quote cards and chat screens | SVG | Remotion | Personal true stories, AI and tech anecdotes, stories told through quotes |
 
 ## 3D and cinematic
@@ -41,6 +46,7 @@ flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen b
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
 | [toy-brick](toy-brick.md) | Glossy toy bricks in tabletop stop motion, macro lens | three.js | Remotion | How things are built, playful processes |
+| [tabletop-miniature](tabletop-miniature.md) | Photographed model set: plaster, enamel letters, polished gold, long lens, soft focus. Slowest to render: 9 to 18 minutes for 20 seconds | Path-traced 3D | Bloodshot | Money, products, objects that land and stack |
 | [pixel-diorama](pixel-diorama.md) | Pixel-art sprites stood up in a lit 3D miniature, tilt-shift | three.js | Remotion | Games, journeys, retro tech |
 | [neon-megacity](neon-megacity.md) | Rain-soaked neon city at night, reflections, teal and magenta | three.js | Remotion | Tech, cities, the future, cyber topics |
 | [raymarched-sci-fi](raymarched-sci-fi.md) | One-shader sci-fi world built around the subject: teal shadow, orange light, glowing seams, one take | Shader (SDF) | fframes | A hero object or machine, how-to steps, space and speed |
@@ -60,13 +66,14 @@ flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen b
 A style file fixes the look: materials, light, palette, motion and type. The places and characters it names are examples. Set every film in the world of its own topic, and leave out any prop from a style file that the topic does not explain.
 
 - Numbers and claims: mono-motion-graphics, newsroom-chart, data-3d, flat-vector-science.
-- History and place: woodblock-print, ink-scroll, map-desk, watercolour, cartoon-3d.
+- History and place: woodblock-print, ink-scroll, map-desk, watercolour, cartoon-3d, painted.
 - How something works or is made: toy-brick, paper-shadowbox, flat-vector-science, holo-3d.
-- Comedy and absurd true stories: cartoon-3d, construction-paper, quirky-absurd, tv-cartoon.
-- Mood and spectacle: neon-megacity, raymarched-sci-fi, painted-anime, pixel-diorama.
+- Comedy and absurd true stories: ink-toon, cartoon-3d, construction-paper, quirky-absurd, tv-cartoon.
+- Mood and spectacle: neon-megacity, raymarched-sci-fi, painted, painted-anime, pixel-diorama.
+- One object or idea made solid: tabletop-miniature, toy-brick.
 - Cosy and crafted: cut-paper-collage, paper-shadowbox, watercolour.
 - One character, told through quotes or chats: spot-colour, cartoon-3d.
 
 Several styles from different rows make the most useful comparison.
 
-Except spot-colour and newsroom-chart, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot-colour, newsroom-chart, ink-toon, painted and tabletop-miniature, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. ink-toon, painted and tabletop-miniature are our own. Styles that used an image model there are rebuilt here to be drawn in code.

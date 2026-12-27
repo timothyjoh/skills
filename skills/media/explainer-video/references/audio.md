@@ -13,7 +13,7 @@ All music and effects are synthesised in code by `tools/synth.mjs` from one scor
 
 ## Mix
 
-This section is for Remotion projects. For fframes and HyperFrames, `synth.mjs` writes one finished track at the same levels ([below](#score-file)); `--music-db`, `--duck-db` and `--sfx-db` change them.
+This section is for Remotion projects. For fframes, HyperFrames and Bloodshot, `synth.mjs` writes one finished track at the same levels ([below](#score-file)); `--music-db`, `--duck-db` and `--sfx-db` change them.
 
 Voice and music are both levelled to RMS -18 dBFS when written. `src/data/project.json` sets the mix:
 
@@ -58,7 +58,7 @@ Run it after narration, because effects need `words.json`. In a Remotion project
 node tools/synth.mjs --style <id>
 ```
 
-For fframes or HyperFrames, from any folder:
+For fframes, HyperFrames or Bloodshot, from any folder:
 
 ```bash
 node <skill>/template/tools/synth.mjs --narration <narration folder> --score <project>/scores/<id>.json --out <media folder>/bed.wav

@@ -1,0 +1,100 @@
+/// Plain starter, on the engine alone: a parcel lands on a stand, then three are ticked off.
+/// Use it to make a look of your own: light and materials are all in this file.
+/// Replace the props, the shots and the times. Keep the shape: build once, then draw any moment
+/// from `t` alone.
+namespace bloodshot.__film__
+
+priv const FPS: f32 = __fps__.0
+priv const CUT: f32 = 2.0
+priv const LONG: f32 = 4.0
+
+priv struct Film { card: bloodshot.MeshId, words: Captions, floor: Prop, stand: Prop, parcel: Prop, tick: Prop }
+
+priv fn finish(hex: u32) -> bloodshot.Material3D {
+    bloodshot.Material3D { roughness: 0.5, albedo: bloodshot.V3.srgb(((hex >> 16u32) & 255u32).to_u8(), ((hex >> 8u32) & 255u32).to_u8(), (hex & 255u32).to_u8()) }
+}
+
+/// Build every prop once. A `Prop` is some meshes that move together, each with its own finish.
+priv fn build(mut g: bloodshot.Geometry3D, move words: Captions) -> Film {
+    let floor = Prop {}
+    let f = bloodshot.Mesh3D {}
+    block(mut f, 60.0, 0.1, 40.0, 0.0, 0.0, -0.1, -6.0)
+    floor.add(mut g, move f, finish(0x7fa8a6u32))
+    let stand = Prop {}
+    let s = bloodshot.Mesh3D {}
+    post(mut s, 1.5, 0.5, 0.0, 0.0, 0.0)
+    stand.add(mut g, move s, finish(0xf2ead8u32))
+    let parcel = Prop {}
+    let box = bloodshot.Mesh3D {}
+    block(mut box, 1.2, 0.9, 1.0, 0.04, 0.0, 0.0, 0.0)
+    parcel.add(mut g, move box, finish(0xd9583cu32))
+    let tape = bloodshot.Mesh3D {}
+    block(mut tape, 0.24, 0.94, 1.04, 0.02, 0.0, -0.01, 0.0)
+    parcel.add(mut g, move tape, finish(0xf3c04cu32))
+    let tick = Prop {}
+    let m = bloodshot.Mesh3D {}
+    prism(mut m, [
+        bloodshot.pt2(-0.55, 0.02), bloodshot.pt2(-0.14, -0.39), bloodshot.pt2(0.59, 0.34)
+        bloodshot.pt2(0.41, 0.52), bloodshot.pt2(-0.14, -0.03), bloodshot.pt2(-0.37, 0.20)
+    ], 0.2, 0.01, 0.0, 0.0, 0.0)
+    tick.add(mut g, move m, finish(0x3f9a58u32))
+    Film { card: g.add(bloodshot.Mesh3D.panel()), words, floor, stand, parcel, tick }
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v0: ui.View<bloodshot.PreviewMsg>) {
+        v0.stack("frame", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v1 =>
+            let t = bloodshot.secs(sample.t_ns)
+            // Poses hold for two frames, as in drawn animation. The camera moves on every frame.
+            let g = std.f32.floor(t * FPS * 0.5 + 0.01) * 2.0 / FPS
+            let first = t < CUT - 0.001
+            let view = if first { Look { eye: v(0.9 - 0.3 * t, 2.6, 11.0), mid: v(0.0, 1.0, 0.0), fov: 34.0, high: __high__, side: __side__ } }
+                else { Look { eye: v(-0.8 + 0.3 * (t - CUT), 3.2, 16.5), mid: v(0.0, 1.3, 0.0), fov: 34.0, high: __high__, side: __side__ } }
+            let cam = view.camera()
+            cam.eye.y += 0.05 * shake(t, 0.8, 8.0)
+            stage.scene3d.begin(cam, bloodshot.Trace3D { spp: 32u32, bounces: 3u32, denoise_passes: 3u32, environment: v(0.35, 0.40, 0.46) })
+            stage.scene3d.directional(r.card, v(0.5, -0.8, -0.55).unit(), 3.0, v(3.4, 3.1, 2.6))
+            r.floor.place(mut stage, at(0.0, 0.0, 0.0))
+            if first {
+                r.stand.place(mut stage, at(0.0, 0.0, 0.0))
+                r.parcel.place(mut stage, at(0.0, 0.5 + drop(g, 0.8, 4.0), 0.0).yaw(0.3))
+            } else {
+                for i in 0..3 {
+                    let x = 1.7 * (i.to_f32() - 1.0)
+                    let when = CUT + 0.2 + 0.35 * i.to_f32()
+                    r.parcel.place(mut stage, at(x, drop(g, when, 4.0), 0.0).yaw(0.2 * (1.0 - i.to_f32())))
+                    // Leave a popped prop out until it has some size: a speck still gets an outline.
+                    let u = pop(g, when + 0.2)
+                    if u > 0.05 { r.tick.place(mut stage, size(at(x, 1.6, 0.0), u)) }
+                }
+            }
+            r.words.draw(t, FPS, mut v1, mut stage)
+        }
+    }
+}
+
+priv fn film() -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let style = CaptionStyle { mid_x: __cap_x__, top_y: __cap_y__, wide: __cap_w__, ink: ui.Color.srgb(255u8, 248u8, 228u8, 1.0), edge_px: 9.0, edge: ui.Color.srgb(28u8, 20u8, 36u8, 1.0) }
+    let rig = build(mut g, Captions.lay(caption_pages(), style))
+    let long = ms(LONG)
+    let mix = sound_desk(long, "", "", 0.0)?
+    mix.foley.stamp_thunk(ms(0.8), 0.0, 0.8)
+    for i in 0..3 { mix.foley.stamp_thunk(ms(CUT + 0.2 + 0.35 * i.to_f32()), 0.3 * (i.to_f32() - 1.0), 0.6) }
+    mix.foley.chime(ms(CUT + 1.1), 880.0, 700.0, 0.3, 0.0, 0.25)
+    bloodshot.Scene<Film> {
+        title: "__film__", duration_ns: long, tl: bloodshot.Seq.new().compile_timeline()?
+        spec: bloodshot.CanvasSpec {
+            width_px: bloodshot.EvenPx(__width__u32), height_px: bloodshot.EvenPx(__height__u32), fps: bloodshot.Fps(__fps__u32)
+            ..bloodshot.CanvasSpec.hd1080p60()
+        }
+        rig: move rig, geometry: move g, cuts: [ms(CUT)]
+        audio: [master(mut mix)?]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(film()?) } catch { e => { std.sys.Stdio.eprintln("${e.detail}"); 1u8 } }
+    }
+}

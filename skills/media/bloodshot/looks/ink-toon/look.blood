@@ -1,0 +1,352 @@
+/// Ink and Toon: a printed comic page made from real 3D.
+/// The path tracer is used as a measuring tool, not as the picture. Each surface carries a code
+/// colour for its ink (`dye`), lit by one hard sun. `ink_draw` reads the code, the light and the
+/// distance of every pixel and draws flat colour, halftone dots, hatching and a brush contour.
+/// `ink_print` lays that on paper inside a hand-ruled panel, past the grade, so inks stay exact.
+namespace bloodshot.__film__
+
+/// Pots of ink. Each has a lit colour and a hand-picked shadow colour (see `ink_colours`).
+@derive(Copy, Eq)
+pub enum Dye {
+    Cream, Bone, Mustard, Amber, Tomato, Brick, Navy, Night, Dusk, Slate, Teal, Pine, Deep, Dust, Rust, Wood
+    Grey, Black, Green, Leaf, Mint, Snow, Frost, Steel, Skin, Plum
+    /// Self-lit: these ignore the sun. Blaze and Honey run from their shadow colour at the foot to
+    /// their lit colour at the top of a `lettering` mesh, in dots.
+    White, Glow, Ink, Blaze, Honey
+}
+
+priv fn Dye.slot(d: Dye) -> u64 {
+    match d {
+        .Cream => 0, .Bone => 1, .Mustard => 2, .Amber => 3, .Tomato => 4, .Brick => 5, .Navy => 6, .Night => 7
+        .Dusk => 8, .Slate => 9, .Teal => 10, .Pine => 11, .Deep => 12, .Dust => 13, .Rust => 14, .Wood => 15
+        .Grey => 16, .Black => 17, .Green => 18, .Leaf => 19, .Mint => 20, .Snow => 21, .Frost => 22, .Steel => 23
+        .Skin => 24, .Plum => 25, .White => 26, .Glow => 27, .Ink => 28, .Blaze => 29, .Honey => 30
+    }
+}
+
+/// Lit then shadow, as sRGB hex, in the order of `Dye.slot`. Change the print by editing this list.
+priv const INK_COLOURS: str = "
+    0xfbf0d6,0xb3c9bb, 0xe6d8b8,0x9fb09e, 0xf4b434,0xcc7228, 0xd98a24,0xa8551f, 0xef5535,0xad2b31, 0xb93431,0x7d1f33,
+    0x3b4878,0x232a50, 0x262f57,0x181c3a, 0x6674a8,0x3f4a7c, 0x8d94a8,0x56607f, 0x2a9a8b,0x1c6f6d, 0x1f7d76,0x15565a,
+    0x17595f,0x0f3d47, 0xcfc4a6,0x8c9c8a, 0x96603f,0x5f3a34, 0xb8763f,0x7d4a33, 0xa3a096,0x6c7174, 0x201829,0x130d1a,
+    0x58a83c,0x2f6f3f, 0x357a35,0x1f4f38, 0xa9e6dc,0x5fb0ae, 0xe9edf2,0x8fa3cf, 0x8fa3cf,0x5a6ba3, 0xaab3c4,0x66708c,
+    0xf0b98d,0xb9705a, 0x6d4a7e,0x40305c, 0xfffbec,0xfffbec, 0xfff3b8,0xf4b434, 0x1c1424,0x1c1424, 0xff8a3c,0xdf3a2b,
+    0xfff0c4,0xf4a02c
+"
+priv const FIRST_SELF_LIT: u64 = 26
+/// Every inked surface is in this group, and the fill lamp ignores the group, so it casts no shadow.
+priv const INK_GROUP: u8 = 1u8
+
+/// Ink codes sit on a triangular grid of colour ratios, far enough apart to survive edge pixels.
+priv fn code(slot: u64) -> bloodshot.V3 {
+    let r: u64 = 1
+    let left = slot
+    while left >= 9 - r { left -= 9 - r; r += 1 }
+    let g = left + 1
+    v(r.to_f32() * 0.1, g.to_f32() * 0.1, (10 - r - g).to_f32() * 0.1)
+}
+
+@derive(Copy)
+pub struct InkLook { priv draw: bloodshot.gpu.ShaderId, priv print: bloodshot.gpu.ShaderId, priv sun: bloodshot.MeshId, priv ramp: bloodshot.Map3D }
+
+/// The material for a surface in this look. Do not give surfaces any other material.
+pub fn InkLook.dye(k: InkLook, d: Dye) -> bloodshot.Material3D {
+    let n = d.slot()
+    let c = code(n)
+    if n < FIRST_SELF_LIT { return bloodshot.Material3D { albedo: c, roughness: 1.0, specular_weight: 0.0, shadow_group: INK_GROUP } }
+    let m = bloodshot.Material3D { albedo: v(0.0, 0.0, 0.0), roughness: 1.0, specular_weight: 0.0, shadow_group: INK_GROUP, emission: c }
+    if d == Dye.Blaze || d == Dye.Honey { bloodshot.Material3D { emissive_map: k.ramp, ..m } } else { m }
+}
+
+/// A comic title: letters `high` tall on a thick block of a second ink. Needs `letters.mjs`.
+pub fn InkLook.title(k: InkLook, mut g: bloodshot.Geometry3D, text: str, high: f32, face: Dye, back: Dye) -> Prop {
+    let p = Prop {}
+    p.add(mut g, lettering(text, high, 0.08, 0.0), k.dye(face))
+    let b = bloodshot.Mesh3D {}
+    for i in 1..9 {
+        let u = i.to_f32() / 8.0
+        b.push_mesh(lettering(text, high, 0.05, 0.0), at(0.09 * high * u, -0.12 * high * u, -0.05 - 0.02 * u))
+    }
+    p.add(mut g, move b, k.dye(back))
+    p
+}
+
+/// What is behind the set. `Rays` is a sunburst of `a` and `b`; `Dots` lightens to `b` low down.
+@derive(Copy, Eq)
+pub enum Behind { Flat, Rays, Dots }
+@derive(Copy)
+pub struct Sky {
+    pub kind: Behind = Behind.Flat
+    pub a: Dye = Dye.Teal
+    pub b: Dye = Dye.Teal
+    /// Ink of the printed dots that thicken toward the edges.
+    pub dots: Dye = Dye.Teal
+    /// Centre of the burst, as fractions of the frame from the top left.
+    pub x: f32 = 0.5
+    pub y: f32 = 0.35
+    pub turn: f32 = 0.0
+    /// Height of the floor. Set it when the floor is not at y = 0, or its far edge prints as noise.
+    pub ground: f32 = 0.0
+}
+
+pub fn InkLook.new(mut g: bloodshot.Geometry3D, mut bank: bloodshot.gpu.ShaderTable) -> InkLook fails { bloodshot.Error } {
+    let px: Vec<u8> = []
+    for i in 0..64 {
+        let u = 1.0 - i.to_f32() / 63.0
+        let lin = 0.08 + 0.5 * u
+        let s = ui.linear_to_srgb_u8(lin)
+        px.push(s)
+        px.push(s)
+        px.push(s)
+        px.push(255u8)
+    }
+    InkLook {
+        draw: bank.add(bloodshot.gpu.CustomShaderSpec {
+            id: 0u32, name: "ink_draw", entry: "ink_draw"
+            msl: "constant uint INKS[62] = {${INK_COLOURS}};\n${INK_NOISE}${INK_DRAW}"
+        })?
+        print: bank.add(bloodshot.gpu.CustomShaderSpec {
+            id: 0u32, name: "ink_print", entry: "ink_print", msl: "${INK_NOISE}${INK_PRINT}"
+        })?
+        sun: g.add(bloodshot.Mesh3D.panel())
+        ramp: g.image(1u32, 64u32, px)?.clamp()
+    }
+}
+
+/// Direction to the sun: high, from the left, in front.
+priv const SUN: bloodshot.V3 = bloodshot.V3 { x: -0.6, y: 0.62, z: 0.5 }
+
+/// Open the 3D scene for this frame. Add instances after it, then call `print`.
+pub fn InkLook.begin(k: InkLook, mut stage: bloodshot.Stage, cam: bloodshot.Camera3D) {
+    // The lens must be a pinhole: a blurred edge has no single ink.
+    let sharp = bloodshot.Camera3D { lens_radius: 0.0, ..cam }
+    stage.scene3d.begin(sharp, bloodshot.Trace3D {
+        spp: 24u32, bounces: 1u32, denoise_passes: 0u32, environment: v(0.0, 0.0, 0.0), firefly_limit: 0.0
+    })
+    stage.scene3d.directional(k.sun, SUN.unit().mul(-1.0), 0.3, v(std.f32.PI, std.f32.PI, std.f32.PI))
+    // A weak lamp above the eye that casts no shadow, so a shadowed surface can still be read.
+    let toward = v(0.0, 0.9, 0.0).sub(cam.target.sub(cam.eye).unit()).unit()
+    let power = 0.2 * std.f32.PI * 40000.0
+    stage.scene3d.point_light(k.sun, bloodshot.PointLight3D {
+        position: cam.eye.add(toward.mul(200.0)), intensity: v(power, power, power), softening2: 0.01, direction: toward.mul(-1.0)
+        ignore: INK_GROUP, specular_scale: 0.0
+    })
+}
+
+/// Draw the scene as ink on paper. `line` is the contour width in output pixels at 1080 wide;
+/// `flash` (0 to 1) lets the paper show through for a frame on a hit, so keep it under 0.3.
+pub fn InkLook.print(k: InkLook, mut stage: bloodshot.Stage, cam: bloodshot.Camera3D, sky: Sky, line: f32, flash: f32) {
+    let ahead = cam.target.sub(cam.eye).unit()
+    let right = ahead.cross(v(0.0, 1.0, 0.0)).unit()
+    let up = right.cross(ahead)
+    let half = std.f32.tan(cam.fov_y_deg * 0.5 * std.f32.PI / 180.0)
+    let sun = SUN.unit()
+    // Dots and hatching are pinned to the world origin and jump an octave as the camera nears,
+    // so they travel with the set and always print at a readable size.
+    let o = v(0.0, 0.0, 0.0).sub(cam.eye)
+    let deep = std.f32.max(0.5, o.dot(ahead))
+    let unit = 0.5 / (cam.target.sub(cam.eye).length() * half)
+    let octave = std.f32.exp2(std.f32.round(std.f32.log2(unit * 11.3)))
+    let kind: f32 = if sky.kind == Behind.Flat { 0.0 } else if sky.kind == Behind.Rays { 1.0 } else { 2.0 }
+    let pack = (sky.a.slot() + 32 * sky.b.slot() + 1024 * sky.dots.slot()).to_f32() + kind * 32768.0
+    let p = bloodshot.gpu.CustomParams.zero()
+        .vec4(0, half, sun.dot(right), sun.dot(up), sun.dot(ahead))
+        .vec4(4, up.y, ahead.y, cam.eye.y - sky.ground, pack)
+        .vec4(8, sky.x, sky.y, sky.turn, line)
+        .vec4(12, 0.5 * o.dot(right) / (deep * half), -0.5 * o.dot(up) / (deep * half), unit * 11.3 / octave, 0.0)
+    stage.full_frame(k.draw.stamp(p), 0.0)
+    stage.full_frame(k.print.stamp(bloodshot.gpu.CustomParams.zero().set(0, flash)), 0.0)
+}
+
+priv const INK_NOISE: str = "
+inline float h21(float2 p) { float3 q = fract(p.xyx * float3(0.1031f, 0.1030f, 0.0973f)); q += dot(q, q.yzx + 33.33f); return fract((q.x + q.y) * q.z); }
+inline float vn(float2 p) {
+    float2 i = floor(p), f = fract(p); f = f * f * (3.0f - 2.0f * f);
+    return mix(mix(h21(i), h21(i + float2(1, 0)), f.x), mix(h21(i + float2(0, 1)), h21(i + float2(1, 1)), f.x), f.y);
+}
+"
+
+priv const INK_DRAW: str = "
+constant float FAR = 1.0e5f;
+inline float3 ink_of(int slot, int shade) {
+    uint h = INKS[clamp(slot, 0, 30) * 2 + shade];
+    return float3(float((h >> 16) & 255u), float((h >> 8) & 255u), float(h & 255u)) / 255.0f;
+}
+struct Plates {
+    const device half4 *src; texture2d<float, access::read> rays; constant BmCustomUni &u;
+    float2 res; float half_tan; int slots;
+    uint2 clip(float2 p) const { return uint2(clamp(p, float2(0), res - 1.0f)); }
+    // Camera-space ray of a pixel, z = 1 forward.
+    float2 ndc(float2 p) const { return (p - 0.5f * res) / (0.5f * res.y) * float2(half_tan, -half_tan); }
+    // 1 / depth. It is a flat plane over any flat surface, so differences of it mean folds.
+    float iz(float2 p) const {
+        uint2 g = clip(p); float r = rays.read(g).r;
+        if (!(r < 1.0e29f)) return 1.0f / FAR;
+        float2 n = ndc(float2(g) + 0.5f);
+        return sqrt(1.0f + dot(n, n)) / r;
+    }
+    float4 raw(float2 p) const { uint2 g = clip(p); return float4(src[g.y * u.stride + g.x]); }
+    // The ink code of a pixel: slot in x, light in y, how clean the reading is in z.
+    float3 read(float2 p) const {
+        float3 c = raw(p).rgb; float s = c.r + c.g + c.b;
+        if (s < 1.0e-4f) return float3(-1, 0, 9);
+        float3 q = c / s * 10.0f; float3 n = round(q);
+        float off = length(q - n);
+        int r = int(n.x), g = int(n.y);
+        if (r < 1 || g < 1 || r + g > 9) return float3(-1, s, 9);
+        int i = g - 1; for (int k = 1; k < r; k++) i += 9 - k;
+        return float3(float(i), s, i > 30 ? 9.0f : off);
+    }
+    // One-sided slopes of 1/depth: the smaller side, so a step beside the pixel does not leak in.
+    float2 slope(float2 p, float z0, float b) const {
+        float r = iz(p + float2(b, 0)) - z0, l = z0 - iz(p - float2(b, 0));
+        float d = iz(p + float2(0, b)) - z0, t = z0 - iz(p - float2(0, b));
+        return float2(abs(r) < abs(l) ? r : l, abs(d) < abs(t) ? d : t) / b;
+    }
+    float3 normal(float2 p, float z0, float b) const {
+        float k = 0.5f * res.y / half_tan; float2 g = slope(p, z0, b) * float2(k, -k); float2 n = ndc(p);
+        return -normalize(float3(g, z0 - dot(g, n))); // toward the eye
+    }
+};
+inline float grid(float2 p) { p = float2x2(0.7071f, 0.7071f, -0.7071f, 0.7071f) * p; return length(fract(p) - 0.5f); }
+
+inline float3 backdrop(float2 uv, float2 art, float dot_px, float2 res, constant BmCustomUni &u, int a, int b, int d, int kind) {
+    float2 p = (uv - float2(u.params[8], u.params[9])) * float2(res.x / res.y, -1.0f);
+    float r = length(p), an = atan2(p.y, p.x) + u.params[10];
+    float3 c = ink_of(a, 0);
+    if (kind == 1) {
+        float n = 13.0f, w = abs(fract(an / 6.2831853f * n) - 0.5f) * 6.2831853f / n * r * res.y;
+        c = mix(c, ink_of(b, 0), smoothstep(-1.2f, 1.2f, 3.14159265f / n * 0.5f * r * res.y - w));
+    }
+    float k = kind == 2 ? smoothstep(-0.55f, 0.1f, -p.y) * 0.8f : smoothstep(0.35f, 1.25f, r) * 0.55f;
+    float e = grid(art / (dot_px * 2.3f)), rad = k * 0.72f, aa = 1.2f / (dot_px * 2.3f);
+    if (k > 0.04f) c = mix(c, kind == 2 ? ink_of(b, 0) : ink_of(d, 0), smoothstep(rad + aa, rad - aa, e));
+    return c;
+}
+
+kernel void ink_draw(device half4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]],
+                     const device half4 *src [[buffer(2)]], texture2d<float, access::read> rays [[texture(10)]],
+                     uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    float2 res = float2(u.w, u.h); float px1 = min(res.x, res.y) / 1080.0f;
+    Plates P = { src, rays, u, res, u.params[0], 31 };
+    float3 sun = float3(u.params[1], u.params[2], u.params[3]);
+    float3 upv = float3(0, u.params[4], u.params[5]);
+    int pack = int(u.params[7] + 0.5f);
+    int sa = pack & 31, sb = (pack >> 5) & 31, sd = (pack >> 10) & 31, kind = (pack >> 15) & 3;
+    float outer = u.params[11] * px1, inner = 1.95f * px1, dot_px = 10.5f * px1;
+    float2 anchor = (float2(0.5f) + float2(u.params[12] * res.y / res.x, u.params[13])) * res;
+
+    float3 sum = float3(0);
+    for (int sub = 0; sub < 4; sub++) {
+        float2 at = float2(g) + float2(0.25f + 0.5f * float(sub & 1), 0.25f + 0.5f * float(sub >> 1));
+        float2 art = (at - anchor) / u.params[14];
+        float2 n1 = art / px1;
+        // Every edge wanders by a pixel or two, the same way for as long as the shot lasts.
+        float2 wob = ((float2(vn(n1 / 31.0f), vn(n1 / 31.0f + 50.0f)) - 0.5f) * 3.2f + (float2(vn(n1 / 12.0f + 7.0f), vn(n1 / 12.0f + 70.0f)) - 0.5f) * 0.9f) * px1;
+        float2 p = at + wob, cp = p + float2(1.1f, -0.8f) * px1; // the colour plate sits a little off the line plate
+        float z0 = P.iz(p), zc = P.iz(cp);
+
+        // Colour.
+        float3 col;
+        float3 q = P.read(cp);
+        if (q.z > 0.22f) { // a mixed edge pixel: borrow the cleanest neighbour
+            for (int k = 0; k < 8; k++) {
+                float a = float(k) * 0.7853982f; float2 o = cp + 1.6f * float2(cos(a), sin(a));
+                float3 c = P.read(o); if (c.z < q.z - 0.02f) { q = c; zc = P.iz(o); }
+            }
+        }
+        if (zc < 2.0f / FAR || q.x < 0.0f) {
+            col = zc < 2.0f / FAR ? backdrop(cp / res, art, dot_px, res, u, sa, sb, sd, kind) : ink_of(17, 1);
+        } else {
+            int slot = int(q.x + 0.5f);
+            float3 lit = ink_of(slot, 0), shade = ink_of(slot, 1);
+            float L = q.y, hatch = 0.0f;
+            if (slot < 26 && zc < 1.0f / 45.0f) L = 1.0f; // far ground is one flat ink, so nothing shimmers at the horizon
+            else if (slot < 26) {
+                float2 n = P.ndc(cp); float y = u.params[6] + (upv.y * n.y + upv.z) / zc;
+                float3 N = abs(y) < 0.004f / zc ? upv : P.normal(cp, zc, clamp(0.09f / zc, 2.0f, 5.0f)); // the ground, seen edge on, has no slope to measure
+                float nl = dot(N, sun);
+                // Average the light with like neighbours: sampling grain would break up the dots.
+                float many = 1.0f;
+                for (int k = 0; k < 8; k++) {
+                    float a = float(k) * 0.7853982f; float3 c = P.read(cp + 1.5f * float2(cos(a), sin(a)));
+                    if (abs(c.x - q.x) < 0.5f && abs(c.y - q.y) < 0.22f) { L += c.y; many += 1.0f; }
+                }
+                L = max(L / many - 0.2f * max(0.0f, dot(N, normalize(float3(0, 0, -1) + 0.9f * upv))), 0.0f); // less the lamp
+                float level = dot(N, upv);
+                if (L < 0.35f * nl && nl > 0.16f) { hatch = 0.55f; L = 0.0f; }
+                else if (level < 0.93f) L -= 0.30f * smoothstep(1.2f, 0.0f, y) + 0.16f * smoothstep(0.1f, 0.95f, cp.x / res.x);
+                else L = max(L, 0.5f);
+            }
+            float k = 1.0f - smoothstep(0.16f, 0.44f, L), s = 0.0f;
+            if (k > 0.985f) s = 1.0f;
+            else if (k > 0.03f) { float rad = mix(0.1f, 0.74f, k), aa = 1.1f / dot_px; s = smoothstep(rad + aa, rad - aa, grid(art / dot_px)); }
+            col = mix(lit, shade, s);
+            if (hatch > 0.02f) { // pen strokes, slightly bowed, that swell and thin
+                float2 h = art / (dot_px * 0.98f); float t = h.x * 0.64f - h.y * 0.77f + 0.7f * vn(h * 0.045f);
+                float w = (0.16f + 0.2f * vn(float2(floor(t) * 3.7f, (h.x + h.y) * 0.05f))) * hatch, aa = 1.1f / (dot_px * 0.98f);
+                col = mix(col, shade * float3(0.66f, 0.70f, 0.76f), smoothstep(w + aa, w - aa, abs(fract(t) - 0.5f)) * 0.9f);
+            }
+        }
+
+        // Contour: grows outward from whatever is in front, heavier below and to the right of it.
+        float brush = 0.72f + vn(n1 / 37.0f) * vn(n1 / 11.5f + 9.0f), ink = 0.0f;
+        float2 sl = P.slope(p, z0, 2.0f);
+        // The tracer reports the nearest surface a pixel touches, so shapes come out a pixel fat.
+        // Hand that pixel back to what is behind, or a pale sliver shows inside the line.
+        float back = min(min(P.iz(p + float2(1, 0)), P.iz(p - float2(1, 0))), min(P.iz(p + float2(0, 1)), P.iz(p - float2(0, 1))));
+        if (z0 - back > 0.02f * z0 + 2.0f * max(abs(sl.x), abs(sl.y))) { z0 = back; sl = float2(0); }
+        for (int i = 0; i < 16 && ink < 0.5f; i++) {
+            float an = float(i) * 0.39269908f; float2 dir = float2(cos(an), sin(an));
+            float R = outer * (0.62f + 0.62f * smoothstep(-0.5f, 1.0f, dot(-dir, float2(0.66f, 0.75f)))) * brush;
+            for (int r = 1; r <= 4; r++) {
+                float2 d = dir * R * float(r) * 0.25f; float zq = P.iz(p + d);
+                if (zq - z0 > 0.02f * z0 + 1.6f * abs(dot(sl, d)) + 4.0f / FAR) { ink = 1.0f; break; }
+            }
+        }
+        // Inner lines: folds and small steps inside one object. Flat ground has none.
+        float gy = u.params[6] + (upv.y * P.ndc(p).y + upv.z) / z0;
+        if (ink < 0.5f && abs(gy) > 0.004f / z0 && z0 > 1.0f / 45.0f) {
+            float w = inner * (0.45f + 0.95f * vn(n1 / 20.0f + 3.0f)), e = 0.0f;
+            for (int k = 0; k < 4; k++) {
+                float an = float(k) * 0.7853982f; float2 d = float2(cos(an), sin(an)) * max(w, 1.0f);
+                float a = P.iz(p + d), b = P.iz(p - d);
+                float cr = abs(a + b - 2.0f * z0) / z0;
+                e = max(e, smoothstep(0.0032f, 0.0055f, cr));
+                float3 na = P.normal(p + d * 1.5f, P.iz(p + d * 1.5f), 2.0f), nb = P.normal(p - d * 1.5f, P.iz(p - d * 1.5f), 2.0f);
+                e = max(e, smoothstep(0.30f, 0.52f, 1.0f - dot(na, nb)));
+            }
+            ink = e;
+        }
+        sum += mix(col, ink_of(28, 0), ink);
+    }
+    img[g.y * u.stride + g.x] = half4(half3(bm_to_lin(sum * 0.25f)), 1.0h);
+}
+"
+
+priv const INK_PRINT: str = "
+kernel void ink_print(device uchar4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]],
+                      texture2d<float> plate [[texture(1)]], uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    float2 res = float2(u.w, u.h); float px1 = min(res.x, res.y) / 1080.0f;
+    float3 c = bm_to_srgb(plate.read(g).rgb);
+    const float3 paper = float3(0.953f, 0.910f, 0.804f), ink = float3(0.110f, 0.078f, 0.141f);
+    c = mix(c, paper, u.params[0]);
+    float2 px = (float2(g) + 0.5f) / px1, r1 = res / px1;
+    // The ruled panel: rounded corners and a line that swells and wanders.
+    float2 q = px + (float2(vn(float2(px.y / 70.0f, 3.0f)), vn(float2(px.x / 70.0f, 8.0f))) - 0.5f) * 9.0f
+                  + (float2(vn(float2(px.y / 17.0f, 5.0f)), vn(float2(px.x / 17.0f, 2.0f))) - 0.5f) * 2.0f;
+    float2 d = abs(q - r1 * 0.5f) - (r1 * 0.5f - 48.0f);
+    float sd = length(max(d, 0.0f)) + min(max(d.x, d.y), 0.0f) - 26.0f, lw = 3.6f + 1.6f * vn(px / 90.0f);
+    c = mix(c, paper, smoothstep(-0.7f, 0.7f, sd));
+    c = mix(c, ink, smoothstep(lw + 0.7f, lw - 0.7f, abs(sd)));
+    // Paper tooth: a fine weave and slow blotches, still on the page, pressed through every ink.
+    float weave = 0.5f * vn(px * float2(0.09f, 0.8f)) + 0.5f * vn(px * float2(0.8f, 0.12f) + 40.0f);
+    float tooth = 0.55f * weave + 0.25f * h21(floor(px)) + 0.2f * vn(px / 160.0f);
+    float dark = 1.0f - smoothstep(0.05f, 0.4f, dot(c, float3(0.3f, 0.59f, 0.11f)));
+    c = c * (1.0f - (tooth - 0.35f) * 0.13f) + dark * (tooth - 0.3f) * 0.05f;
+    uint3 b = uint3(clamp(c, 0.0f, 1.0f) * 255.0f + 0.5f);
+    img[g.y * u.stride + g.x] = uchar4(b.z, b.y, b.x, 255);
+}
+"

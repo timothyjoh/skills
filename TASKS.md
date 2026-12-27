@@ -322,3 +322,23 @@ Tim: Chatterbox does badly on 1-2 word lines. Find what works; fall back to Inwo
 - [x] Fresh-agent dry run of the skill
 - [x] Dry-run fixes: dates by command not mental arithmetic (Sonnet put a reset a day late), local time zone, leave out ChatGPT connected-app caps, Google One plan name spans lines
 - [ ] Plans not seen yet: Claude Pro/Max meters, ChatGPT Plus/Free, Gemini free, app-store and Workspace billing
+
+# Bloodshot skill and explainer engine (2026-12-27)
+
+From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as a fourth explainer-video engine, and Gist School's styles rebuilt in it. Test films in `~/wrk/bloodshot-styles/`, never in this repo. gistschool folder is read-only.
+
+- [x] Engine facts: film source outside the clone, cwd for media, custom Metal kernels, grade bypass, fonts, 2D speed
+- [x] Why captions fail lint, and a caption part that is clean; the 0.05 s early caption at a cut; the background-noise jumps in the audio check
+- [x] `skills/media/bloodshot/`: SKILL.md, scripts (setup at the pinned commit, new, build, lint, stills, render, qa), kit, references, tests
+- [x] Looks: Mono Motion Graphics, Ink and Toon, Painted, Tabletop miniature; each with a sample clip beside the original, and render speed
+- [x] Optional: map-desk and toy-brick tested at 3 s (better light, 15 to 16 times slower than Remotion, so they stay there)
+- [ ] cartoon-3d not built in Bloodshot: flat drawn characters on cards suit Remotion better
+- [x] explainer-video: references/bloodshot.md, media script, engine in SKILL.md and styles/README.md, style files for ink-toon, painted, tabletop-miniature
+- [x] One short film through the whole explainer route: narration, word-synced captions, sound, flash check passes
+- [x] Fresh-agent run of the bloodshot skill alone
+- [x] openai.yaml, docs pages, READMEs, plugin.json, changeset, link-skills, tests, validate, no em-dashes
+- [x] Commit; report Changed, Found, Human Answers Needed
+- [x] Speeds beside the Remotion originals on the same Mac: ink-toon 10 against 23 frames a second, painted 5 against 23, mono 238 against 56. ink-toon and painted therefore render in Remotion by default, with a Bloodshot look on request
+- [x] Fixes from the fresh-agent run: shell function, `-o`, films with no voice, fonts, `Sky` fields, `on_frame`, `pop` speck, stills list
+- [ ] Tim: default engine for ink-toon, painted and mono-motion-graphics
+- [ ] Tim: move the engine pin past `ee299a0` later (upstream fixed the 2D triangle limit in `b247f6b`)

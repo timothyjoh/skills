@@ -1,0 +1,266 @@
+/// Painted: a real lit world, repainted dab by dab on linen.
+/// The path tracer lights a plain matte set. `paint_lay` then covers every surface with brush
+/// dabs that sit on the surface itself, so they travel with the set when the camera moves, each
+/// taking one colour from under its middle. `paint_light` rakes light over the ridges of paint and
+/// `paint_print` adds linen, the ragged edge of the picture and the caption strip.
+namespace bloodshot.__film__
+
+@derive(Copy)
+pub struct PaintLook {
+    priv lay: bloodshot.gpu.ShaderId, priv relief: bloodshot.gpu.ShaderId, priv print: bloodshot.gpu.ShaderId, priv panel: bloodshot.MeshId
+}
+
+/// Matte paint, from an sRGB hex such as 0xf2cf1d. Saturated colours hold best: light greys look dirty.
+pub fn paint(hex: u32) -> bloodshot.Material3D { bloodshot.Material3D { albedo: hue(hex), roughness: 0.9, specular_weight: 0.15 } }
+/// Something that gives light: a lamp, a screen, a window. `power` 1 is as bright as lit paper.
+pub fn lamp(hex: u32, power: f32) -> bloodshot.Material3D { bloodshot.Material3D { albedo: hue(hex).mul(0.6), roughness: 0.9, emission: hue(hex).mul(power) } }
+pub fn hue(hex: u32) -> bloodshot.V3 {
+    bloodshot.V3.srgb(((hex >> 16u32) & 255u32).to_u8(), ((hex >> 8u32) & 255u32).to_u8(), (hex & 255u32).to_u8())
+}
+
+@derive(Copy)
+pub struct Light {
+    /// Where the key light comes from, its colour and its strength against the fill.
+    pub from: bloodshot.V3 = bloodshot.V3 { x: -5.0, y: 6.0, z: 9.0 }
+    pub key: u32 = 0xffd69cu32
+    pub fill: u32 = 0xa6b0f8u32
+    pub power: f32 = 2.6
+    pub shade: f32 = 0.75
+    /// Sky, from the top of the frame to the horizon, and a disc in it. Used where no surface is.
+    pub sky_top: u32 = 0x9d86c9u32
+    pub sky_low: u32 = 0xffb98au32
+    pub disc: u32 = 0xfff0c8u32
+    /// Centre of the disc as fractions of the frame from the top left, and its radius as a fraction of the height.
+    pub disc_x: f32 = 0.3
+    pub disc_y: f32 = 0.35
+    pub disc_r: f32 = 0.0
+}
+
+pub fn PaintLook.new(mut g: bloodshot.Geometry3D, mut bank: bloodshot.gpu.ShaderTable) -> PaintLook fails { bloodshot.Error } {
+    PaintLook {
+        lay: bank.add(bloodshot.gpu.CustomShaderSpec { id: 0u32, name: "paint_lay", entry: "paint_lay", msl: "${PAINT_NOISE}${PAINT_LAY}" })?
+        relief: bank.add(bloodshot.gpu.CustomShaderSpec { id: 0u32, name: "paint_light", entry: "paint_light", msl: "${PAINT_NOISE}${PAINT_LIGHT}" })?
+        print: bank.add(bloodshot.gpu.CustomShaderSpec { id: 0u32, name: "paint_print", entry: "paint_print", msl: "${PAINT_NOISE}${PAINT_PRINT}" })?
+        panel: g.add(bloodshot.Mesh3D.panel())
+    }
+}
+
+/// Open the 3D scene and light it. Add instances after it, then call `finish`.
+pub fn PaintLook.begin(k: PaintLook, mut stage: bloodshot.Stage, cam: bloodshot.Camera3D, light: Light) {
+    let sharp = bloodshot.Camera3D { lens_radius: 0.0, ..cam }
+    // One sample pattern for every frame: grain that changed each frame would make the dabs flicker.
+    stage.scene3d.begin(sharp, bloodshot.Trace3D {
+        spp: 8u32, bounces: 2u32, denoise_passes: 3u32, sample_key: .Some(7u64)
+        environment: hue(light.fill).mul(light.shade * 0.55), zenith: hue(light.fill).mul(light.shade * 0.45), firefly_limit: 6.0
+    })
+    stage.scene3d.directional(k.panel, light.from.unit().mul(-1.0), 2.5, hue(light.key).mul(light.power * std.f32.PI * 0.5))
+}
+
+/// Paint the scene. `brush` is the width of the broad dabs in output pixels at 1080 wide (18 is a
+/// good start), `strip` the caption strip as x, y, width and height in points (width 0 for none).
+pub fn PaintLook.finish(k: PaintLook, mut stage: bloodshot.Stage, cam: bloodshot.Camera3D, light: Light, brush: f32, strip: [f32; 4], strip_alpha: f32) {
+    let ahead = cam.target.sub(cam.eye).unit()
+    let half = std.f32.tan(cam.fov_y_deg * 0.5 * std.f32.PI / 180.0)
+    let p = bloodshot.gpu.CustomParams.zero()
+        .vec4(0, cam.eye.x, cam.eye.y, cam.eye.z, half)
+        .vec4(4, ahead.x, ahead.y, ahead.z, brush)
+        .vec4(8, light.sky_top.to_f32(), light.sky_low.to_f32(), light.disc.to_f32(), light.disc_r)
+        .vec4(12, light.disc_x, light.disc_y, 0.0, 0.0)
+    stage.full_frame(k.lay.stamp(p), 0.0)
+    stage.full_frame(k.relief.stamp(bloodshot.gpu.CustomParams.zero()), 0.0)
+    stage.full_frame(k.print.stamp(bloodshot.gpu.CustomParams.zero().vec4(0, strip[0], strip[1], strip[2], strip[3]).set(4, strip_alpha)), 0.0)
+}
+
+/// The strip a caption page needs at time `t`, for `finish`.
+pub fn caption_strip(c: Captions, t: f32, fps: f32) -> ([f32; 4], f32) {
+    let (n, a) = c.showing(t, fps)
+    if a <= 0.0 { return ([0.0, 0.0, 0.0, 0.0], 0.0) }
+    let s = c.strips[n]
+    ([s.x - 8.0, s.y, s.w + 16.0, s.h], if a < 0.3 { 0.0 } else { 1.0 })
+}
+
+priv const PAINT_NOISE: str = "
+inline float h2(float2 p) { p = fract(p * float2(123.34f, 456.21f)); p += dot(p, p + 45.32f); return fract(p.x * p.y); }
+inline float n2(float2 p) {
+    float2 i = floor(p), f = fract(p); f = f * f * (3.0f - 2.0f * f);
+    return mix(mix(h2(i), h2(i + float2(1, 0)), f.x), mix(h2(i + float2(0, 1)), h2(i + float2(1, 1)), f.x), f.y);
+}
+inline float rnd(int2 c, int k) { return bm_u01(bm_hash32(uint(c.x) * 73856093u ^ uint(c.y) * 19349663u ^ uint(k) * 83492791u)); }
+"
+
+priv const PAINT_LAY: str = "
+constant float FAR = 1.0e5f;
+inline float3 unpack(float v) { uint h = uint(v + 0.5f); return bm_to_lin(float3(float((h >> 16) & 255u), float((h >> 8) & 255u), float(h & 255u)) / 255.0f); }
+struct Easel {
+    const device half4 *src; texture2d<float, access::read> rays; constant BmCustomUni &u;
+    float2 res; float3 eye, ahead, right, up; float half_tan;
+    float2 ndc(float2 p) const { return (p - 0.5f * res) / (0.5f * res.y) * float2(half_tan, -half_tan); }
+    uint2 clip(float2 p) const { return uint2(clamp(p, float2(0), res - 1.0f)); }
+    float iz(float2 p) const {
+        uint2 g = clip(p); float r = rays.read(g).r; if (!(r < 1.0e29f)) return 1.0f / FAR;
+        float2 n = ndc(float2(g) + 0.5f); return sqrt(1.0f + dot(n, n)) / r;
+    }
+    float3 raw(float2 p) const { uint2 g = clip(p); return float3(src[g.y * u.stride + g.x].rgb); }
+    float3 world(float2 p, float z) const { float2 n = ndc(p); return eye + (ahead + right * n.x + up * n.y) / z; }
+    float3 project(float3 w) const { // pixel, then 1 / depth
+        float3 d = w - eye; float z = dot(d, ahead);
+        return float3(0.5f * res + 0.5f * res.y / half_tan * float2(dot(d, right), -dot(d, up)) / max(z, 1.0e-3f), 1.0f / max(z, 1.0e-3f));
+    }
+    float2 slope(float2 p, float z0, float b) const {
+        float r = iz(p + float2(b, 0)) - z0, l = z0 - iz(p - float2(b, 0)), d = iz(p + float2(0, b)) - z0, t = z0 - iz(p - float2(0, b));
+        return float2(abs(r) < abs(l) ? r : l, abs(d) < abs(t) ? d : t) / b;
+    }
+    float3 normal(float2 p, float z0) const {
+        float k = 0.5f * res.y / half_tan; float2 g = slope(p, z0, 3.0f) * float2(k, -k); float3 n = -normalize(float3(g, z0 - dot(g, ndc(p))));
+        return right * n.x + up * n.y + ahead * n.z;
+    }
+    float3 sky(float2 p) const {
+        float2 v = p / res; float t = clamp(v.y / 0.62f, 0.0f, 1.0f);
+        float3 a = unpack(u.params[8]), b = unpack(u.params[9]);
+        float streak = n2(float2(p.x / res.y * 3.0f + 4.0f, v.y * 14.0f)) * 0.6f + n2(float2(p.x / res.y * 9.0f, v.y * 40.0f)) * 0.4f;
+        float3 c = mix(a, b, clamp(t * t * (3.0f - 2.0f * t) + (streak - 0.5f) * 0.55f, 0.0f, 1.0f));
+        c = mix(c, mix(b, float3(1.0f), 0.45f), smoothstep(0.62f, 0.86f, streak) * 0.5f);
+        float d = length((v - float2(u.params[12], u.params[13])) * float2(res.x / res.y, 1.0f));
+        return mix(c, unpack(u.params[10]), smoothstep(u.params[11] + 0.004f, u.params[11] - 0.004f, d) * step(0.001f, u.params[11]));
+    }
+};
+struct Dab { float3 c; float h; bool hit; };
+
+// The top dab over one point of a surface. q: the point in the plane of the surface, in dab widths.
+// Each cell of a jittered grid holds one dab; the dab with the highest number lies on top.
+template <typename F> inline Dab top_dab(float2 q, float asp, float vary, float temp, int seed, F colour) {
+    Dab best = { float3(0), 0.2f, false }; float rank = -1.0f;
+    float2 cell = float2(asp * 0.42f, 0.62f); int2 c0 = int2(floor(q / cell));
+    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+        int2 c = c0 + int2(i, j); float r = rnd(c, seed);
+        if (r <= rank) continue;
+        float2 mid = (float2(c) + float2(rnd(c, seed + 1), rnd(c, seed + 2))) * cell;
+        float wander = (n2(mid * 0.045f + 7.0f) - 0.5f) * 1.5f + (rnd(c, seed + 3) - 0.5f) * 0.7f;
+        float2 d = q - mid; float cs = cos(wander), sn = sin(wander);
+        float x = (d.x * cs + d.y * sn) / (0.5f * asp * (0.75f + 0.5f * rnd(c, seed + 4))), y = (-d.x * sn + d.y * cs) / 0.62f;
+        float bend = (rnd(c, seed + 5) - 0.5f) * 0.7f; y += bend * (x * x - 0.45f);
+        if (abs(x) > 1.0f || abs(y) > 1.0f) continue;
+        float s = r * 91.0f;
+        float hair = n2(float2(y * 5.5f + s, x * 1.3f + s * 0.4f)), fine = n2(float2(y * 13.0f + s * 0.2f, x * 2.2f * asp * 0.3f + s));
+        float end = 1.0f - (0.10f + 0.34f * hair) * (x > 0.0f ? 1.0f : 0.45f);
+        float side = 0.96f - abs(bend) * 0.35f - 0.16f * n2(float2(x * 3.0f + s, y > 0.0f ? 3.0f : 9.0f));
+        float e = abs(x) / end; e *= e; e *= e;
+        if (e + pow(abs(y) / side, 3.0f) > 1.0f || (x > 0.25f && fine < (x - 0.25f) * 0.55f)) continue;
+        float3 col; if (!colour(mid, col)) continue;
+        float v = (rnd(c, seed + 6) - 0.5f) * 2.0f, w = (rnd(c, seed + 7) - 0.5f) * 2.0f;
+        col *= 1.0f + vary * v; // broken colour: neighbours differ in value and in warmth
+        col *= mix(float3(1), w > 0.0f ? float3(1.22f, 1.0f, 0.72f) : float3(0.84f, 0.95f, 1.34f), abs(w) * temp);
+        rank = r; best.hit = true;
+        best.c = col * (1.0f + 0.20f * (hair - 0.5f) + 0.12f * (fine - 0.5f));
+        best.h = 0.24f + 0.30f * hair + 0.2f * fine + smoothstep(0.55f, 0.95f, abs(y) / side) * 0.34f + 0.14f * smoothstep(0.2f, -0.9f, x);
+    }
+    return best;
+}
+
+kernel void paint_lay(device half4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]],
+                      const device half4 *src [[buffer(2)]], texture2d<float, access::read> rays [[texture(10)]],
+                      uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    float2 res = float2(u.w, u.h); float px1 = min(res.x, res.y) / 1080.0f;
+    float3 ahead = float3(u.params[4], u.params[5], u.params[6]), right = normalize(cross(ahead, float3(0, 1, 0)));
+    Easel E = { src, rays, u, res, float3(u.params[0], u.params[1], u.params[2]), ahead, right, cross(right, ahead), u.params[3] };
+    float2 at = float2(g) + 0.5f;
+    // Edges are drawn by a loaded brush, not a knife: look a few pixels aside, more along a hair.
+    float2 rag = float2(n2(at / (9.0f * px1)) + n2(at / (3.1f * px1) + 30.0f) * 0.5f, n2(at / (9.0f * px1) + 60.0f) + n2(at / (3.1f * px1) + 90.0f) * 0.5f) - 0.75f;
+    float2 p = at + rag * 6.5f * px1;
+    float z = E.iz(p), brush = u.params[7] * px1;
+    float3 own; Dab out;
+    if (z < 2.0f / FAR) {
+        own = E.sky(p);
+        out = { own, 0.22f, false };
+        for (int layer = 0; layer < 2; layer++) {
+            float w = brush * (layer == 0 ? 1.5f : 0.5f);
+            Dab d = top_dab(p / w, 5.0f, 0.10f, 0.30f, 40 + 20 * layer, [&](float2 mid, thread float3 &c) { c = E.sky(mid * w); return true; });
+            if (d.hit && (layer == 1 || length(sqrt(max(d.c, 0.0f)) - sqrt(max(own, 0.0f))) < 0.20f)) { out = d; break; }
+        }
+    } else {
+        own = 0.2f * (E.raw(p) + E.raw(p + float2(1.5f, 1.5f)) + E.raw(p + float2(-1.5f, 1.5f)) + E.raw(p + float2(1.5f, -1.5f)) + E.raw(p - 1.5f));
+        float3 P = E.world(p, z), N = E.normal(p, z), m = abs(N);
+        // The plane of the dabs is the world plane this surface most nearly faces.
+        int a = m.y > m.x && m.y > m.z ? 1 : m.x > m.z ? 0 : 2;
+        float3 X = a == 0 ? float3(0, 0, 1) : float3(1, 0, 0), Y = a == 1 ? float3(0, 0, 1) : float3(0, 1, 0), Z = a == 0 ? float3(1, 0, 0) : a == 1 ? float3(0, 1, 0) : float3(0, 0, 1);
+        float nz = dot(N, Z), gx = -dot(N, X) / nz, gy = -dot(N, Y) / nz;
+        float ppu = 0.5f * res.y / E.half_tan * z;
+        out = { own, 0.22f, false };
+        for (int layer = 0; layer < 2; layer++) {
+            // Dab size in world units moves in octaves with distance, so dabs stay put as the camera glides.
+            float want = brush * (layer == 0 ? 1.0f : 0.42f) / ppu, w = exp2(round(log2(want)));
+            float2 q = float2(dot(P, X), dot(P, Y)) / w + float(a) * 37.0f;
+            Dab d = top_dab(q, 4.2f, 0.13f, 0.34f, 10 + 20 * layer, [&](float2 mid, thread float3 &c) {
+                float2 off = (mid - q) * w; float3 C = P + X * off.x + Y * off.y + Z * (gx * off.x + gy * off.y);
+                float3 s = E.project(C);
+                if (any(s.xy < 0.0f) || any(s.xy > res)) { c = own; return true; }
+                float zs = E.iz(s.xy); if (abs(zs - s.z) > 0.03f * s.z) return false; // that dab belongs to something else
+                float2 o = float2(1.5f, 0.0f) * px1;
+                c = 0.2f * (E.raw(s.xy) * 1.0f + E.raw(s.xy + o) + E.raw(s.xy - o) + E.raw(s.xy + o.yx) + E.raw(s.xy - o.yx));
+                return true;
+            });
+            // A dab that would cover a detail gives way to a finer one, and that one to the detail itself.
+            float3 a0 = sqrt(max(d.c, 0.0f)), b0 = sqrt(max(own, 0.0f));
+            if (d.hit && length(a0 - b0) < (layer == 0 ? 0.20f : 0.26f)) { out = d; break; }
+        }
+    }
+    img[g.y * u.stride + g.x] = half4(half3(out.c), half(out.h));
+}
+"
+
+priv const PAINT_LIGHT: str = "
+kernel void paint_light(device half4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]],
+                        const device half4 *src [[buffer(2)]], texture2d<float, access::read> rays [[texture(10)]],
+                        uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    (void)rays;
+    auto at = [&](int x, int y) { return float4(src[uint(clamp(int(g.y) + y, 0, int(u.h) - 1)) * u.stride + uint(clamp(int(g.x) + x, 0, int(u.w) - 1))]); };
+    float4 c = 0.4f * at(0, 0) + 0.15f * (at(1, 0) + at(-1, 0) + at(0, 1) + at(0, -1));
+    // Light raking over the ridges from the upper left.
+    float hx = at(1, 0).a - at(-1, 0).a, hy = at(0, -1).a - at(0, 1).a;
+    float rake = clamp(hx * 0.62f - hy * 0.78f, -0.6f, 0.6f);
+    // Brights roll off by their strongest channel, so a hue holds instead of clipping to white.
+    float3 col = c.rgb; float pk = max(col.r, max(col.g, col.b)), to = pk < 0.6f ? pk : 0.6f + 0.4f * (1.0f - exp(-(pk - 0.6f) / 0.4f));
+    col *= to / max(pk, 1.0e-4f);
+    float l = dot(col, float3(0.2126f, 0.7152f, 0.0722f)); col = max(mix(float3(l), col, 1.10f), 0.0f);
+    col = col * (1.0f + rake * 0.62f) + float3(1.0f, 0.94f, 0.82f) * pow(max(rake, 0.0f), 2.0f) * (0.05f + 0.35f * l);
+    img[g.y * u.stride + g.x] = half4(half3(col), 1.0h);
+}
+"
+
+priv const PAINT_PRINT: str = "
+kernel void paint_print(device uchar4 *img [[buffer(0)]], constant BmCustomUni &u [[buffer(1)]],
+                        texture2d<float> plate [[texture(1)]], uint2 gid [[thread_position_in_grid]]) {
+    uint2 g = uint2(u.x0, u.y0) + gid; if (g.x >= u.w || g.y >= u.h) return;
+    float2 r = float2(u.w, u.h); float px1 = min(r.x, r.y) / 1080.0f; r /= px1;
+    float2 p = (float2(g) + 0.5f) / px1;
+    float3 s = bm_to_srgb(plate.read(g).rgb);
+    const float3 linen = float3(0.902f, 0.863f, 0.762f);
+    float wx = sin(p.x * 1.257f + 0.7f * n2(float2(p.x * 0.05f, p.y * 0.012f))), wy = sin(p.y * 1.257f + 0.7f * n2(float2(p.y * 0.05f, p.x * 0.012f) + 9.0f));
+    float weave = mix(wx, wy, step(0.0f, sin(p.x * 0.6285f) * sin(p.y * 0.6285f))) * (0.7f + 0.6f * n2(p * 0.09f));
+    float ls = dot(s, float3(0.3f, 0.6f, 0.1f));
+    s *= 1.0f + weave * mix(0.045f, 0.014f, smoothstep(0.1f, 0.65f, ls));
+    // Bare linen round the picture, with a ragged edge of paint.
+    float2 e = min(p - float2(24.0f, 22.0f), r - float2(24.0f, 22.0f) - p); float d = min(e.x, e.y);
+    float rag = 13.0f * n2(p * 0.035f) + 8.0f * n2(p * float2(0.16f, 0.05f) + 40.0f) + 7.0f * n2(p * float2(0.05f, 0.21f) + 80.0f) + 4.0f * n2(p * 0.5f) - 20.0f;
+    float in0 = smoothstep(-0.8f, 0.8f, d + rag);
+    float3 cloth = linen * (0.985f + 0.035f * weave) * (0.97f + 0.05f * n2(p * 0.013f)) * (1.0f - 0.16f * smoothstep(-7.0f, 0.0f, d + rag));
+    s = mix(cloth, s * (1.0f - 0.18f * smoothstep(9.0f, 0.0f, d + rag) * in0), in0);
+    // The caption strip: a few long strokes of cream laid over the wet picture.
+    if (u.params[4] > 0.0f && u.params[2] > 0.0f) {
+        float k = u.scale / px1; float2 hw = 0.5f * k * float2(u.params[2], u.params[3]), q = p - k * float2(u.params[0], u.params[1]) - hw;
+        float sd = floor((q.y / hw.y * 0.5f + 0.5f) * 5.0f) * 7.3f + hw.x * 0.37f;
+        float hairs = n2(float2(q.x * 0.012f + sd, q.y * 0.55f)), fine = n2(float2(q.x * 0.03f, q.y * 1.3f + 7.0f));
+        float R = hw.x + 16.0f * (h2(float2(sd, 1.0f)) - 0.5f) - 20.0f * n2(float2(q.y * 0.42f, sd)), L = hw.x + 12.0f * (h2(float2(sd, 5.0f)) - 0.5f) - 12.0f * n2(float2(q.y * 0.36f + 20.0f, sd));
+        float top = hw.y - 5.0f * n2(float2(q.x * 0.022f, 3.0f)) - 3.0f * n2(float2(q.x * 0.11f, 9.0f));
+        float m = smoothstep(1.2f, -1.2f, max(max(q.x - R, -L - q.x), abs(q.y) - top));
+        float3 cream = float3(0.965f, 0.925f, 0.815f) * (0.93f + 0.085f * hairs + 0.045f * fine);
+        cream *= 1.0f - 0.05f * smoothstep(0.40f, 0.5f, abs(fract((q.y / hw.y * 0.5f + 0.5f) * 5.0f) - 0.5f));
+        float sh = smoothstep(9.0f, 0.0f, max(max(q.x - 3.0f - R, -L - q.x + 3.0f), abs(q.y - 5.0f) - top));
+        s = mix(mix(s, s * (1.0f - 0.34f * sh), u.params[4]), cream, m * u.params[4]);
+    }
+    uint3 b = uint3(clamp(s, 0.0f, 1.0f) * 255.0f + 0.5f);
+    img[g.y * u.stride + g.x] = uchar4(b.z, b.y, b.x, 255);
+}
+"
