@@ -22,8 +22,8 @@ You pick a style, and the style brings its render engine:
 |---|---|
 | [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML) | flat vector science, newsroom chart |
 | [fframes](https://github.com/dmtrKovalenko/fframes) (Rust, through [fframes-video](./fframes-video.md)) | woodblock print, raymarched sci-fi |
-| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | tabletop miniature; ink and toon, painted and mono motion graphics when you ask for it |
-| Remotion (React and three.js) | the other 21 |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | tabletop miniature, mono motion graphics (Remotion if you are not on an Apple silicon Mac); ink and toon and painted when you ask for it |
+| Remotion (React and three.js) | the other 20 |
 
 Name an engine to use it for any style ("tv-cartoon in HyperFrames"). The script, shot list, narration, captions, synthesised music and side-by-side comparison work the same with all four. In a blind test of the first three on one script the engines came out close, so the choice is a default, not a limit.
 

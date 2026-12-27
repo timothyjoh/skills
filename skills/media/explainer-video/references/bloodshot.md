@@ -1,6 +1,6 @@
 # The Bloodshot engine
 
-[Bloodshot](https://github.com/anomalyco/bloodshot) (Anomaly, MIT) renders a program written in the Blood language to video on the GPU, with path-traced light, real lens blur and motion blur. Use this route for tabletop-miniature, the one style whose catalogue row says Bloodshot, and for any style when the user names Bloodshot. It needs an Apple silicon Mac.
+[Bloodshot](https://github.com/anomalyco/bloodshot) (Anomaly, MIT) renders a program written in the Blood language to video on the GPU, with path-traced light, real lens blur and motion blur. Use this route for tabletop-miniature and mono-motion-graphics, whose catalogue rows say Bloodshot, and for any style when the user names Bloodshot. It needs an Apple silicon Mac; on any other machine, build mono-motion-graphics in Remotion.
 
 The **bloodshot** skill beside this one is the guide for the build. Call the Skill tool with `bloodshot` before step 6 and follow it. This file says how the shared script, narration and score reach the film.
 

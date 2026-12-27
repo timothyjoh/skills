@@ -4,9 +4,9 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG (React) |
-| Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices) |
+| Renders in | Bloodshot on an Apple silicon Mac, Remotion on any other machine |
+| Drawn with | Flat vector layers: [the `mono` look](../../bloodshot/references/looks.md#mono). In Remotion: SVG (React) |
+| Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices); [the Bloodshot route](../references/bloodshot.md) |
 | Best for | Claims with numbers, tech and science explainers, "is this true?" stories, anything that needs to be legible on a phone |
 | Less good for | Warm, emotional or place-driven stories |
 | Designed at | 9:16; at 16:9 lay panels side by side instead of stacked |
@@ -17,10 +17,20 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 - One accent: yellow `#E3E302`, with a soft glow (`feGaussianBlur` merged under the shape). White `#ffffff` for text, mid grey `#5A5A5A` for lines and outlines, dark panels `#141414`.
 - Panels: rounded rectangles (radius about 28 px) with three small window dots in the top-left corner, like an app window.
 - Figures: simple block people, a rounded-square head with a black visor slot over a tapered trapezoid body. Grey by default; the one that matters turns yellow and glows.
-- Type: Poppins Bold (load with `@remotion/google-fonts/Poppins`), tabular figures for every number.
+- Type: Poppins Bold (in Remotion, load it with `@remotion/google-fonts/Poppins`), tabular figures for every number.
 - Everything is crisp and flat: no textures, no gradients except glows and the vignette.
 
 ## Build
+
+### In Bloodshot
+
+1. `film.mjs new <folder> --look mono`. The black ground, dot grid, glow and pop are ready made.
+2. Pieces: `card` with `window: true` for an app panel, `person` and `figure` for block people, `count` for counters, `bar`, `arrow`, `stamp` and `text`. Maps and other outlines are `stroke` and `disc` shapes in a layer.
+3. Give every element its own `key` and a `life`. A key used again in another place reads as a jump, and the check fails it.
+4. At most 60 elements at once, so draw a big crowd as shapes inside one layer. Keep `shutter_deg` at 0.
+5. For Poppins, put the font file in `media/`, as the bloodshot skill's "Captions and fonts" shows.
+
+### In Remotion
 
 1. One full-frame `<svg>` per scene with `<defs>` for the dot pattern, the vignette gradient and a glow filter.
 2. A `Figure` component (props: x, y, scale, lit) and a `Panel` component (props: x, y, w, h, title) reused across beats.

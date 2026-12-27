@@ -13,7 +13,7 @@
 
 flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen by a blind test of all three engines on the same script. The differences were small, so a style can move to another engine when there is a reason: a licence, a missing tool, or what the user knows.
 
-ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made looks in Bloodshot. tabletop-miniature renders there; the other three do when the user asks for Bloodshot.
+ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made looks in Bloodshot. tabletop-miniature and mono-motion-graphics render there; ink-toon and painted do when the user asks for Bloodshot. On a machine that is not an Apple silicon Mac, build mono-motion-graphics in Remotion.
 
 ## Paper and print
 
@@ -57,7 +57,7 @@ ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made l
 
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
-| [mono-motion-graphics](mono-motion-graphics.md) | Black, white and one yellow: glowing counters, block figures, app panels | SVG | Remotion | Tech claims, numbers, phone-first shorts |
+| [mono-motion-graphics](mono-motion-graphics.md) | Black, white and one yellow: glowing counters, block figures, app panels | Flat vector layers | Bloodshot (Remotion off Apple silicon) | Tech claims, numbers, phone-first shorts |
 | [newsroom-chart](newsroom-chart.md) | Print newspaper page that builds itself: serif headline, spare charts, engraved pictures, red pen marks | Canvas | HyperFrames | Numbers with a source, before and after, costs |
 | [data-3d](data-3d.md) | 3D data journalism: instanced figures, column maps, bars, node graphs | three.js | Remotion | Statistics, studies, "the numbers say" |
 

@@ -340,5 +340,5 @@ From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as
 - [x] Commit; report Changed, Found, Human Answers Needed
 - [x] Speeds beside the Remotion originals on the same Mac: ink-toon 10 against 23 frames a second, painted 5 against 23, mono 238 against 56. ink-toon and painted therefore render in Remotion by default, with a Bloodshot look on request
 - [x] Fixes from the fresh-agent run: shell function, `-o`, films with no voice, fonts, `Sky` fields, `on_frame`, `pop` speck, stills list
-- [ ] Tim: default engine for ink-toon, painted and mono-motion-graphics
+- [x] Default engines (Tim, 2026-12-27): ink-toon and painted stay in Remotion; mono-motion-graphics moves to Bloodshot, with Remotion off Apple silicon
 - [ ] Tim: move the engine pin past `ee299a0` later (upstream fixed the 2D triangle limit in `b247f6b`)
