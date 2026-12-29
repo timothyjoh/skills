@@ -1,0 +1,3 @@
+interface:
+  display_name: "Motion Video"
+  short_description: "Motion-graphics spot and score rendered in Swift on a Mac"

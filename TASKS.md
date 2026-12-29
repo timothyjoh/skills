@@ -1,3 +1,16 @@
+# Seven video skills from AI LABS (2026-12-29)
+
+Source: https://www.youtube.com/watch?v=0ewTWJtsKiE. Demos of the Knight Capital opening in `~/wrk/video-skill-demos` (BRIEF.md, `builds/`, `out/`), built by one workflow.
+
+- [x] Read the transcript and all seven skills; static scan and package audit (one hit: the ChatCut installer page in rea-video; one Pillow CVE in the demo environments)
+- [x] Vendor eight folders (app-3d-video brings motion-video) with ORIGIN.md, openai.yaml, README and plugin entries
+- [x] Five Knight Capital films (Cinetic Studio, motionmaxxing, video-explainer, rea-video, video-short); app skills moved to Whim Labs games at Tim's request (Ichi for app-3d-video, Spades for ui-perspective-shots)
+- [x] Check every film from frame sheets, finish the two builds the dropped connection cut off, comparison page (`~/wrk/video-skill-demos/index.html`)
+- [x] Docs pages with what the demos taught, changeset, link skills, install the rea-video command-line tool
+- [x] rea-video breakdowns in their own sessions: Nosepilot and six Adventure Time shorts (`~/wrk/video-breakdowns`)
+- [ ] Tim: listen to the films (sound was only measured) and pick which skills to keep using
+- [ ] Tim: a real recording to test video-short
+
 # illusion-of-novelty skill (2026-12-25)
 
 Source: Kallaway, "The Illusion of Novelty" doc (12 pages), read in Ardia from Scribd.

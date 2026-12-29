@@ -1,0 +1,3 @@
+interface:
+  display_name: "UI Perspective Shots"
+  short_description: "Film a web app's real UI from an angle"
