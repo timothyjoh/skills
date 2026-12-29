@@ -345,7 +345,7 @@ function main() {
   if (a.verify) {
     const whisper = process.env.STORYTIME_WHISPER || join(process.env.HOME, ".cache", "narrate", "whisper", "main");
     const model = process.env.STORYTIME_WHISPER_MODEL || join(dirname(whisper), "ggml-base.en.bin");
-    if (!existsSync(whisper) || !existsSync(model)) { console.error(`--verify needs whisper.cpp at ${whisper} with ${model} (set STORYTIME_WHISPER)`); process.exit(3); }
+    if (!existsSync(whisper) || !existsSync(model)) { console.error(`--verify needs whisper.cpp at ${whisper} with ${model} (run the narrate skill's narrate.mjs setup --whisper, or set STORYTIME_WHISPER)`); process.exit(3); }
     const flagged = [];
     for (const j of jobs) {
       const heard = transcribe(j.out, whisper, model);

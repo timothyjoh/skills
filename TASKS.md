@@ -1,3 +1,12 @@
+# narrate word times (2026-12-29)
+
+Tim said yes to fixing them. whisper put words up to 0.7 s off with no warning.
+
+- [x] Times from the voice model's own sound lengths (`Kokoro-82M-v1.0-ONNX-timestamped`); same voice, byte for byte, on two narrations
+- [x] Checked: 25 hand-corrected words, median 0.012 s off, most 0.107 s; words after pauses in 4 voices at 3 speeds within 0.14 s
+- [x] First run in an empty cache; `setup --whisper` for storytime, cut-review, narrate-doc, voice-kit
+- [x] Docs, tests, changeset, commit
+
 # nosepilot-video skill (2026-12-29)
 
 Tim asked for animations on top of `nosepilot`, which stays as it is. Films in `~/wrk/nosepilot-films`, never in this repo.
@@ -19,7 +28,7 @@ Tim liked the 3D kinetic typography test (exam lesson, `~/wrk/hyperframes-exam-p
 - [x] Bloodshot film from the baked file, checked (15 s in 253 s; flash, sound and motion checks pass)
 - [x] Fresh-agent run from the instructions alone (`fresh/out/type-3d.mp4`); 17 notes, all fixed in the kit or the reference
 - [x] Commit
-- [ ] Tim: narrate word times. whisper base.en put words up to 0.7 s off in the fresh film (three words within 0.03 s at 8.59). `audit` now points such words out; the cause in `narrate` is not fixed
+- [x] narrate word times: fixed in `narrate` (next section)
 
 # Seven video skills from AI LABS (2026-12-29)
 

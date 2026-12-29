@@ -28,13 +28,7 @@ The starter film already works for any script: every word stands on the floor in
 
 The project folder also holds an `AGENTS.md` and a `CLAUDE.md` that HyperFrames writes. This file wins where they disagree.
 
-**Check the word times by ear or by eye before you build on them.** Even with `"timing": "whisper base.en"`, some words can be 0.2 to 0.4 seconds off, and `audit` trusts the times. It lists words that start on top of the one before (`check_times_by_ear`), which is the sure sign. Pauses are exact in the sound:
-
-```bash
-ffmpeg -hide_banner -nostats -i <project>/narration/narration.wav -af silencedetect=n=-38dB:d=0.12 -f null - 2>&1 | grep silence_
-```
-
-A word after a pause starts at a `silence_end`. Correct `start` and `end` in `narration/words.json` for the words your big moves land on, and run `new` again. A new narration run overwrites the corrections.
+`narration.json` must say `"timing": "voice model"`. With `whisper base.en` the words can be up to 0.7 seconds off, and `audit` trusts them: run narrate again. `audit` lists words that start on top of the one before (`check_times_by_ear`), the sign of a bad time.
 
 ## Write the film
 

@@ -44,7 +44,7 @@ The emotions are `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`
 ## 4. Check the references
 
 - Each file runs about 9 to 16 seconds. The library warns under 5 seconds; Chatterbox clones best from 8 to 12.
-- Transcribe each file when whisper.cpp is available (the `narrate` skill keeps one in `~/.cache/narrate/whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording in `STEERING` and rerun that file with `--only <slug> --emotions <emotion>` (changed steering is remade by itself).
+- Transcribe each file when whisper.cpp is available (the `narrate` skill puts one in `~/.cache/narrate/whisper` with `scripts/narrate.mjs setup --whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording in `STEERING` and rerun that file with `--only <slug> --emotions <emotion>` (changed steering is remade by itself).
 - Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case), `sad` slower (about a third) and `warm` a little slower (15 to 25%). A milder warm cue ("say warmly, with gentle affection") came out sounding neutral after cloning, so keep the strong one. Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
 
 ## Short lines

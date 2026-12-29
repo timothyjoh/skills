@@ -10,7 +10,7 @@ The agent reaches for it when you have a cut of a film made with [film-bible](./
 
 ## Prerequisites
 
-Node 20 or newer, and `ffmpeg` and `ffprobe` on PATH. For the dialogue check, whisper.cpp in `~/.cache/narrate/whisper/` (installed by [narrate](./narrate.md)) or set `CUT_REVIEW_WHISPER` and `CUT_REVIEW_WHISPER_MODEL`. A story folder with `bible.json`, and `shots/manifest.json` for shot ids.
+Node 20 or newer, and `ffmpeg` and `ffprobe` on PATH. For the dialogue check, whisper.cpp in `~/.cache/narrate/whisper/` (installed by [narrate](./narrate.md)'s `setup --whisper`) or set `CUT_REVIEW_WHISPER` and `CUT_REVIEW_WHISPER_MODEL`. A story folder with `bible.json`, and `shots/manifest.json` for shot ids.
 
 ## What it writes
 

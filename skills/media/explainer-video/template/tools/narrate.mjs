@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Narration, word timings and caption pages from script.json, through the narrate skill.
 //
-//   node tools/narrate.mjs                 # Kokoro voice + whisper.cpp word timings
-//   node tools/narrate.mjs --estimate      # skip whisper; estimate word times from text
+//   node tools/narrate.mjs                 # Kokoro voice with word timings
 //   node tools/narrate.mjs --list-voices
 //   node tools/narrate.mjs --silent        # no voice: beats from each line's "seconds"
 //
@@ -14,7 +13,7 @@
 // Runs the narrate skill's script (path from EXPLAINER_NARRATE, else "narrateScript" in
 // src/data/project.json, which new-project.mjs writes), then copies narration.wav to
 // public/audio/, beats, words and captions to src/data/, and sets durationInFrames.
-// The voice model, whisper.cpp and their packages live in the narrate skill's cache
+// The voice model and its packages live in the narrate skill's cache
 // (NARRATE_HOME, default ~/.cache/narrate) and are shared by every project.
 
 import fs from "node:fs";
@@ -40,8 +39,6 @@ if (!narrate || !fs.existsSync(narrate)) {
 const env = { ...process.env };
 for (const [from, to] of [
   ["EXPLAINER_MODEL_DIR", "NARRATE_MODEL_DIR"],
-  ["EXPLAINER_WHISPER_DIR", "NARRATE_WHISPER_DIR"],
-  ["EXPLAINER_WHISPER_MODEL", "NARRATE_WHISPER_MODEL"],
 ]) if (env[from] && !env[to]) env[to] = env[from];
 
 if (flag("list-voices")) {
@@ -57,7 +54,7 @@ if (!fs.existsSync(scriptPath)) {
 
 const out = path.join(root, ".cache/narration");
 fs.rmSync(out, { recursive: true, force: true });
-const pass = ["estimate", "silent"].filter(flag).map((f) => `--${f}`);
+const pass = flag("silent") ? ["--silent"] : [];
 try {
   execFileSync(process.execPath, [narrate, "--script", scriptPath, "--out", out, ...pass], { stdio: ["ignore", "inherit", "inherit"], env });
 } catch (e) {

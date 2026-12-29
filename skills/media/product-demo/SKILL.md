@@ -15,7 +15,7 @@ A good demo shows a few features clearly at a pace that fits the brand. The inpu
 - **A renderer**, chosen per run in step 2:
   - **HyperFrames** (HeyGen, Apache-2.0): HTML scenes rendered to MP4, with a Studio app to preview before the slow render. The user installs it: `claude plugin marketplace add heygen-com/hyperframes`, then `claude plugin install hyperframes@hyperframes` (or `npx skills add heygen-com/hyperframes`). Needs Node 22 or newer.
   - **Remotion**, through the **explainer-video** skill's project template: resolve its script as `../explainer-video/scripts/new-project.mjs` relative to this skill's folder, or set `PRODUCT_DEMO_EXPLAINER` to that skill's folder. Needs Node 20 or newer, `npm` and `ffmpeg`.
-- **Voiceover:** the **narrate** skill (local Kokoro voice and whisper.cpp word timings). Call the Skill tool with `narrate`.
+- **Voiceover:** the **narrate** skill (local Kokoro voice with word timings). Call the Skill tool with `narrate`.
 - **Photoreal shots, B-roll, music:** the **gen-media** skill.
 - **A browser tool** driving the user's own browser, for the app's screens and for demo references (Product Hunt, Product Video Examples when signed in). When the user says to use Brave, call the Skill tool with `brave-browser` first.
 

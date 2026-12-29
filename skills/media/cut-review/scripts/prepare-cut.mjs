@@ -214,7 +214,7 @@ function main() {
   let lineReport = "no transcript";
   if (!args.includes("--no-audio")) {
     const w = findWhisper();
-    if (!w) lineReport = "whisper.cpp not found (set CUT_REVIEW_WHISPER and CUT_REVIEW_WHISPER_MODEL); dialogue not checked";
+    if (!w) lineReport = "whisper.cpp not found (run the narrate skill's narrate.mjs setup --whisper, or set CUT_REVIEW_WHISPER and CUT_REVIEW_WHISPER_MODEL); dialogue not checked";
     else {
       const wav = join(out, "audio.16k.wav");
       run("ffmpeg", ["-y", "-v", "error", "-i", cut, "-ar", "16000", "-ac", "1", wav]);

@@ -39,7 +39,7 @@ const tone = (file) => assert.equal(spawnSync("ffmpeg", ["-v", "error", "-f", "l
 const run = (args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
 
 test("voice, captions and bed reach the film", { skip: !ffmpeg }, (t) => {
-  const { dir, narration, film } = project(t, { seconds: 2, narration: true, timing: "whisper base.en" });
+  const { dir, narration, film } = project(t, { seconds: 2, narration: true, timing: "voice model" });
   tone(join(narration, "narration.wav"));
   tone(join(dir, "bed.wav"));
   const r = run(["--narration", narration, "--film", film, "--bed", join(dir, "bed.wav")]);

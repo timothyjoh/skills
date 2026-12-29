@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Narration with word timings from a script file: local Kokoro voice, whisper.cpp alignment.
+// Narration with word timings from a script file: local Kokoro voice, which also says
+// how long it made each sound, so word times are its own and nothing has to listen back.
 //
-//   node narrate.mjs --script script.json --out <dir>        # voice + whisper word timings
-//   node narrate.mjs --script script.json --out <dir> --estimate   # skip whisper; estimate word times
+//   node narrate.mjs --script script.json --out <dir>
 //   node narrate.mjs --script script.json --out <dir> --silent     # no voice: beats from each line's "seconds"
 //   node narrate.mjs --list-voices
 //   node narrate.mjs setup                                     # install the packages (runs on first use too)
+//   node narrate.mjs setup --whisper                           # also whisper.cpp, for skills that check speech with it
 //
 // script.json:
 //   { "voice": "af_heart", "speed": 1.0, "gap": 0.25, "tail": 1.2, "captionWords": 3,
@@ -15,10 +16,10 @@
 // Writes <dir>/narration.wav (mono, levelled to -18 dBFS RMS), words.json, beats.json, captions.json
 // and narration.json (the summary). Times are in seconds.
 //
-// Packages, the voice model and whisper.cpp live in $NARRATE_HOME (default ~/.cache/narrate):
-// runtime/ (npm packages), models/ (Kokoro, about 90 MB), whisper/ (whisper.cpp and its model).
-// NARRATE_WHISPER_MODEL picks the whisper model (default base.en). Needs Node 20+, npm and ffmpeg;
-// building whisper.cpp needs a C compiler. Without whisper, word times are estimated.
+// Packages and the voice model live in $NARRATE_HOME (default ~/.cache/narrate): runtime/ (npm
+// packages) and models/ (Kokoro, about 90 MB). Needs Node 20+ and npm.
+// narrate itself does not use whisper.cpp. storytime, cut-review and others look for it in whisper/,
+// where "setup --whisper" builds it with the base.en model (about 220 MB; needs a C compiler).
 
 import fs from "node:fs";
 import os from "node:os";
@@ -26,6 +27,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { showTimes } from "./show-times.mjs";
+import { wordTimes } from "./word-times.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -74,7 +76,15 @@ const load = async (name) => {
 
 if (args[0] === "setup") {
   setup();
-  console.log(JSON.stringify({ home: HOME, runtime: RUNTIME, ready: runtimeReady() }));
+  let whisper;
+  if (flag("whisper")) {
+    const w = await load("@remotion/install-whisper-cpp");
+    const to = process.env.NARRATE_WHISPER_DIR ?? WHISPER;
+    await w.installWhisperCpp({ to, version: "1.5.5", printOutput: false });
+    await w.downloadWhisperModel({ model: "base.en", folder: to, printOutput: false });
+    whisper = to;
+  }
+  console.log(JSON.stringify({ home: HOME, runtime: RUNTIME, ready: runtimeReady(), whisper }));
   process.exit(0);
 }
 if (flag("list-voices")) {
@@ -119,11 +129,36 @@ if (flag("silent")) {
 setup();
 
 // ---------- 1. Voice ----------
-const { env } = await load("@huggingface/transformers");
+const { env, Tensor } = await load("@huggingface/transformers");
 env.cacheDir = process.env.NARRATE_MODEL_DIR ?? MODELS;
 const { KokoroTTS } = await load("kokoro-js");
 console.log(`loading Kokoro (first run downloads about 90 MB to ${env.cacheDir})...`);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX-timestamped", { dtype: "q8", device: "cpu" });
+
+// kokoro-js keeps only the sound. Stand in front of its model to keep the sounds it was asked for
+// and the length it gave each one as well. With `reading`, note the sounds and skip the voice.
+const speak = tts.model;
+const heard = { ids: [], durations: [] };
+let reading = false;
+tts.model = async (inputs) => {
+  heard.ids = Array.from(inputs.input_ids.data, Number);
+  if (reading) return { waveform: new Tensor("float32", new Float32Array(1), [1, 1]) };
+  const out = await speak(inputs);
+  heard.durations = Array.from(out.durations.data);
+  return out;
+};
+const phonemes = () => heard.ids.slice(1, -1).map((id) => tts.tokenizer.decode([id])).join("");
+const alone = new Map();
+const phonemesOf = async (word) => {
+  if (!alone.has(word)) {
+    reading = true;
+    await tts.generate(word, { voice });
+    reading = false;
+    alone.set(word, phonemes());
+  }
+  return alone.get(word);
+};
+const tokens = (s) => s.split(/\s+/).filter(Boolean);
 
 // Trim leading/trailing near-silence so line boundaries are tight.
 const trim = (pcm, sr) => {
@@ -133,20 +168,27 @@ const trim = (pcm, sr) => {
   while (a < b && Math.abs(pcm[a]) < th) a++;
   while (b > a && Math.abs(pcm[b]) < th) b--;
   const pad = Math.round(0.03 * sr);
-  return pcm.subarray(Math.max(0, a - pad), Math.min(pcm.length, b + pad));
+  const from = Math.max(0, a - pad);
+  return { pcm: pcm.subarray(from, Math.min(pcm.length, b + pad)), from };
 };
 
 let sr = 24000;
 const chunks = [];
 const ranges = [];
+const words = [];
 let cursor = 0.15; // a breath before the first word
 for (const [i, line] of lines.entries()) {
   const out = await tts.generate(line.say, { voice, speed });
   sr = out.sampling_rate;
-  const pcm = trim(out.audio, sr);
+  if (heard.ids.length >= 510) fail(`line ${i} is too long for the voice, which would cut it off: split it into shorter lines`);
+  const { pcm, from } = trim(out.audio, sr);
   const dur = pcm.length / sr;
   ranges.push({ start: cursor, end: cursor + dur });
   chunks.push({ at: cursor, pcm });
+  const [sounds, durations, toks, parts] = [phonemes(), heard.durations, tokens(line.say), []];
+  for (const tok of toks) parts.push(await phonemesOf(tok));
+  const inLine = (t) => +(cursor + Math.min(dur, Math.max(0, t - from / sr))).toFixed(3);
+  wordTimes(sounds, durations, parts).forEach((w, k) => words.push({ text: toks[k], start: inLine(w.start), end: inLine(w.end), beat: i }));
   cursor += dur + (line.pause ?? gap);
   console.log(`line ${i}: ${dur.toFixed(2)} s`);
 }
@@ -183,106 +225,7 @@ const narrationPath = path.join(outDir, "narration.wav");
 writeWav(narrationPath, buf, sr);
 console.log(`wrote ${narrationPath} (${total.toFixed(2)} s)`);
 
-// ---------- 2. Word timings ----------
-const tokens = (s) => s.split(/\s+/).filter(Boolean);
-const estimateWords = () => {
-  const out = [];
-  lines.forEach((line, bi) => {
-    const toks = tokens(line.say);
-    const weights = toks.map((t) => 0.6 + t.replace(/[^\p{L}\p{N}]/gu, "").length);
-    const sum = weights.reduce((a, b) => a + b, 0);
-    let t = ranges[bi].start;
-    const span = ranges[bi].end - ranges[bi].start;
-    toks.forEach((tok, k) => {
-      const d = (weights[k] / sum) * span;
-      out.push({ text: tok, start: +t.toFixed(3), end: +(t + d).toFixed(3), beat: bi });
-      t += d;
-    });
-  });
-  return out;
-};
-
-let words = null;
-let timing = "estimate";
-if (!flag("estimate")) {
-  try {
-    const w = await load("@remotion/install-whisper-cpp");
-    const dir = process.env.NARRATE_WHISPER_DIR ?? WHISPER;
-    const version = "1.5.5";
-    const model = process.env.NARRATE_WHISPER_MODEL ?? "base.en";
-    await w.installWhisperCpp({ to: dir, version, printOutput: false });
-    await w.downloadWhisperModel({ model, folder: dir, printOutput: false });
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "narrate-"));
-    const wav16 = path.join(tmp, "narration-16k.wav");
-    try {
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", narrationPath, "-ar", "16000", "-ac", "1", wav16]);
-      const res = await w.transcribe({ inputPath: wav16, whisperPath: dir, whisperCppVersion: version, model, tokenLevelTimestamps: true, printOutput: false });
-      const { captions } = w.toCaptions({ whisperCppOutput: res });
-      // Whisper tokens are word pieces ("oct", "opus") plus punctuation and [BLANK_AUDIO]
-      // markers. Flatten them to a stream of letters with times, then align the script's own
-      // words to that stream, so words.json holds exactly the script's words.
-      const normc = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-      const stream = [];
-      let inTag = false;
-      for (const c of captions) {
-        const text = c.text;
-        if (text.includes("[")) inTag = true;
-        if (!inTag) for (const ch of normc(text)) stream.push({ ch, start: c.startMs / 1000, end: c.endMs / 1000 });
-        if (text.includes("]")) inTag = false;
-      }
-      const aligned = [];
-      let p = 0;
-      let missed = 0;
-      lines.forEach((l, bi) => {
-        for (const tok of tokens(l.say)) {
-          const n = normc(tok);
-          let hit = -1;
-          for (let q = p; n && q <= Math.min(stream.length - n.length, p + 80); q++) {
-            let ok = true;
-            for (let k = 0; k < n.length && ok; k++) ok = stream[q + k].ch === n[k];
-            if (ok) { hit = q; break; }
-          }
-          if (hit >= 0) {
-            aligned.push({ text: tok, start: stream[hit].start, end: stream[hit + n.length - 1].end, beat: bi });
-            p = hit + n.length;
-          } else {
-            aligned.push({ text: tok, start: null, end: null, beat: bi });
-            missed++;
-          }
-        }
-      });
-      const count = aligned.length;
-      if (missed > count * 0.3) throw new Error(`could align only ${count - missed} of ${count} script words to the audio`);
-      // Words whisper wrote differently ("3" for "three") get times interpolated from neighbours.
-      aligned.forEach((x, i) => {
-        if (x.start !== null) return;
-        const prev = aligned.slice(0, i).reverse().find((y) => y.start !== null);
-        const next = aligned.slice(i + 1).find((y) => y.start !== null);
-        const a = prev ? prev.end : ranges[x.beat].start;
-        const b = next ? next.start : ranges[x.beat].end;
-        x.start = a;
-        x.end = Math.max(a, b);
-      });
-      // Keep each word inside its own line's audio.
-      words = aligned.map((x) => {
-        const r = ranges[x.beat];
-        const s = Math.min(Math.max(x.start, r.start), r.end);
-        const e = Math.min(Math.max(x.end, s), r.end);
-        return { text: x.text, start: +s.toFixed(3), end: +e.toFixed(3), beat: x.beat };
-      });
-      if (missed) console.warn(`note: ${missed} of ${count} words were interpolated (whisper spelled them differently)`);
-      timing = `whisper ${model}`;
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  } catch (e) {
-    console.warn(`whisper timings unavailable (${e.message ?? e}); falling back to estimated word times`);
-    words = null;
-  }
-}
-if (!words) words = estimateWords();
-
-// ---------- 3. Beats and caption pages ----------
+// ---------- 2. Beats and caption pages ----------
 const beats = lines.map((l, i) => ({
   index: i,
   say: l.say,
@@ -295,9 +238,9 @@ const maxWords = script.captionWords ?? 3;
 const captions = [];
 lines.forEach((l, bi) => {
   const show = tokens(l.show ?? l.say);
-  const heard = words.filter((w) => w.beat === bi);
-  if (!heard.length) return;
-  const tokTimes = showTimes(show, heard);
+  const spoken = words.filter((w) => w.beat === bi);
+  if (!spoken.length) return;
+  const tokTimes = showTimes(show, spoken);
   // Pages of up to maxWords, breaking early after punctuation.
   let page = [];
   const flush = () => {
@@ -319,6 +262,6 @@ captions.forEach((p, i) => {
 writeJson("beats.json", beats);
 writeJson("words.json", words);
 writeJson("captions.json", captions);
-const summary = { seconds: +total.toFixed(3), lines: lines.length, words: words.length, pages: captions.length, narration: true, timing, voice, wav: narrationPath };
+const summary = { seconds: +total.toFixed(3), lines: lines.length, words: words.length, pages: captions.length, narration: true, timing: "voice model", voice, wav: narrationPath };
 writeJson("narration.json", summary);
 console.log(JSON.stringify(summary, null, 2));

@@ -41,7 +41,7 @@ Check before scaffolding, and report what is missing with the step it blocks:
 - `node --version` 20 or newer, `npm`, `ffmpeg -version` and `ffprobe -version`.
 - For the engines you picked: Remotion needs only the tools above; fframes needs Rust, HyperFrames needs `npx`, and Bloodshot needs its engine, about 500 MB (see their files).
 - Remotion: each project's `npm install` takes about 1 GB while you work (including Remotion's headless Chrome, which the first render downloads); step 10 deletes it when the film is done.
-- Narration uses the **narrate** skill installed beside this one (`../narrate/scripts/narrate.mjs`; `new-project.mjs` records its path in the project, and `EXPLAINER_NARRATE` overrides it). Its first run installs its packages and the Kokoro voice and builds whisper.cpp with the `base.en` model, about 700 MB in all, into `~/.cache/narrate` (`NARRATE_HOME` overrides), shared by every project. Building whisper needs a C compiler (Xcode Command Line Tools on macOS); without it narration still works, with estimated word times. Every film needs the narrate skill, `--silent` ones too (they take their beat times from it), but a `--silent` run downloads nothing.
+- Narration uses the **narrate** skill installed beside this one (`../narrate/scripts/narrate.mjs`; `new-project.mjs` records its path in the project, and `EXPLAINER_NARRATE` overrides it). Its first run installs its packages and the Kokoro voice, about 500 MB in all, into `~/.cache/narrate` (`NARRATE_HOME` overrides), shared by every project. Every film needs the narrate skill, `--silent` ones too (they take their beat times from it), but a `--silent` run downloads nothing.
 
 ## 3. Scaffold
 
@@ -81,7 +81,7 @@ node tools/narrate.mjs            # or --silent for no voice
 
 With none, run the narrate skill directly, as the engine's file shows. Then set up the fframes, HyperFrames and Bloodshot folders, which copy the narration in.
 
-It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `whisper base.en`; with `estimate`, check the stills at key words more carefully. A script that speaks numbers as words often lands on `estimate` (whisper prints digits); the fix is in [references/script.md](references/script.md#when-timing-falls-back-to-estimate). `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
+It writes the voice, word timings, caption pages and beats, and sets the film's length. Confirm the summary's `timing` says `voice model`. `narrate.mjs` synthesises the whole voice again on every run, so settle the script before running it.
 
 ## 6. Build each style
 

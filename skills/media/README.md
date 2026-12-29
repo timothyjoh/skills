@@ -14,7 +14,7 @@ Reachable only when you type them; they orchestrate.
 
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
-- **[narrate](./narrate/SKILL.md)**: Turn a script into a voiceover WAV with exact word timings, beats and caption pages (local Kokoro voice, whisper.cpp alignment). `explainer-video` and `product-demo` use it.
+- **[narrate](./narrate/SKILL.md)**: Turn a script into a voiceover WAV with exact word timings, beats and caption pages (a free local Kokoro voice that reports its own timing). `explainer-video` and `product-demo` use it.
 - **[gen-media](./gen-media/SKILL.md)**: Route a request for a generated image, product shot, video clip, voice or music: free local first (`moss-image`, `narrate`, tested ComfyUI workflows for MOSS-Image, Z-Image Turbo and anime on your own GPU machine), then paid in a fixed order, kie.ai, poyo.ai, fal.ai.
 - **[happywan](./happywan/SKILL.md)**: Make 2 to 45 second video clips with sound with HappyWan on the paid Venice API, from any mix of text, frames, reference images, videos and audio, or edit and extend a clip. Quotes before paying, resumes interrupted jobs. Needs a `VENICE_API_KEY`.
 - **[narrate-doc](./narrate-doc/SKILL.md)**: Turn Markdown, HTML (Notion exports included), Word or PDF into a narrated page: voice library voices cloned locally by Chatterbox, the paragraph being read is highlighted, the document's comments are read in other voices, and the listener adds comments that export as Markdown.

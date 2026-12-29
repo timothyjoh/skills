@@ -18,7 +18,7 @@ Read [references/review-format.md](references/review-format.md) before you write
 ## Prerequisites
 
 - Node 20 or newer and `ffmpeg`/`ffprobe` on PATH, for `scripts/prepare-cut.mjs` and `scripts/build-review.mjs` (no packages). Resolve the script paths from this skill folder.
-- whisper.cpp for the dialogue check: the binary and a model at `~/.cache/narrate/whisper/` (the `narrate` skill installs them there), or set `CUT_REVIEW_WHISPER` and `CUT_REVIEW_WHISPER_MODEL`. Without it, the review runs and the dialogue is checked by ear only.
+- whisper.cpp for the dialogue check: the binary and a model at `~/.cache/narrate/whisper/` (the **narrate** skill beside this one puts them there: `node <skill>/../narrate/scripts/narrate.mjs setup --whisper`, about 220 MB), or set `CUT_REVIEW_WHISPER` and `CUT_REVIEW_WHISPER_MODEL`. Without it, the review runs and the dialogue is checked by ear only.
 - A story folder with `bible.json` (from `film-bible`) and, for shot ids, `shots/manifest.json` (from `shot-prompts`). Without a manifest, notes carry timecodes only.
 
 ## 1. Name the version and watch it cold

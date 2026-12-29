@@ -1,19 +1,18 @@
 ---
 name: narrate
-description: Turn a script into a voiceover WAV with exact word timings, beats and caption pages, using a free local Kokoro voice and whisper.cpp alignment. Use when a video, product demo, explainer, animation or slideshow needs narration that on-screen events can be timed to word by word, when another skill says to call narrate, or when the user asks for a voiceover with timestamps or word-synced captions.
+description: Turn a script into a voiceover WAV with exact word timings, beats and caption pages, using a free local Kokoro voice that reports its own timing. Use when a video, product demo, explainer, animation or slideshow needs narration that on-screen events can be timed to word by word, when another skill says to call narrate, or when the user asks for a voiceover with timestamps or word-synced captions.
 ---
 
 # Narrate
 
-Script in, voiceover out, with the time of every word. Animations then key to the word that names them ("the chart rises on *doubled*"), and captions show exactly what is being said. Free and local: Kokoro (82M) speaks, whisper.cpp listens back, and the script's own words are aligned to what whisper heard.
+Script in, voiceover out, with the time of every word. Animations then key to the word that names them ("the chart rises on *doubled*"), and captions show exactly what is being said. Free and local: Kokoro (82M) speaks and also reports how long it made each sound, so the word times come from the voice itself.
 
 For a cloned or character voice, use the `tts-voice` skill instead (no word timings). To have a document read aloud with paragraph highlighting, use `narrate-doc`.
 
 ## Prerequisites
 
 - Node 20 or newer, `npm`, and `ffmpeg`.
-- Disk: about 700 MB on first run, in `~/.cache/narrate` (`NARRATE_HOME` overrides): the npm packages (`runtime/`), the Kokoro voice (`models/`, about 90 MB) and whisper.cpp built with the `base.en` model (`whisper/`, about 220 MB). Later runs reuse it and take seconds.
-- A C compiler to build whisper.cpp (Xcode Command Line Tools on macOS). Without one, narration still works and word times are estimated from word length; the summary then says `"timing": "estimate"`.
+- Disk: about 500 MB on first run, in `~/.cache/narrate` (`NARRATE_HOME` overrides): the npm packages (`runtime/`) and the Kokoro voice (`models/`, about 90 MB). Later runs reuse it and take seconds.
 
 `<skill>` below is the folder holding this file.
 
@@ -48,7 +47,7 @@ node <skill>/scripts/narrate.mjs --script script.json --out audio/
 
 The first run installs the packages and models (a few minutes); `node <skill>/scripts/narrate.mjs setup` does that step alone.
 
-Flags: `--estimate` skips whisper and estimates word times; `--silent` makes no audio and lays beats end to end from a `seconds` value on every line (for a film with music only).
+Flag: `--silent` makes no audio and lays beats end to end from a `seconds` value on every line (for a film with music only).
 
 ## 3. Use the output
 
@@ -62,11 +61,14 @@ In the `--out` folder:
 | `captions.json` | `[{ start, end, tokens: [{ text, start, end }] }]`, caption pages built from `show` |
 | `narration.json` | Summary: `seconds`, `lines`, `words`, `timing`, `voice` |
 
-Check `timing` in the summary. `whisper base.en` means measured word times. `estimate` means guessed ones: check the moments that matter by eye or ear. A note that some words were interpolated is normal (whisper writes "3" for "three"); those words get times from their neighbours.
+The summary says `"timing": "voice model"`. In tests, words after a pause started within about 0.1 seconds of the sound, most within 0.05. A `words.json` made before this version has whisper times (`"timing": "whisper base.en"` in `narration.json`), which can be up to 0.7 seconds off: run narrate again before you build on it. The voice comes out the same.
+
+A line the voice would cut off (over about 500 sounds, 30 seconds) stops the run: split it.
 
 Changing the script changes every time after the change: run narrate again, then rebuild anything keyed to words.
 
 ## Notes
 
-- `NARRATE_WHISPER_MODEL` picks another whisper model (for example `small.en` for difficult words; larger and slower). `NARRATE_MODEL_DIR` and `NARRATE_WHISPER_DIR` move those caches.
+- `NARRATE_MODEL_DIR` moves the voice model's cache.
+- narrate does not use whisper.cpp, but other skills check recorded speech with the copy in `~/.cache/narrate/whisper` (**storytime**, **cut-review**, **narrate-doc**, **voice-kit**). `node <skill>/scripts/narrate.mjs setup --whisper` builds it there with the `base.en` model: about 220 MB, and a C compiler (Xcode Command Line Tools on macOS). `NARRATE_WHISPER_DIR` moves it.
 - The explainer-video skill's `tools/narrate.mjs` calls this script and copies the results into its Remotion project.
