@@ -31,7 +31,7 @@ function node(script, args) {
 }
 
 // ---------------------------------------------------------------- new
-async function fresh({ dir, narration, aspect = "16:9", title }) {
+export async function fresh({ dir, narration, aspect = "16:9", title }, kit = { dir: KIT, files: ["set.mjs", "film.mjs", "scene.js", "letters.json"], tool: "type-3d.mjs" }) {
   if (!dir || !narration) throw new Error("new needs --dir and --narration");
   dir = path.resolve(dir);
   const assets = path.join(dir, "assets"), index = path.join(dir, "index.html"), first = !fs.existsSync(path.join(dir, "hf"));
@@ -40,14 +40,14 @@ async function fresh({ dir, narration, aspect = "16:9", title }) {
   node(path.join(HERE, "new-hyperframes.mjs"), ["--dir", dir, "--narration", narration, "--aspect", aspect, ...(title ? ["--title", title] : [])]);
   if (first) {
     for (const [f, text] of lib) fs.writeFileSync(path.join(assets, f), text);
-    for (const f of ["set.mjs", "film.mjs", "scene.js", "letters.json"]) fs.copyFileSync(path.join(KIT, f), path.join(assets, f));
+    for (const f of kit.files) fs.copyFileSync(path.join(kit.dir, f), path.join(assets, f));
     fs.writeFileSync(index, page(fs.readFileSync(index, "utf8")));
-  } else if (!fs.existsSync(path.join(assets, "film.mjs"))) throw new Error(`${dir} is a HyperFrames project of another style`);
+  } else if (kit.files.some((f) => !fs.existsSync(path.join(assets, f)))) throw new Error(`${dir} is a HyperFrames project of another style`);
   const html = fs.readFileSync(index, "utf8").replace(/\n *<div id="captions"[\s\S]*?\n {6}<\/div>/, ""); // the words are the picture
   fs.writeFileSync(index, html);
   const num = (k) => Number(new RegExp(`<div id="root"[^>]*data-${k}="([\\d.]+)"`).exec(html)[1]);
   const data = { width: num("width"), height: num("height"), fps: FPS, seconds: num("duration"), words: J(path.join(narration, "words.json")), beats: J(path.join(narration, "beats.json")), letters: J(path.join(assets, "letters.json")) };
-  fs.writeFileSync(path.join(assets, "data.js"), `// Written by type-3d.mjs new. Do not edit.\nexport const DATA = ${JSON.stringify(data)};\n`);
+  fs.writeFileSync(path.join(assets, "data.js"), `// Written by ${kit.tool} new. Do not edit.\nexport const DATA = ${JSON.stringify(data)};\n`);
   return { dir, created: first, edit: path.join(assets, "film.mjs"), seconds: data.seconds, words: data.words.length, bed: fs.existsSync(path.join(assets, "bed.wav")) };
 }
 
@@ -159,7 +159,7 @@ async function bake(dir, { film }) {
 }
 
 // ---------------------------------------------------------------- flash
-async function flash(file) {
+export async function flash(file) {
   const home = bloodshotHome(), tool = path.join(home, "scripts/film.mjs");
   const lib = fs.existsSync(tool) ? await import(url(tool)) : null, engine = lib?.homes().find((d) => fs.existsSync(path.join(d, "scripts/bloodshot")));
   if (!engine) return { checked: false, why: "the flash check is part of the Bloodshot engine, and it is not on this machine" };
@@ -175,15 +175,16 @@ async function flash(file) {
 }
 
 // ---------------------------------------------------------------- letters
-async function letters({ font, to }) {
+/** flat: letters that stand on no floor keep their tails and the font's own space. */
+export async function letters({ font, to }, { chars = CHARS, flat = false } = {}) {
   if (!font || !to) throw new Error("letters needs --font and --to");
-  const { lettersFor, openFont } = await import(url(bloodshotHome(), "scripts/letters.mjs")), buf = fs.readFileSync(font), { glyphs: raw, missing } = lettersFor(buf, CHARS);
+  const { lettersFor, openFont } = await import(url(bloodshotHome(), "scripts/letters.mjs")), buf = fs.readFileSync(font), { glyphs: raw, missing } = lettersFor(buf, chars);
   if (missing.some((c) => /[A-Z0-9.,?]/.test(c))) throw new Error(`the font has no ${missing.join(" ")}`);
   const glyphs = {}, r = (v) => +v.toFixed(3);
   for (const g of raw) {
     // Nothing may hang below the floor. A comma is lifted until it stands; the tail of a tall letter (Q) is flattened first.
-    const c = String.fromCodePoint(g.code), ys = g.parts.flat(2).map((p) => p[1]), low = Math.min(0, ...ys), tail = low >= -0.06 ? 0 : Math.max(...ys) > 0.9 && c !== ";" ? 0.4 : 1;
-    glyphs[c] = { a: r(c === " " ? 0.3 : g.advance), p: g.parts.map((p) => p.map((ring) => ring.flatMap(([x, y]) => [r(x), r(!tail ? y : (y < 0 ? y * tail : y) - low * tail)]))) };
+    const c = String.fromCodePoint(g.code), ys = g.parts.flat(2).map((p) => p[1]), low = Math.min(0, ...ys), tail = flat ? 1 : low >= -0.06 ? 0 : Math.max(...ys) > 0.9 && c !== ";" ? 0.4 : 1;
+    glyphs[c] = { a: r(c === " " && !flat ? 0.3 : g.advance), p: g.parts.map((p) => p.map((ring) => ring.flatMap(([x, y]) => [r(x), r(!tail ? y : (y < 0 ? y * tail : y) - (flat ? 0 : low * tail))]))) };
   }
   // Kerning: shape every pair and keep the ones that are not simply two advances.
   const kern = {}, plain = Object.keys(glyphs).filter((c) => c !== " "), f = openFont(buf), cap = Math.max(...f.contours(f.glyphIndex(72)).flat().map((q) => q.y));

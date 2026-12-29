@@ -7,7 +7,7 @@ Tim on the extruded 3D type films: ok, but low contrast, some angles too steep t
 - [x] Kit, starter, `scripts/flat-type-3d.mjs` (new, audit, flash, letters), tests; the approved film gives the same frames on the kit
 - [x] Fault found by the new audit and fixed in kit and film: words that swing past flat were cut by the sheet behind them (steps 1 to 5 and the opening page)
 - [x] Style file, reference, SKILL.md, READMEs, docs page, changeset
-- [ ] Fresh-agent run from the instructions alone; fix what it trips over
+- [x] Fresh-agent run from the instructions alone (`~/wrk/flat-type-3d/fresh-run`, 19.9 s); its 12 notes fixed in kit and reference, recipes run again as printed
 - [ ] Tim: watch the corrected film
 
 # narrate word times (2026-12-29)
