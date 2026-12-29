@@ -7,7 +7,7 @@
 {"file":"art/captain.png","name":"captain","tones":5},
 {"file":"art/captain-acts.png","names":["cLook","cPoint"],"tones":5},
 {"file":"art/worker-walk.png","names":["walk1","walk2","walk3","walk4"],"tones":5},
-{"file":"art/clouds.png","names":["cloudThin","cloudTall","cloudRound","cloudWide","cloudDog"],"tones":4},
+{"file":"art/clouds.png","names":["cloudThin","cloudTall","cloudRound","cloudWide","cloudLump"],"tones":4},
 {"file":"art/boats.png","names":["steamer","sailer","tug","fisher"],"tones":5},
 {"file":"art/gull.png","names":["gull1","gull2","gull3"],"tones":5},
 {"file":"art/ship.png","name":"ship","tones":5},

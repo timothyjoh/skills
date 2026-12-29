@@ -22,7 +22,8 @@ Tim asked for animations on top of `nosepilot`, which stays as it is. Films in `
 - [x] Scripts: draw, trace, engine, render, jump check; starter page
 - [x] SKILL.md, references, openai.yaml, docs page, READMEs, plugin.json, changeset
 - [x] Fresh-agent run (walrus and balloon, 8.5 s); its faults fixed in the engine, scripts and text
-- [ ] Tim: watch the sample at full speed; then add meaning and sound to the story
+- [x] Tim's notes on the sample: noses too big, faces and the dog in the clouds. Version 2 in `ball-planet-v2`; skill defaults changed (`nose`, `faces`, `edit`)
+- [ ] Tim: watch version 2; then add meaning and sound to the story
 
 # type-3d style for explainer-video (2026-12-29)
 

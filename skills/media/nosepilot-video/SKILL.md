@@ -1,6 +1,6 @@
 ---
 name: nosepilot-video
-description: Make animated films in the Nosepilot style, flat vector cut-out figures with huge noses where one scene turns into the next (a ball becomes a planet, a zoom lands on a ship, a pan ends in a harbour). Draws the characters and places with the nosepilot skill's style, traces them into flat vector parts, animates them in code and renders an MP4. Use when the user asks for a Nosepilot video, film, animation, cartoon or motion piece, wants Nosepilot art or characters to move, wants a dreamlike morphing story in this look, or wants an existing Nosepilot film changed. For still images use nosepilot.
+description: Make animated films in the Nosepilot style, flat vector cut-out figures where one scene turns into the next (a ball becomes a planet, a zoom lands on a ship, a pan ends in a harbour). Draws the characters and places with the nosepilot skill's style, traces them into flat vector parts, animates them in code and renders an MP4. Use when the user asks for a Nosepilot video, film, animation, cartoon or motion piece, wants Nosepilot art or characters to move, wants a dreamlike morphing story in this look, or wants an existing Nosepilot film changed. For still images use nosepilot.
 ---
 
 # Nosepilot film
@@ -38,9 +38,14 @@ A film here is one page of code. Every drawing is a set of flat shapes, so it ca
    | `set` | Small different things: clouds, boats, birds |
    | `prop` | One object or vehicle |
    | `backdrop` | A full-frame place |
+   | `edit` | A finished picture with one change ("her nose is a quarter of its length"). Poses and positions stay, so `film.js` still fits. `"char"` is the picture to change, then, if it helps, one that shows the new look |
    | `parts` | One figure taken apart at the joints. Rarely needed: the engine can bend a whole drawing |
 
-   In each subject: say which way it faces, name the nose, put the mood in ("delighted"), name every animal and its body parts ("wings, a comb; no clothes, no hands, no fingers", or it turns into a person), and for throwing or carrying say "no ball drawn" so the object can be animated by itself. Draw planets, waves, stars, curtains and ground in code.
+   In each subject: say which way it faces, put the mood in ("delighted"), name every animal and its body parts ("wings, a comb; no clothes, no hands, no fingers", or it turns into a person), and for throwing or carrying say "no ball drawn" so the object can be animated by itself.
+
+   Noses are modest by default. Add `"nose": "huge"` only if the user asks for the full Nosepilot caricature, and do not write "enormous nose" in a subject. Things have no faces: clouds, boats and buildings stay plain, and none is shaped like a character, unless the user asks (`"faces": true`, also for birds and other animals in a `set`).
+
+   Draw planets, waves, stars, curtains and ground in code.
 
 3. **Draw.** About one minute for a batch. Designs first; look at them; then the rest. Finished images are kept.
 
@@ -49,7 +54,7 @@ A film here is one page of code. Every drawing is a set of flat shapes, so it ca
    python3 SKILL/scripts/draw_art.py jobs.json --out art --workers 8
    ```
 
-   Look at every image: right count of poses, no two touching, same character, facing the right way, clean green. Redraw one with `--only <id> --force`.
+   Look at every image: right count of poses, no two touching, same character, facing the right way, clean green. Redraw one with `--only <id> --force`. To change one detail of a good drawing, use an `edit` job instead: change the `figure` first, then its pose sheets with the new figure as the second `char`.
 
 4. **Trace.** List the images in `traces.json` (format: [references/ball-planet/traces.json](references/ball-planet/traces.json)); `names` go left to right, top to bottom. Then:
 

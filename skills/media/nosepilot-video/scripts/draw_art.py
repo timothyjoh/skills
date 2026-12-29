@@ -13,13 +13,17 @@ kind: figure   one figure, whole body, on flat green (cut out later by trace_art
       set      several different small things (clouds, boats, birds) on flat green
       prop     one object or vehicle on flat green
       backdrop a full-frame place with no figures, no green
+      edit     a finished picture ("char") drawn again with one change, named in "subject"; everything else stays in place
+
+nose: "modest" (default) or "huge" (the full nosepilot caricature). For figures and poses.
+faces: true if a set or prop is meant to have living faces (birds, a car with a driver). Without it, things get no faces.
 
 The style text and the style references come from the nosepilot skill beside this one
 (override its folder with NOSEPILOT_DIR). Finished images are kept unless --force is given.
 refs: how many of its style pictures to attach (default 1). palette: the colours to draw in; films repaint them, so leave it out.
 Paths in "char" are relative to jobs.json. --dry-run prints each prompt and the pictures to attach, and draws nothing. Each PNG gets a .json file with its prompt.
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -39,7 +43,23 @@ KINDS = {
     "prop": "One object alone, all of it inside the frame with space on every side. {key} 4 flat tones of one hue: {pal}. No text.",
     "backdrop": "A full-frame place for an animated film, seen straight from the side, filling the frame edge to edge, with no people and no animals. "
                 "Few, large, flat shapes; the far things are palest and simplest. 4 flat tones of one hue: {pal}. No text, no lettering on signs.",
+    "edit": "Draw the {what} attached image again with one change. Keep everything else exactly as it is: the same size of picture, every drawing in the same "
+            "place and at the same size, the same poses, hands, hair, clothes, shapes and flat tones. No outlines, no gradients, no texture.",
 }
+PEOPLE = ("Figures are", "Faces ", "Expressions ", "Poses ")  # sentences of the style text that are about people
+MODEST = ("noses that vary from figure to figure but stay modest, about a third of the head's width: pointed, round or upturned, "
+          "with small button noses on children,")
+
+
+def style_for(job, style):
+    """The nosepilot style text, without the part about people for things, and with modest noses unless the job asks for huge ones."""
+    if job["kind"] in ("set", "prop", "backdrop") and not job.get("faces"):
+        keep = [s for s in re.split(r"(?<=\.) ", style) if not s.startswith(PEOPLE)]
+        return " ".join(keep) + " These are only things: no faces, no eyes, no noses, no mouths, no beards and no hair on any of them, and none is shaped like an animal or a person."
+    if job.get("nose", "modest") == "huge":
+        return style
+    text, n = re.subn(r"huge noses that vary.*?on children,", MODEST, style)
+    return text + ("" if n else " Noses are modest, not huge.") + " Ignore the size of the noses in the style reference: they are far too big."
 
 
 def nosepilot_dir():
@@ -56,10 +76,20 @@ def build(job, base):
         cfg = json.load(f)
     if job["kind"] not in KINDS:
         sys.exit(f"{job['id']}: kind must be one of {', '.join(KINDS)}")
+    if job["kind"] == "edit":
+        chars = [os.path.join(base, c) for c in job.get("char", [])]
+        if not chars:
+            sys.exit(f"{job['id']}: an edit needs the picture to change in \"char\"")
+        prompt = KINDS["edit"].format(what="first" if len(chars) > 1 else "") + f" The change: {job['subject'].rstrip('.')}."
+        if len(chars) > 1:
+            prompt += " The other attached image shows how the changed character must look."
+        if job.get("key", True):
+            prompt += " " + KEY
+        return prompt.replace("  ", " "), chars
     text = KINDS[job["kind"]].format(key=KEY, pal=job.get("palette", PALETTE))
     refs = [os.path.join(np, p) for p in cfg["layouts"]["spot"]["refs"][:job.get("refs", 1)]]
     chars = [os.path.join(base, c) for c in job.get("char", [])]
-    prompt = f"{text} Subject: {job['subject'].rstrip('.')}. {cfg['style']} {job.get('orientation', 'landscape').capitalize()} orientation."
+    prompt = f"{text} Subject: {job['subject'].rstrip('.')}. {style_for(job, cfg['style'])} {job.get('orientation', 'landscape').capitalize()} orientation."
     if refs:
         prompt += (f" The first {len(refs)} attached image(s) are only a reference for visual style (shape language, flat tones). "
                    "Do not copy their characters, objects or background.")

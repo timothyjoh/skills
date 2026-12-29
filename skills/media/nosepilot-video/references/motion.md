@@ -34,6 +34,7 @@ End where the film began (the same page colour, the same object) so that it can 
 - One colour family per place: 4 or 5 tones of one hue, dark to light, set as a list and passed as `pal`.
 - One accent colour belongs to one character in every scene. The eye follows it across the changes.
 - Depth is tone. Far: pale, with little difference between tones. Near: dark and strong. If the foreground gets lost, make the backdrop paler before changing anything else.
+- A character is in the picture once. Do not repeat it in clouds, boats or scenery.
 - White page, no floor line. A flat shadow shape under the feet is enough.
 - No gradients, outlines, blur or glow.
 
@@ -64,5 +65,5 @@ End where the film began (the same page colour, the same object) so that it can 
 | A figure turns brown or muddy as it fades | Fade it with `alpha`, `poses()` or `group()`, not with `globalAlpha` |
 | Something in front pops behind | Change the drawing order only while the two do not overlap |
 | A zoom drifts off its target | Move the camera by `k = (1 - 1/z) / (1 - 1/zMax)` along the line to the target, not by time |
-| The scene change is seen at the edge of the cover | Check the exact frame of the change: the cover must fill all of it |
+| The scene change is seen at the edge of the cover | Check the exact frame of the change: the cover must fill all of it. Check again after the covering cloud is redrawn |
 | The shot is so tight that the place is lost | Show the thing the figure stands on |

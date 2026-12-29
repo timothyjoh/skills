@@ -196,7 +196,7 @@ function scene2(t) {
       const w = 46 * k2 * p.z; fill(SEA[3], [[p.x - w, p.y + 1], [p.x, p.y - 7], [p.x + w, p.y + 1], [p.x, p.y + 9]]); put(n, { x: p.x, y: p.y + 2, s: s * k2 * (0.6 + 0.4 * p.z), rot: 0.5 * (p.x / R) + 0.06 * sin(t * 3 + i * 2), pal: WARM });
     });
     // clouds ride above the surface: a flat shadow on the sea, the cloud higher up and faster
-    [['cloudWide', -100, 40, 0.27], ['cloudRound', -44, 6, 0.27], ['cloudThin', -10, -44, 0.3], ['cloudTall', 40, 44, 0.25], ['cloudThin', -140, -12, 0.28], ['cloudWide', 120, -24, 0.25], ['cloudDog', -78, -26, 0.25]].forEach(([n, lon, lat, s], i) => {
+    [['cloudWide', -100, 40, 0.27], ['cloudRound', -44, 6, 0.27], ['cloudThin', -10, -44, 0.3], ['cloudTall', 40, 44, 0.25], ['cloudThin', -140, -12, 0.28], ['cloudWide', 120, -24, 0.25], ['cloudLump', -78, -26, 0.25]].forEach(([n, lon, lat, s], i) => {
       const L = lon + t * (4 + i), p = gl.at(L, lat, 1.12), q = gl.at(L, lat, 1.0), k2 = ease.back(seg(t, 10.3 + i * 0.13, 11 + i * 0.13)) * (1 - seg(z, 7, 13)); if (p.z < 0.05 || k2 <= 0) return;
       const sq = 0.45 + 0.55 * p.z, o = { s: s * k2, sx: sq, rot: 0.35 * (p.x / R), ay: 0.6 };
       if (q.z > 0.3) { c.save(); c.globalAlpha *= 0.35; put(n, { ...o, x: q.x + 12, y: q.y + 20, pal: ['#1a3fd6', '#1a3fd6'] }); c.restore(); }
@@ -207,7 +207,7 @@ function scene2(t) {
 }
 
 function rush(t) { // clouds pass the camera on the way down; the last one covers the change of scene
-  [[15.5, 'cloudTall', -1.8, 0.4], [16.1, 'cloudRound', 1.2, -0.25], [16.7, 'cloudThin', -0.4, -0.95], [17.45, 'cloudWide', -0.05, 0.1, 18.72]].forEach(([t0, n, dx, dy, hold]) => {
+  [[15.5, 'cloudTall', -1.8, 0.4], [16.1, 'cloudRound', 1.2, -0.25], [16.7, 'cloudThin', -0.4, -0.95], [17.45, 'cloudWide', 0.32, 0.1, 18.72]].forEach(([t0, n, dx, dy, hold]) => {
     const u = seg(hold ? Math.min(t, hold) : t, t0, t0 + 1.5), drop = hold ? 3400 * ease.in(seg(t, hold + 0.04, hold + 0.62)) : 0; if (u <= 0 || u >= 1) return; const s = 0.1 * Math.exp(u * 5.4); put(n, { x: W / 2 + dx * 190 * s, y: H / 2 + dy * 190 * s + drop, s, ay: 0.6, pal: CLOUD });
   });
 }
@@ -228,7 +228,6 @@ function scene3(t) {
     // sky
     const sk = mixAll(CLOUD, ['#ffb3d6', '#ffc9e2', '#ffe0ef', '#fff2f8'], u);
     put('cloudWide', { x: X(-1500, 0.25) - (t - 18) * 10 + 330, y: 170, h: 150, pal: sk }); put('cloudTall', { x: X(2600, 0.3) + 200, y: 420, h: 300, pal: sk }); put('cloudThin', { x: X(1500, 0.3) + 190, y: 130, h: 80, pal: sk });
-    if (t < 23) put('cloudDog', { x: lerp(-300, 2200, seg(t, 19.3, 23)), y: 200 - 34 * Math.abs(sin(t * 5)), h: 170, pal: ['#ffd21a', '#ffe98a', '#fff6c8', '#ffffff'], rot: 0.08 * sin(t * 10) });
     gulls(t, X);
     // far water and passing boats
     if (cam < 3300) {

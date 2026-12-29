@@ -1,6 +1,6 @@
 ## What it does
 
-`nosepilot-video` makes short animated films in the Nosepilot style: flat vector cut-out figures with huge noses, in stories where one scene turns into the next. It draws the characters and places with the style of [nosepilot](./nosepilot.md), traces them into flat vector shapes, animates them in code and renders a silent MP4. You also get a page with a time slider that plays the film in a browser.
+`nosepilot-video` makes short animated films in the Nosepilot style: flat vector cut-out figures, in stories where one scene turns into the next. It draws the characters and places with the style of [nosepilot](./nosepilot.md), traces them into flat vector shapes, animates them in code and renders a silent MP4. You also get a page with a time slider that plays the film in a browser.
 
 The defining constraint: scenes do not cut, they become something else. For every pair of scenes the agent must first name what the first one turns into, such as a ball that grows into a planet or a cloud that passes and leaves a new place behind it.
 
@@ -21,7 +21,14 @@ The `nosepilot` skill beside this one, the `codex` CLI signed in (or ChatGPT by 
 
 Motion rules (how long a pose swap takes, how a morph is staggered, how depth is shown by tone) come from a frame-by-frame study of Alex Sacui's Flash film *nosepilot* from 2000. No art from that film is in the skill.
 
+## Noses and faces
+
+Characters get modest noses. The style text of `nosepilot` asks for huge ones, and this skill changes that for films only; ask for "huge noses" to have them back. Clouds, boats and other things have no faces unless you ask.
+
 ## Common questions
+
+**Can I change a detail of a character without losing the poses?**
+Yes. An `edit` job draws the finished picture again with one change, and everything else stays in place, so the film's timing still fits.
 
 **Does it make sound?**
 No. The film is silent. Add music, voices or effects after you agree on the picture.
