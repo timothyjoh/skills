@@ -1,3 +1,10 @@
+# Flat type in 3D space (2026-12-29)
+
+Tim on the extruded 3D type films: ok, but low contrast, some angles too steep to read; he wants flat 2D letters that move in 3D space. Test film in `~/wrk/flat-type-3d`, never in this repo.
+
+- [x] Engine and film on the exam lesson (`out/flat-type.mp4`, 59.6 s); word check and flash check pass
+- [ ] Tim: is this the look? If yes, add it to `explainer-video` as a style, and decide whether it replaces `type-3d`
+
 # narrate word times (2026-12-29)
 
 Tim said yes to fixing them. whisper put words up to 0.7 s off with no warning.
