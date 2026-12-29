@@ -1,3 +1,13 @@
+# nosepilot-video skill (2026-12-29)
+
+Tim asked for animations on top of `nosepilot`, which stays as it is. Films in `~/wrk/nosepilot-films`, never in this repo.
+
+- [x] Sample film: granny, Shih Tzu, ball, planet, ship, harbour, crate, car (38.6 s, silent)
+- [x] Scripts: draw, trace, engine, render, jump check; starter page
+- [x] SKILL.md, references, openai.yaml, docs page, READMEs, plugin.json, changeset
+- [x] Fresh-agent run (walrus and balloon, 8.5 s); its faults fixed in the engine, scripts and text
+- [ ] Tim: watch the sample at full speed; then add meaning and sound to the story
+
 # type-3d style for explainer-video (2026-12-29)
 
 Tim liked the 3D kinetic typography test (exam lesson, `~/wrk/hyperframes-exam-presets/type3d`) and said yes to adding it: three.js in HyperFrames by default, Bloodshot as the high-quality option. Test films in `~/wrk/type-3d-test`, never in this repo.
