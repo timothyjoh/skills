@@ -8,7 +8,7 @@ Tim on the extruded 3D type films: ok, but low contrast, some angles too steep t
 - [x] Fault found by the new audit and fixed in kit and film: words that swing past flat were cut by the sheet behind them (steps 1 to 5 and the opening page)
 - [x] Style file, reference, SKILL.md, READMEs, docs page, changeset
 - [x] Fresh-agent run from the instructions alone (`~/wrk/flat-type-3d/fresh-run`, 19.9 s); its 12 notes fixed in kit and reference, recipes run again as printed
-- [ ] Tim: watch the corrected film
+- [x] Tim: watched the corrected film; it looks right
 
 # narrate word times (2026-12-29)
 
