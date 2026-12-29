@@ -36,6 +36,7 @@ The **bloodshot** skill beside this one is the guide for the build. Call the Ski
 | [mono-motion-graphics](../styles/mono-motion-graphics.md) | `mono` | 110 to 240 | 56 |
 | [toy-brick](../styles/toy-brick.md) | `tabletop`: `gloss` bricks, repeated from a few meshes, `t` rounded down to 12 a second | 1.3 at 1920x1080, 32 rays (3 second test) | 21 |
 | [map-desk](../styles/map-desk.md) | `tabletop`: paper, tape and pins on a board facing the camera, one warm key light | 1.1 at 1920x1080, 32 rays (3 second test) | 17 |
+| [type-3d](../styles/type-3d.md) | none: `type-3d.mjs bake` makes the film from its three.js version ([type-3d.md](type-3d.md#the-same-film-in-bloodshot)) | 1.6 at 1920x1080, 16 rays | not built |
 | any other | `plain`, or the nearest of the four | measure one shot first | |
 
 Side by side with the Remotion originals, `ink-toon`, `mono` and `tabletop` looked the same or close; `painted` came out darker, with rougher dabs and letters.

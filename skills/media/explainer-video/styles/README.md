@@ -1,6 +1,6 @@
 # Style catalogue
 
-26 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
+27 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
 
 "Drawn with" is how the picture is made. "Renders in" is the one engine that builds that style, unless the user names another:
 
@@ -14,6 +14,8 @@
 flat-vector-science, newsroom-chart, woodblock-print and toy-brick were chosen by a blind test of all three engines on the same script. The differences were small, so a style can move to another engine when there is a reason: a licence, a missing tool, or what the user knows.
 
 ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made looks in Bloodshot. tabletop-miniature and mono-motion-graphics render there; ink-toon and painted do when the user asks for Bloodshot. On a machine that is not an Apple silicon Mac, build mono-motion-graphics in Remotion.
+
+type-3d has a kit that draws one film file in either engine: three.js in HyperFrames by default (about 45 seconds for a minute of film), and Bloodshot when the user wants the richer picture (about 18 minutes).
 
 ## Paper and print
 
@@ -58,6 +60,7 @@ ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made l
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
 | [mono-motion-graphics](mono-motion-graphics.md) | Black, white and one yellow: glowing counters, block figures, app panels | Flat vector layers | Bloodshot (Remotion off Apple silicon) | Tech claims, numbers, phone-first shorts |
+| [type-3d](type-3d.md) | The spoken words as solid 3D letters that land on a bright floor and act out what they say; no captions | three.js | HyperFrames (Bloodshot for a richer final) | Lessons, arguments, rules, strong verbs, watching with the sound off |
 | [newsroom-chart](newsroom-chart.md) | Print newspaper page that builds itself: serif headline, spare charts, engraved pictures, red pen marks | Canvas | HyperFrames | Numbers with a source, before and after, costs |
 | [data-3d](data-3d.md) | 3D data journalism: instanced figures, column maps, bars, node graphs | three.js | Remotion | Statistics, studies, "the numbers say" |
 
@@ -65,6 +68,7 @@ ink-toon, painted, tabletop-miniature and mono-motion-graphics have ready-made l
 
 A style file fixes the look: materials, light, palette, motion and type. The places and characters it names are examples. Set every film in the world of its own topic, and leave out any prop from a style file that the topic does not explain.
 
+- The words are the story (a lesson, a rule, an argument): type-3d, mono-motion-graphics.
 - Numbers and claims: mono-motion-graphics, newsroom-chart, data-3d, flat-vector-science.
 - History and place: woodblock-print, ink-scroll, map-desk, watercolour, cartoon-3d, painted.
 - How something works or is made: toy-brick, paper-shadowbox, flat-vector-science, holo-3d.
@@ -76,4 +80,4 @@ A style file fixes the look: materials, light, palette, motion and type. The pla
 
 Several styles from different rows make the most useful comparison.
 
-Except spot-colour, newsroom-chart, ink-toon, painted and tabletop-miniature, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. ink-toon, painted and tabletop-miniature are our own. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot-colour, newsroom-chart, ink-toon, painted, tabletop-miniature and type-3d, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. ink-toon, painted, tabletop-miniature and type-3d are our own. Styles that used an image model there are rebuilt here to be drawn in code.

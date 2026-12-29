@@ -1,0 +1,116 @@
+/// 3D type, path traced. `type-3d.mjs bake` writes every pose into media/moves.f32 from the same film.mjs that
+/// three.js draws: this file only builds the solids and lights them. Change the film there, not here.
+namespace __namespace__
+
+priv const POSE: u64 = 12
+priv const ITEM: u64 = 28
+priv const HEAD: u64 = 9
+
+priv struct Film { card: bloodshot.MeshId, floor: bloodshot.MeshId, shapes: Vec<bloodshot.MeshId>, colors: Vec<bloodshot.V3>, start: u64, moves: Vec<f32> }
+
+priv fn hue(hex: u32) -> bloodshot.V3 {
+    bloodshot.V3.srgb(((hex >> 16u32) & 255u32).to_u8(), ((hex >> 8u32) & 255u32).to_u8(), (hex & 255u32).to_u8())
+}
+/// One letter, 1 high, its outline starting at x = 0, solid from front to back.
+priv fn solid_letter(c: u32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    for part in glyph_parts(c) {
+        let rings: Vec<Vec<bloodshot.Point2>> = []
+        for flat in part {
+            let ring: Vec<bloodshot.Point2> = []
+            for i in 0..(flat.len() / 2) { ring.push(bloodshot.pt2(flat[2 * i], flat[2 * i + 1])) }
+            rings.push(move ring)
+        }
+        let holes: Vec<Vec<bloodshot.Point2>> = []
+        for i in 1..rings.len() { holes.push(rings[i].clone()) }
+        m.push_mesh(bloodshot.Mesh3D.extrude_polygon(rings[0].view_of(), holes.view_of(), bloodshot.ExtrudeOptions {
+            depth: 0.42, bevel: 0.022, bevel_segments: 3u32, centered: true
+        }), bloodshot.Transform3D {})
+    }
+    m
+}
+priv fn finish_of(albedo: bloodshot.V3, finish: u64) -> bloodshot.Material3D {
+    if finish == 1 { return bloodshot.Material3D { albedo, metallic: 0.85, roughness: 0.24 } }
+    if finish == 2 { return bloodshot.Material3D { albedo, roughness: 0.35, clearcoat: 1.0, coat_roughness: 0.06 } }
+    bloodshot.Material3D { albedo, roughness: 0.5, clearcoat: 0.5, coat_roughness: 0.25 }
+}
+priv fn at3(m: Vec<f32>, i: u64) -> bloodshot.V3 { v(m[i], m[i + 1], m[i + 2]) }
+priv fn pose_at(m: Vec<f32>, i: u64) -> bloodshot.Transform3D {
+    bloodshot.Transform3D { x: at3(m, i), y: at3(m, i + 3), z: at3(m, i + 6), origin: at3(m, i + 9) }
+}
+priv fn lens_at(m: Vec<f32>, i: u64) -> bloodshot.Camera3D {
+    bloodshot.Camera3D { eye: at3(m, i), target: at3(m, i + 3), fov_y_deg: m[i + 6], focus_distance: m[i + 7], lens_radius: 0.0042 * m[i + 7] }
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v0: ui.View<bloodshot.PreviewMsg>) {
+        v0.stack("frame", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v1 =>
+            let _ = v1
+            let f = std.num.min<u64>((bloodshot.secs(sample.t_ns) * r.moves[2] + 0.5).to_u64(), r.moves[3].to_u64() - 1)
+            let a = r.moves[r.start + f].to_u64()
+            let open = lens_at(r.moves, a)
+            stage.scene3d.begin_shutter(open, lens_at(r.moves, a + 8), bloodshot.Trace3D {
+                spp: 16u32, bounces: 4u32, denoise_passes: 1u32, coverage_filter: 0.62, firefly_limit: 6.0
+                environment: v(0.17, 0.20, 0.27), zenith: v(0.15, 0.17, 0.21), exposure: 1.0
+            })
+            stage.scene3d.directional(r.card, v(0.483, -0.619, -0.619), 4.3, v(4.1, 3.7, 3.0))
+            // A soft box travels with the camera to give the paint something to reflect. It stands far to the right,
+            // because it blocks the sun and its own shadow must stay out of the picture.
+            let mid = open.target
+            stage.scene3d.area_light(r.card, mid.add(v(24.0, 19.0, 13.0)), mid, v(0.0, 1.0, 0.0), 9.0, 12.0, v(1100.0, 1080.0, 1050.0))
+            stage.scene3d.instance(r.floor, bloodshot.Transform3D.at(v(mid.x, 0.0, mid.z)), bloodshot.Material3D { albedo: r.colors[0], roughness: 0.75 })
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+                exposure_ev: 0.18, log_contrast: 1.45, bloom_threshold: 1.6, bloom_intensity: 0.03, star_intensity: 0.0, vignette: 0.12
+            })
+            for k in 0..(r.moves[a + 16].to_u64()) {
+                let i = a + 17 + k * ITEM
+                let mesh = r.shapes[r.moves[i].to_u64()]
+                let skin = finish_of(r.colors[r.moves[i + 1].to_u64()], r.moves[i + 2].to_u64())
+                if r.moves[i + 3] > 0.5 { stage.scene3d.moving_instance_trs(mesh, pose_at(r.moves, i + 4), pose_at(r.moves, i + 4 + POSE), skin) }
+                else { stage.scene3d.instance(mesh, pose_at(r.moves, i + 4), skin) }
+            }
+        }
+    }
+}
+
+priv fn film() -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error, std.sys.IoError } {
+    let raw = std.sys.Fs.read("media/moves.f32")?
+    let moves: Vec<f32> = []
+    for i in 0..(raw.len() / 4) {
+        moves.push(std.f32.from_bits(raw[4 * i].to_u32() | (raw[4 * i + 1].to_u32() << 8u32) | (raw[4 * i + 2].to_u32() << 16u32) | (raw[4 * i + 3].to_u32() << 24u32)))
+    }
+    let letters = moves[7].to_u64()
+    let paints = moves[8].to_u64()
+    let g = bloodshot.Geometry3D {}
+    let card = g.add(bloodshot.Mesh3D.panel())
+    let ground = bloodshot.Mesh3D {}
+    ground.push_mesh(bloodshot.Mesh3D.slab_segs(v(600.0, 1.0, 600.0), 0.0, 1), bloodshot.Transform3D.at(v(0.0, -0.5, 0.0)))
+    let floor = g.add(move ground)
+    let shapes: Vec<bloodshot.MeshId> = []
+    for i in 0..letters { shapes.push(g.add(solid_letter(moves[HEAD + i].to_u32()))) }
+    let cube = bloodshot.Mesh3D {}
+    cube.push_mesh(bloodshot.Mesh3D.slab_segs(v(1.0, 1.0, 1.0), 0.0, 1), bloodshot.Transform3D.at(v(0.0, 0.5, 0.0)))
+    shapes.push(g.add(move cube))
+    shapes.push(g.add(bloodshot.Mesh3D.sphere(1.0, 48)))
+    shapes.push(g.add(bloodshot.Mesh3D.cylinder(1.0, 0.3, 40, true)))
+    let colors: Vec<bloodshot.V3> = []
+    for i in 0..paints { colors.push(hue(moves[HEAD + letters + i].to_u32())) }
+    let long = ms(moves[3] / moves[2])
+    let mix = sound_desk(long, if moves[5] > 0.5 { "media/narration.wav" } else { "" }, "", 0.0)?
+    if moves[6] > 0.5 { bed(mut mix, "media/bed.wav", 0.0)? }
+    bloodshot.Scene<Film> {
+        title: "__film__", duration_ns: long, tl: bloodshot.Seq.new().compile_timeline()?
+        spec: bloodshot.CanvasSpec {
+            width_px: bloodshot.EvenPx(moves[0].to_u32()), height_px: bloodshot.EvenPx(moves[1].to_u32()), fps: bloodshot.Fps(moves[2].to_u32())
+            ..bloodshot.CanvasSpec.hd1080p60()
+        }
+        rig: Film { card, floor, shapes: move shapes, colors: move colors, start: HEAD + letters + paints, moves: move moves }
+        geometry: move g, cuts: [], audio: [master(mut mix)?]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(film()?) } catch { std.sys.IoError { kind, path } => { std.sys.Stdio.eprintln("$path: $kind"); 1u8 }, e => { std.sys.Stdio.eprintln("${e.detail}"); 1u8 } }
+    }
+}

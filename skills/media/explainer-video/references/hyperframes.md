@@ -79,7 +79,7 @@ A project takes a few megabytes and has no build folder to delete.
 
 ## Other styles in HyperFrames
 
-The 2D styles redraw on the canvas. Shader and 3D styles need their own WebGL or three.js scene that draws from `hf-seek`; in one test the toy-brick film took 128 seconds to render here against 17 in Remotion.
+The 2D styles redraw on the canvas. [type-3d](../styles/type-3d.md) has a ready three.js scene and its own start command ([type-3d.md](type-3d.md)). Other shader and 3D styles need their own WebGL or three.js scene that draws from `hf-seek`; in one test the toy-brick film took 128 seconds to render here against 17 in Remotion.
 
 ## Known limits
 

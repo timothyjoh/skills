@@ -6,7 +6,7 @@ The defining constraint: no image model, video model, stock art or footage. The 
 
 ## When to reach for it
 
-The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 26 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
+The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 27 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
 
 For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks, use `threejs-3d-styles`. For a video in Rust with no script or narration step, use [fframes-video](./fframes-video.md) on its own. To run several third-party video skills on one brief and compare them, use `video-lineup`.
 
@@ -20,9 +20,9 @@ You pick a style, and the style brings its render engine:
 
 | Engine | Styles |
 |---|---|
-| [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML) | flat vector science, newsroom chart |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML) | flat vector science, newsroom chart, 3D type (with three.js) |
 | [fframes](https://github.com/dmtrKovalenko/fframes) (Rust, through [fframes-video](./fframes-video.md)) | woodblock print, raymarched sci-fi |
-| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | tabletop miniature, mono motion graphics (Remotion if you are not on an Apple silicon Mac); ink and toon and painted when you ask for it |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | tabletop miniature, mono motion graphics (Remotion if you are not on an Apple silicon Mac); ink and toon, painted and 3D type when you ask for it |
 | Remotion (React and three.js) | the other 20 |
 
 Name an engine to use it for any style ("tv-cartoon in HyperFrames"). The script, shot list, narration, captions, synthesised music and side-by-side comparison work the same with all four. In a blind test of the first three on one script the engines came out close, so the choice is a default, not a limit.
@@ -31,11 +31,17 @@ Name an engine to use it for any style ("tv-cartoon in HyperFrames"). The script
 
 ## The styles
 
-Paper and print: cut-paper collage, paper shadowbox, construction paper, editorial collage, woodblock print, watercolour, retro-futurism. Illustration and cartoon: painted anime, TV cartoon, quirky absurd, flat vector science, ink scroll, cartoon 3D, ink and toon (a printed comic with halftone dots), painted (thick oil on linen), spot colour (black, charcoal and white with one accent colour). 3D and cinematic: toy brick, pixel diorama, neon megacity, raymarched sci-fi, holographic 3D, map desk, tabletop miniature (a photographed model set). Motion graphics and data: mono motion graphics, newsroom chart, data 3D.
+Paper and print: cut-paper collage, paper shadowbox, construction paper, editorial collage, woodblock print, watercolour, retro-futurism. Illustration and cartoon: painted anime, TV cartoon, quirky absurd, flat vector science, ink scroll, cartoon 3D, ink and toon (a printed comic with halftone dots), painted (thick oil on linen), spot colour (black, charcoal and white with one accent colour). 3D and cinematic: toy brick, pixel diorama, neon megacity, raymarched sci-fi, holographic 3D, map desk, tabletop miniature (a photographed model set). Motion graphics and data: mono motion graphics, newsroom chart, data 3D, 3D type (the spoken words are solid letters that act out what they say, so there are no captions).
 
 Each style file says how the look is built in code (printing plates through a shader, paper-piece systems, 2D puppets, billboards in a toon world, instanced bricks, one raymarching shader, pixel sprites in a lit diorama) and how it draws the usual explainer devices: the hook number, the crowd where one figure lights up, the map, the comparison, the reversal and the payoff question.
 
-Except spot colour, newsroom chart, ink and toon, painted and tabletop miniature, the looks are adapted from the films in AI Samson's Claude Video Prompt Library. Spot colour is drawn from the look of a YouTube Short by the Unprompted channel. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot colour, newsroom chart, ink and toon, painted, tabletop miniature and 3D type, the looks are adapted from the films in AI Samson's Claude Video Prompt Library. Spot colour is drawn from the look of a YouTube Short by the Unprompted channel. Styles that used an image model there are rebuilt here to be drawn in code.
+
+## 3D type
+
+The agent writes one film file that says where each word stands and what it does. three.js draws it by default: a minute of film renders in about 45 seconds. Ask for Bloodshot to get deeper shadows and real reflections from the same file, at about 18 minutes for that minute, on an Apple silicon Mac.
+
+Two checks come with it. The word audit confirms that every spoken word is on screen when it is said, spelled right, large enough and not hidden. The flash check looks for unsafe flashing in the finished film; it uses the Bloodshot engine, and without it the agent tells you the film was not checked.
 
 ## Several styles, one story
 
@@ -43,7 +49,7 @@ Every style is built from the same script, narration and shot list, so a compari
 
 ## It's working if
 
-- Each film's events (a number counting up, a figure lighting up, a stamp on the reversal) land on the word that names them, and the captions show digits where the voice says the number.
+- Each film's events (a number counting up, a figure lighting up, a stamp on the reversal) land on the word that names them, and the captions (or, in 3D type, the words on the floor) show digits where the voice says the number.
 - The film looks like its style in every still, with nothing important under the captions or cut off by the aspect ratio.
 - Re-rendering a style without changes gives the same film.
 - With several styles, the comparison plays them in sync and each one sounds like its own material (paper, plastic, ink, synth).

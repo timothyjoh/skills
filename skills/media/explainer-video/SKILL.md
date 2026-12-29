@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Make short animated explainer videos built entirely in code (Remotion, fframes, HyperFrames or Bloodshot, chosen by the style), in one or more of 26 visual styles (toy brick, ink and toon comic, painted oil, tabletop miniature, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, mono motion graphics, black and white with one spot colour, ink scroll, watercolour, newsroom chart and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, an explainer built with fframes, HyperFrames or Bloodshot, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
+description: Make short animated explainer videos built entirely in code (Remotion, fframes, HyperFrames or Bloodshot, chosen by the style), in one or more of 27 visual styles (toy brick, ink and toon comic, painted oil, tabletop miniature, cut-paper collage, paper shadowbox, woodblock print, pixel diorama, neon megacity, raymarched sci-fi, cartoon 3D, 3D kinetic typography, mono motion graphics, black and white with one spot colour, ink scroll, watercolour, newsroom chart and more), any aspect ratio, with local narration, word-synced captions and synthesised music. Use when asked for an explainer video, an animated short, a vertical short or reel, "make a video about X", a narrated animation, a fact-checked short, an explainer built with fframes, HyperFrames or Bloodshot, or to try several video styles side by side. With no style named, it asks which styles to build; several picks render from one script and play side by side.
 ---
 
 # Explainer Video
@@ -10,7 +10,7 @@ Make a narrated, captioned explainer in which every frame is computed by code: S
 Each style has one render engine, in the "Renders in" column of [styles/README.md](styles/README.md). Use it unless the user names another. The steps below are the same for every engine; where they show Remotion commands, a style on another engine follows its own file instead:
 
 - fframes (Rust): [references/fframes.md](references/fframes.md), which hands the build to the **fframes-video** skill beside this one.
-- HyperFrames (HTML): [references/hyperframes.md](references/hyperframes.md).
+- HyperFrames (HTML): [references/hyperframes.md](references/hyperframes.md). The type-3d style has a kit of its own: [references/type-3d.md](references/type-3d.md).
 - Bloodshot (Blood, path-traced light): [references/bloodshot.md](references/bloodshot.md), which hands the build to the **bloodshot** skill beside this one. Apple silicon Macs only.
 
 ## Inputs
@@ -147,4 +147,5 @@ After every finished and checked render (the first one and every re-render after
 | [references/audio.md](references/audio.md) | Writing a score: instruments, kits, effects, mix |
 | [references/fframes.md](references/fframes.md) | A style renders in fframes: what changes from scaffold to render |
 | [references/hyperframes.md](references/hyperframes.md) | A style renders in HyperFrames: scaffold, scene, sound, checks, render |
+| [references/type-3d.md](references/type-3d.md) | Building type-3d, in three.js or Bloodshot: scaffold, the film file, moves, the word audit, the flash check |
 | [references/bloodshot.md](references/bloodshot.md) | A style renders in Bloodshot: looks and speeds, narration into the film, sound, checks, render |

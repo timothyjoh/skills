@@ -1,3 +1,16 @@
+# type-3d style for explainer-video (2026-12-29)
+
+Tim liked the 3D kinetic typography test (exam lesson, `~/wrk/hyperframes-exam-presets/type3d`) and said yes to adding it: three.js in HyperFrames by default, Bloodshot as the high-quality option. Test films in `~/wrk/type-3d-test`, never in this repo.
+
+- [x] Kit in `explainer-video/type-3d/`: set.mjs (words, moves, camera), starter film.mjs, scene.js, main.blood, letters.json with kerning (Bricolage Grotesque, OFL)
+- [x] `scripts/type-3d.mjs`: new, audit, bake, flash, letters; tests
+- [x] Style file, reference, catalogue, SKILL.md, docs, READMEs, changeset
+- [x] Starter audited on 153 and 43 word scripts in wide, tall and square: no problems
+- [x] Bloodshot film from the baked file, checked (15 s in 253 s; flash, sound and motion checks pass)
+- [x] Fresh-agent run from the instructions alone (`fresh/out/type-3d.mp4`); 17 notes, all fixed in the kit or the reference
+- [x] Commit
+- [ ] Tim: narrate word times. whisper base.en put words up to 0.7 s off in the fresh film (three words within 0.03 s at 8.59). `audit` now points such words out; the cause in `narrate` is not fixed
+
 # Seven video skills from AI LABS (2026-12-29)
 
 Source: https://www.youtube.com/watch?v=0ewTWJtsKiE. Demos of the Knight Capital opening in `~/wrk/video-skill-demos` (BRIEF.md, `builds/`, `out/`), built by one workflow.
