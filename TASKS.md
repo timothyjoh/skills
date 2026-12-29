@@ -3,7 +3,12 @@
 Tim on the extruded 3D type films: ok, but low contrast, some angles too steep to read; he wants flat 2D letters that move in 3D space. Test film in `~/wrk/flat-type-3d`, never in this repo.
 
 - [x] Engine and film on the exam lesson (`out/flat-type.mp4`, 59.6 s); word check and flash check pass
-- [ ] Tim: is this the look? If yes, add it to `explainer-video` as a style, and decide whether it replaces `type-3d`
+- [x] Tim: is this the look? Yes. Recorded as the style `flat-type-3d`, beside `type-3d`
+- [x] Kit, starter, `scripts/flat-type-3d.mjs` (new, audit, flash, letters), tests; the approved film gives the same frames on the kit
+- [x] Fault found by the new audit and fixed in kit and film: words that swing past flat were cut by the sheet behind them (steps 1 to 5 and the opening page)
+- [x] Style file, reference, SKILL.md, READMEs, docs page, changeset
+- [ ] Fresh-agent run from the instructions alone; fix what it trips over
+- [ ] Tim: watch the corrected film
 
 # narrate word times (2026-12-29)
 
@@ -23,7 +28,8 @@ Tim asked for animations on top of `nosepilot`, which stays as it is. Films in `
 - [x] SKILL.md, references, openai.yaml, docs page, READMEs, plugin.json, changeset
 - [x] Fresh-agent run (walrus and balloon, 8.5 s); its faults fixed in the engine, scripts and text
 - [x] Tim's notes on the sample: noses too big, faces and the dog in the clouds. Version 2 in `ball-planet-v2`; skill defaults changed (`nose`, `faces`, `edit`)
-- [ ] Tim: watch version 2; then add meaning and sound to the story
+- [x] Tim: test passed. Noses go to a mixture, recorded in `nosepilot` itself (`--noses`)
+- [ ] Next film: pick a TikTok song first, then a funny story that fits it
 
 # type-3d style for explainer-video (2026-12-29)
 

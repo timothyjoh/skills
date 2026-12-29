@@ -43,7 +43,7 @@ A film here is one page of code. Every drawing is a set of flat shapes, so it ca
 
    In each subject: say which way it faces, put the mood in ("delighted"), name every animal and its body parts ("wings, a comb; no clothes, no hands, no fingers", or it turns into a person), and for throwing or carrying say "no ball drawn" so the object can be animated by itself.
 
-   Noses are modest by default. Add `"nose": "huge"` only if the user asks for the full Nosepilot caricature, and do not write "enormous nose" in a subject. Things have no faces: clouds, boats and buildings stay plain, and none is shaped like a character, unless the user asks (`"faces": true`, also for birds and other animals in a `set`).
+   Give the characters of one film different noses: name a size for each in its subject, from "small upturned" to "fairly big and round", never "enormous". Without a size, `nosepilot` mixes them. Add `"nose": "huge"` only if the user asks for the full caricature. Things have no faces: clouds, boats and buildings stay plain, and none is shaped like a character, unless the user asks (`"faces": true`, also for birds and other animals in a `set`).
 
    Draw planets, waves, stars, curtains and ground in code.
 

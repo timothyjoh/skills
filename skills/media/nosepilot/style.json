@@ -1,5 +1,9 @@
 {
-  "style": "Angular posterized vector illustration. No outlines, no line art, no gradients, no texture. Every form is cut from 3 to 5 flat tones of a single hue. Big rounded, heavy masses are carved by sharp jagged tone shapes with hard pointed corners, like torn cut paper. Where neighbouring tones match, shapes merge, so figures half-dissolve into their backgrounds. Figures are wildly exaggerated, whimsical caricatures: huge noses that vary from figure to figure: long and pointed, big and round, or small and upturned, with small button noses on children, long chins, heavy lumpy bodies on tiny feet, long spindly fingers, wild windblown hair. Faces have almost no features: eyes are closed, a thin sliver or a single dot; eyebrows arch high in surprise; a mouth is a small round 'o' or a lopsided grin. Expressions vary from figure to figure: bewildered, startled, dreamy, sheepish or delighted, always more surprised than upset. Poses are twisted, with extreme foreshortening and tilted camera angles. Odd, playful and stylized, like a 2000s Flash-era vector graphic novel rather than a children's book.",
+  "style": "Angular posterized vector illustration. No outlines, no line art, no gradients, no texture. Every form is cut from 3 to 5 flat tones of a single hue. Big rounded, heavy masses are carved by sharp jagged tone shapes with hard pointed corners, like torn cut paper. Where neighbouring tones match, shapes merge, so figures half-dissolve into their backgrounds. Figures are wildly exaggerated, whimsical caricatures: {noses} long chins, heavy lumpy bodies on tiny feet, long spindly fingers, wild windblown hair. Faces have almost no features: eyes are closed, a thin sliver or a single dot; eyebrows arch high in surprise; a mouth is a small round 'o' or a lopsided grin. Expressions vary from figure to figure: bewildered, startled, dreamy, sheepish or delighted, always more surprised than upset. Poses are twisted, with extreme foreshortening and tilted camera angles. Odd, playful and stylized, like a 2000s Flash-era vector graphic novel rather than a children's book.",
+  "noses": {
+    "mixed": "noses of mixed sizes, a different size and shape for each figure: some small and upturned, some medium and round, some long and pointed or big and bulbous, but never longer than half the height of the head, with small button noses on children,",
+    "huge": "huge noses that vary from figure to figure: long and pointed, big and round, or small and upturned, with small button noses on children,"
+  },
   "layouts": {
     "page": {
       "name": "Comic page, warm on white",
@@ -39,5 +43,6 @@
       ]
     }
   },
+  "nose_sentence": "The noses in the attached images are bigger than wanted: follow the nose sizes described above.",
   "ref_sentence": "Use the attached image(s) only as a reference for visual style (shape language, palette, rendering, layout). Do not copy their characters, objects or scenes."
 }

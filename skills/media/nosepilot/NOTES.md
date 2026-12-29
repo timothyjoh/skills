@@ -11,14 +11,15 @@ Tuning ran on 2026-12-03 in eight rounds plus a character run (the images are ke
 - **Round 5** (back to round 3's shapes; change faces only): what made round 3 angry was furrowed brows, square toothy mouths and claw hands. Variant A fixed it with "eyebrows arch high in surprise", eyes closed or a sliver or a dot, "a small round 'o' or a lopsided grin", "more surprised than upset", spindly fingers instead of spiky. Adding "slapstick" made faces sleepy; 3 refs were livelier than 1 but close. New risk: every face the same.
 - **Round 6** (current: A + "expressions vary from figure to figure: bewildered, startled, dreamy, sheepish or delighted"): 4 new subjects chosen to provoke anger (dog chase, chess argument, cake stack, chef on black) all came out whimsical with varied faces. One claw-like hand remained.
 - **Round 7** (round 6 style, unchanged, 8 new subjects): quiet scenes (letter by lamplight, old couple dancing), animals (elephant on a unicycle, giant fish), crowds (subway on black), sci-fi (moon garden) all hold the style. `--orientation landscape|square`, `--palette` (teal/mint/navy/coral) and `--refs 3` all work. Watch: nearly every figure gets the same long beak nose, children included, and a reaching hand can still turn claw-like.
-- **Round 8** (current: round 6 + "huge noses that vary from figure to figure: long and pointed, big and round, or small and upturned, with small button noses on children"): the toddler got a button nose; subway and tandem crowds mix pointed and round noses; the chef page kept its whimsy.
+- **Round 8** (round 6 + "huge noses that vary from figure to figure: long and pointed, big and round, or small and upturned, with small button noses on children"): the toddler got a button nose; subway and tandem crowds mix pointed and round noses; the chef page kept its whimsy.
+- **Round 9** (current, 2026-12-29: noses "of mixed sizes, a different size and shape for each figure ... never longer than half the height of the head", plus a sentence that the noses in the references are too big): Tim found every nose in the first Nosepilot film over-exaggerated, then found small noses on everyone too small, and asked for a mixture. Three tests (bench spot, postwoman page, night-bus black page) gave small, round and pointed noses side by side, none enormous, with the rest of the look unchanged. The round 8 wording is kept as `--noses huge`.
 - **Character run** (Carl and Donut, 10 scenes, `--char` with a toy-figure photo plus the costume spelled out in the subject): costume details held in all 10 (heart boxers, spiked gauntlet, knee pads, cloak, tiara, pink goggles). An unnamed monster ("a towering boss monster") came out as the walrus from the book page then used as `refs/spot-1.jpg`; naming the monster fixed it.
 
 ## Fixes when an image drifts
 
 | Drift | Fix |
 |---|---|
-| Cute cartoon faces, round eyes | Add `--refs 1` or more; add to the subject "faces with slit eyes and huge noses" |
+| Cute cartoon faces, round eyes | Add `--refs 1` or more; add to the subject "faces with slit eyes and big noses" |
 | Sinister, angry or monstrous | Put the mood in the subject ("a delighted chef...") or try `--refs 3`; action subjects (chases, fights) pull faces toward shouting |
 | Too soft, generic, loses energy | Do not soften the shapes (round 4 lesson); keep the face fix instead |
 | Faceted low-poly look, all hard polygons | Add "soft rounded bulky shapes" to the subject |

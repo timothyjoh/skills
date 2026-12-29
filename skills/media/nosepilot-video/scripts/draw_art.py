@@ -15,7 +15,8 @@ kind: figure   one figure, whole body, on flat green (cut out later by trace_art
       backdrop a full-frame place with no figures, no green
       edit     a finished picture ("char") drawn again with one change, named in "subject"; everything else stays in place
 
-nose: "modest" (default) or "huge" (the full nosepilot caricature). For figures and poses.
+nose: "mixed" (default: small, medium or large, never enormous) or "huge", as in nosepilot. For figures and poses. Name a size in the
+      subject to choose it for one character.
 faces: true if a set or prop is meant to have living faces (birds, a car with a driver). Without it, things get no faces.
 
 The style text and the style references come from the nosepilot skill beside this one
@@ -47,19 +48,16 @@ KINDS = {
             "place and at the same size, the same poses, hands, hair, clothes, shapes and flat tones. No outlines, no gradients, no texture.",
 }
 PEOPLE = ("Figures are", "Faces ", "Expressions ", "Poses ")  # sentences of the style text that are about people
-MODEST = ("noses that vary from figure to figure but stay modest, about a third of the head's width: pointed, round or upturned, "
-          "with small button noses on children,")
 
-
-def style_for(job, style):
-    """The nosepilot style text, without the part about people for things, and with modest noses unless the job asks for huge ones."""
+def style_for(job, cfg):
+    """The nosepilot style text: without the part about people for things, with the job's nose sizes for figures."""
     if job["kind"] in ("set", "prop", "backdrop") and not job.get("faces"):
-        keep = [s for s in re.split(r"(?<=\.) ", style) if not s.startswith(PEOPLE)]
+        keep = [s for s in re.split(r"(?<=\.) ", cfg["style"]) if not s.startswith(PEOPLE)]
         return " ".join(keep) + " These are only things: no faces, no eyes, no noses, no mouths, no beards and no hair on any of them, and none is shaped like an animal or a person."
-    if job.get("nose", "modest") == "huge":
-        return style
-    text, n = re.subn(r"huge noses that vary.*?on children,", MODEST, style)
-    return text + ("" if n else " Noses are modest, not huge.") + " Ignore the size of the noses in the style reference: they are far too big."
+    size = job.get("nose", "mixed")
+    if size not in cfg["noses"]:
+        sys.exit(f"{job['id']}: nose must be one of {', '.join(cfg['noses'])}")
+    return cfg["style"].replace("{noses}", cfg["noses"][size]) + ("" if size == "huge" else " " + cfg["nose_sentence"])
 
 
 def nosepilot_dir():
@@ -89,7 +87,7 @@ def build(job, base):
     text = KINDS[job["kind"]].format(key=KEY, pal=job.get("palette", PALETTE))
     refs = [os.path.join(np, p) for p in cfg["layouts"]["spot"]["refs"][:job.get("refs", 1)]]
     chars = [os.path.join(base, c) for c in job.get("char", [])]
-    prompt = f"{text} Subject: {job['subject'].rstrip('.')}. {style_for(job, cfg['style'])} {job.get('orientation', 'landscape').capitalize()} orientation."
+    prompt = f"{text} Subject: {job['subject'].rstrip('.')}. {style_for(job, cfg)} {job.get('orientation', 'landscape').capitalize()} orientation."
     if refs:
         prompt += (f" The first {len(refs)} attached image(s) are only a reference for visual style (shape language, flat tones). "
                    "Do not copy their characters, objects or background.")

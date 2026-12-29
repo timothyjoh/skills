@@ -23,7 +23,7 @@ Motion rules (how long a pose swap takes, how a morph is staggered, how depth is
 
 ## Noses and faces
 
-Characters get modest noses. The style text of `nosepilot` asks for huge ones, and this skill changes that for films only; ask for "huge noses" to have them back. Clouds, boats and other things have no faces unless you ask.
+Characters get noses of mixed sizes, from small to fairly big, as in `nosepilot`; ask for "huge noses" to have the full caricature. Clouds, boats and other things have no faces unless you ask.
 
 ## Common questions
 
