@@ -12,7 +12,7 @@ The agent reaches for it before browser work: "scrape this site", "read this pag
 
 - `blood-browser` on the path: `npm install -g @context-dot-dev/blood-browser`. An npm global install belongs to one Node version under nvm, so install it again after you change Node.
 - Ardia running, with its `ardia` skill installed.
-- For the fallbacks, ego lite with its `ego-browser` skill, and Brave with the Claude in Chrome extension.
+- For the fallback, Brave with the Claude in Chrome extension.
 
 ## The order
 
@@ -20,8 +20,7 @@ The agent reaches for it before browser work: "scrape this site", "read this pag
 |---|---|
 | Read, scrape, or take a screenshot or PDF of public pages | `blood-browser` |
 | Signed-in pages, forms, live web apps, pages that blocked `blood-browser` | Ardia |
-| Ardia failed | ego lite |
-| Ardia and ego lite failed, or you named Brave | Brave |
+| Ardia failed, or you named Brave | Brave |
 | A clean session with no cookies | T3 Code browser, incognito |
 
 ## Common questions

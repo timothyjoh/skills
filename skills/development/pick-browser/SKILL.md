@@ -1,6 +1,6 @@
 ---
 name: pick-browser
-description: Choose which of Tim's browsers to use for a web task, then hand over to it. blood-browser (headless) for scraping and reading public pages, Ardia for anything that needs a sign-in or a real browser, ego lite and then Brave as fallbacks, the T3 Code browser for clean incognito tests. Use before any browser work when the user has not named a browser, for example "scrape this site", "read this page", "get the links from", "screenshot this URL", "log in to", "check my account on", "fill in this form", "open this site", when a page came back empty, blocked or as a sign-in form, or when the user asks which browser to use. Not for a browser the user has already named, and not for native desktop apps.
+description: Choose which of Tim's browsers to use for a web task, then hand over to it. blood-browser (headless) for scraping and reading public pages, Ardia for anything that needs a sign-in or a real browser, Brave as the fallback, the T3 Code browser for clean incognito tests. Use before any browser work when the user has not named a browser, for example "scrape this site", "read this page", "get the links from", "screenshot this URL", "log in to", "check my account on", "fill in this form", "open this site", when a page came back empty, blocked or as a sign-in form, or when the user asks which browser to use. Not for a browser the user has already named, and not for native desktop apps.
 ---
 
 # Pick a browser
@@ -54,7 +54,6 @@ Do not copy cookies or tokens from the user's browsers into blood-browser. Its a
 
 ## When Ardia fails
 
-1. **ego lite**: call the Skill tool with `ego-browser`. Its text says to use it by default for all browser work. That does not apply here; it is the fallback.
-2. **Brave**: only if ego lite fails too. Call the Skill tool with `brave-browser`.
+Use **Brave**: call the Skill tool with `brave-browser`. Do not use `ego-browser`, even though its own text says to use it by default.
 
 Say in the reply which browser you used and why you left the first choice.
