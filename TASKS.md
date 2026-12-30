@@ -410,5 +410,5 @@ From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as
 - [x] Dry runs in fresh Sonnet sessions: 403 case passes; scraping still goes to Ardia because of the global rule
 - [x] ego lite and Brave removed from the choices (Tim, 2026-12-30); no fallback after Ardia, the agent stops and says so
 - [x] T3 Code browser limited to testing the running web app being built in T3 (Tim, 2026-12-30)
-- [ ] Tim: approve changing the Browsers section of `~/.claude/CLAUDE.md` to point at pick-browser, then rerun the scraping dry run
+- [x] Browsers section of `~/.claude/CLAUDE.md` now points at pick-browser (Tim approved, 2026-12-30); four fresh Sonnet runs passed, one of them a live scrape
 - [ ] Tim: same pointer in `~/.codex/AGENTS.md`, if Codex should follow it
