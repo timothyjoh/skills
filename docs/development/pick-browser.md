@@ -6,22 +6,20 @@ The defining constraint: `blood-browser` has none of your logins, and it reports
 
 ## When to reach for it
 
-The agent reaches for it before browser work: "scrape this site", "read this page", "check my account on". It also applies when a page came back empty or blocked. If you name a browser, that browser is used. If you name Brave, [brave-browser](./brave-browser.md) takes over.
+The agent reaches for it before browser work: "scrape this site", "read this page", "check my account on". It also applies when a page came back empty or blocked. If you name a browser, that browser is used.
 
 ## Prerequisites
 
 - `blood-browser` on the path: `npm install -g @context-dot-dev/blood-browser`. An npm global install belongs to one Node version under nvm, so install it again after you change Node.
 - Ardia running, with its `ardia` skill installed.
-- For the fallback, Brave with the Claude in Chrome extension.
 
-## The order
+## The choices
 
 | Task | Browser |
 |---|---|
 | Read, scrape, or take a screenshot or PDF of public pages | `blood-browser` |
 | Signed-in pages, forms, live web apps, pages that blocked `blood-browser` | Ardia |
-| Ardia failed, or you named Brave | Brave |
-| A clean session with no cookies | T3 Code browser, incognito |
+| Testing the running web app being built in this T3 session, and nothing else | T3 Code browser, incognito |
 
 ## Common questions
 
@@ -29,11 +27,14 @@ The agent reaches for it before browser work: "scrape this site", "read this pag
 
 **Does it try to get past bot blocking?** No. `blood-browser` does not hide what it is. When a site refuses it, the skill moves to Ardia after one try.
 
-**Which skills ignore this order?** `browser-tour` needs Claude in Chrome, and `url-to-markdown` uses Playwright.
+**What if Ardia fails?** The agent stops and tells you what failed. It does not switch to another browser unless you name one.
+
+**Which skills ignore these choices?** `browser-tour` needs Claude in Chrome, and `url-to-markdown` uses Playwright.
 
 ## It's working if
 
 - Reading a public page opens no tab in any of your browsers.
 - A task on a signed-in site goes to Ardia without a headless try first.
 - You never get a sign-in form reported as the page's content.
-- When the agent leaves its first choice, the reply says which browser it used and why.
+- When the agent moves from `blood-browser` to Ardia, the reply says so and gives the reason.
+- The T3 Code browser opens only for the app you are building.

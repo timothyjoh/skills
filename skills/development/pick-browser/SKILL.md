@@ -1,13 +1,13 @@
 ---
 name: pick-browser
-description: Choose which of Tim's browsers to use for a web task, then hand over to it. blood-browser (headless) for scraping and reading public pages, Ardia for anything that needs a sign-in or a real browser, Brave as the fallback, the T3 Code browser for clean incognito tests. Use before any browser work when the user has not named a browser, for example "scrape this site", "read this page", "get the links from", "screenshot this URL", "log in to", "check my account on", "fill in this form", "open this site", when a page came back empty, blocked or as a sign-in form, or when the user asks which browser to use. Not for a browser the user has already named, and not for native desktop apps.
+description: Choose which of Tim's browsers to use for a web task, then hand over to it. blood-browser (headless) for scraping and reading public pages, Ardia for anything that needs a sign-in or a real browser, and the T3 Code browser only for testing the running web app being built in the current T3 session. Use before any browser work when the user has not named a browser, for example "scrape this site", "read this page", "get the links from", "screenshot this URL", "log in to", "check my account on", "fill in this form", "open this site", when a page came back empty, blocked or as a sign-in form, or when the user asks which browser to use. Not for a browser the user has already named, and not for native desktop apps.
 ---
 
 # Pick a browser
 
 Choose by one question first: **does the task need the user to be signed in?** If it does, a headless browser is the wrong tool, because it starts with no sessions.
 
-If the user names a browser, use that one and skip the table. For Brave, call the Skill tool with `brave-browser`.
+If the user names a browser, use that one and skip the table.
 
 | Task | Browser | How to start |
 |---|---|---|
@@ -15,7 +15,9 @@ If the user names a browser, use that one and skip the table. For Brave, call th
 | Anything behind a sign-in, or on the page the user has open | **Ardia** | Call the Skill tool with `ardia` |
 | Multi-step work on a live site: forms, clicking through an app, uploads | **Ardia** | Call the Skill tool with `ardia` |
 | A public page that blood-browser could not read | **Ardia** | Call the Skill tool with `ardia` |
-| Test an app in a clean session with no cookies | **T3 Code browser**, incognito profile | `preview_status`, then `preview_open` with the incognito `profileId` and `reuseExistingTab: false` |
+| Test the running web app that you are building in this T3 session | **T3 Code browser**, incognito profile | `preview_status`, then `preview_open` with the incognito `profileId` and `reuseExistingTab: false` |
+
+Use the T3 Code browser for that one job only. Do not read, scrape or sign in to other sites with it.
 
 Another skill that names its own browser keeps it: `browser-tour` uses Claude in Chrome, and `url-to-markdown` uses Playwright.
 
@@ -54,6 +56,6 @@ Do not copy cookies or tokens from the user's browsers into blood-browser. Its a
 
 ## When Ardia fails
 
-Use **Brave**: call the Skill tool with `brave-browser`. Do not use `ego-browser`, even though its own text says to use it by default.
+Stop and tell the user what failed, with the error text. Do not switch to another browser unless the user names one. This includes `ego-browser`, even though its own text says to use it by default.
 
-Say in the reply which browser you used and why you left the first choice.
+When you move from blood-browser to Ardia, say so in the reply and give the reason.

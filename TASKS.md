@@ -408,6 +408,7 @@ From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as
 - [x] Test blood-browser 0.1.13: static, scripted, 403, 404, sign-in and local pages; `--json` gives status and final URL
 - [x] SKILL.md, agents/openai.yaml, docs page, READMEs, plugin.json, changeset, eval case, link-skills.sh, plugin validate
 - [x] Dry runs in fresh Sonnet sessions: 403 case passes; scraping still goes to Ardia because of the global rule
-- [x] ego lite removed from the order (Tim, 2026-12-30); Brave is the only fallback
+- [x] ego lite and Brave removed from the choices (Tim, 2026-12-30); no fallback after Ardia, the agent stops and says so
+- [x] T3 Code browser limited to testing the running web app being built in T3 (Tim, 2026-12-30)
 - [ ] Tim: approve changing the Browsers section of `~/.claude/CLAUDE.md` to point at pick-browser, then rerun the scraping dry run
 - [ ] Tim: same pointer in `~/.codex/AGENTS.md`, if Codex should follow it
