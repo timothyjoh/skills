@@ -6,7 +6,7 @@ The defining constraint: the extension can have several browsers connected at on
 
 ## When to reach for it
 
-The agent reaches for it when you name Brave: "do this in Brave", "use the Brave browser", "test in Brave", "open it in Brave". A request that names no browser does not trigger it; the agent then uses its usual browser, which in T3 Code is the built-in preview browser.
+The agent reaches for it when you name Brave: "do this in Brave", "use the Brave browser", "test in Brave", "open it in Brave". A request that names no browser does not trigger it; [pick-browser](./pick-browser.md) chooses one then.
 
 ## Prerequisites
 

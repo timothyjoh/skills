@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pick Browser"
+  short_description: "Choose the right browser: headless for public pages, Ardia for sign-ins"
+  default_prompt: "Use $pick-browser to choose the browser for this web task."
+policy:
+  allow_implicit_invocation: true

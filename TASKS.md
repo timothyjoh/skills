@@ -401,3 +401,12 @@ From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as
 - [x] Fixes from the fresh-agent run: shell function, `-o`, films with no voice, fonts, `Sky` fields, `on_frame`, `pop` speck, stills list
 - [x] Default engines (Tim, 2026-12-27): ink-toon and painted stay in Remotion; mono-motion-graphics moves to Bloodshot, with Remotion off Apple silicon
 - [ ] Tim: move the engine pin past `ee299a0` later (upstream fixed the 2D triangle limit in `b247f6b`)
+
+# pick-browser skill (2026-12-30)
+
+- [x] Find the current rules: only in `~/.claude/CLAUDE.md` under Browsers; Codex has none
+- [x] Test blood-browser 0.1.13: static, scripted, 403, 404, sign-in and local pages; `--json` gives status and final URL
+- [x] SKILL.md, agents/openai.yaml, docs page, READMEs, plugin.json, changeset, eval case, link-skills.sh, plugin validate
+- [x] Dry runs in fresh Sonnet sessions: 403 case passes; scraping still goes to Ardia because of the global rule
+- [ ] Tim: approve changing the Browsers section of `~/.claude/CLAUDE.md` to point at pick-browser, then rerun the scraping dry run
+- [ ] Tim: same pointer in `~/.codex/AGENTS.md`, if Codex should follow it

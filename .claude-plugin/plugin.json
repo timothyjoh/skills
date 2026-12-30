@@ -71,6 +71,9 @@
     "t3-report",
     "code-review",
     "explain-pr",
+    "pick-browser",
+    "blood-browser",
+    "ardia",
     "brave",
     "brave-browser",
     "decepticon",
@@ -151,6 +154,7 @@
     "./skills/development/t3-handoff",
     "./skills/development/t3-report",
     "./skills/development/explain-pr",
+    "./skills/development/pick-browser",
     "./skills/development/brave-browser",
     "./skills/development/check-usage",
     "./skills/development/decepticon"
