@@ -1,6 +1,6 @@
 ---
 name: inworld-tts
-description: Paid cloud text-to-speech through the Inworld AI API (Realtime TTS-2 by default) with 400+ voices across 30+ language locales, searchable by tags, gender, age and accent, plus inline steering such as [whisper] or [say with quiet relief] and non-verbal sounds such as [laugh]. Also keeps a shared local library of Chatterbox reference recordings, one per Inworld voice per emotion, made the first time something needs them and reused after that, so a long English voiceover, audio drama or graphic-novel or film dialogue pays Inworld a few cents and renders free with tts-voice. Use when the user asks for Inworld, a premium or cloud voice, a specific accent or character voice from a large catalog, voices in another language, steered or emotional delivery, many distinct voices in one project, an Inworld voice as a Chatterbox reference WAV, or a cheaper way to voice a lot of lines. For free offline speech from a WAV the user already has, use tts-voice; for a voiceover with word timings, use narrate.
+description: Paid cloud text-to-speech through the Inworld AI API (Realtime TTS-2 by default) with 400+ voices across 30+ language locales, searchable by tags, gender, age and accent, plus inline steering such as [whisper] or [say with quiet relief] and non-verbal sounds such as [laugh]. Also keeps a shared local library of reference recordings for local cloning, one per Inworld voice per emotion, made the first time something needs them and reused after that, so a long English voiceover, audio drama or graphic-novel or film dialogue pays Inworld a few cents and renders free with tts-voice. Use when the user asks for Inworld, a premium or cloud voice, a specific accent or character voice from a large catalog, voices in another language, steered or emotional delivery, many distinct voices in one project, an Inworld voice as a reference WAV to clone, or a cheaper way to voice a lot of lines. For free offline speech from a WAV the user already has, use tts-voice; for a voiceover with word timings, use narrate.
 metadata:
   hermes:
     tags: [tts, audio, voice, multi-voice, premium, cloud, voice-cloning]
@@ -11,7 +11,7 @@ metadata:
 
 Text in, MP3 or WAV out, through Inworld's cloud API. Every call costs money; previews, voice lookups and references already in the voice library are free.
 
-For more than a few lines of English, the cheaper route is usually [Inworld references, Chatterbox renders](#inworld-references-chatterbox-renders): Inworld speaks a ten-second reference once per voice and mood, and local Chatterbox voices every line from it.
+For more than a few lines of English, the cheaper route is usually [Inworld references, Chatterbox renders](#inworld-references-chatterbox-renders): Inworld speaks a ten-second reference once per voice and mood, and `tts-voice` voices every line from it locally, with Drama 3 on a Mac that has it set up and Chatterbox elsewhere. What this section says of Chatterbox holds for both, except where `tts-voice` says otherwise.
 
 ## Setup
 

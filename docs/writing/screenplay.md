@@ -2,7 +2,7 @@
 
 `screenplay` adapts a written source (a short story, a chapter, a news article, a blog post, a transcript) into a screenplay. The screenplay is stored as data in `story.json`, and a builder turns it into a Fountain screenplay you can read, a tagged script that `storytime` can voice, and chapters of about five minutes.
 
-The defining constraint: every line is built for the steps after it. Each line has a stable ID that audio timings and image panels will refer to. Each spoken line has an emotion, which picks the voice reference Chatterbox clones, and an intensity, which sets how much energy Chatterbox adds. Visual lines, never spoken, describe what each panel shows.
+The defining constraint: every line is built for the steps after it. Each line has a stable ID that audio timings and image panels will refer to. Each spoken line has an emotion, which picks the voice reference to clone, and an intensity, which sets how much energy Chatterbox adds (Drama 3 does not use it). Visual lines, never spoken, describe what each panel shows.
 
 ## When to reach for it
 

@@ -83,7 +83,7 @@ Work rough to fine: a first pass with blocks of story, then detail. Do not polis
 Record the engines the user will use, each with `engine` and `where` (`local` or `cloud`), or `{"engine": "decide later"}`. Ask only if the user has not said and the choice changes what you write.
 
 - Image: local `moss-image` on a Mac (its MCP tools or its script), ComfyUI on the user's machine through `gen-media` (tested workflows for MOSS-Image, Z-Image Turbo and a manga and anime model), or a cloud service through `gen-media`. Record the one the user will run. For a stylized film, note the look: manga and anime suit the anime model; western cartoon and a 3D animated-feature look suit Z-Image Turbo.
-- Voice: local `tts-voice` (Chatterbox), with `voice-kit` references, unless the video engine will speak the lines.
+- Voice: local `tts-voice` (Drama 3 or Chatterbox), with `voice-kit` references, unless the video engine will speak the lines.
 - Video: name it when the user does: ComfyUI on the user's machine, or a cloud service through `gen-media`. Otherwise "decide later".
 - `format`: aspect, fps and resolution; 16:9, 24 fps, 1080p unless the user says otherwise.
 - `rules`: any other standing rule, one sentence each.

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Voice a screenplay story folder with Chatterbox: one clip per spoken line, then one MP3 per chapter
-// and timeline.json with every line's start and end.
+// Voice a screenplay story folder through tts-voice (Drama 3 where it can run, else Chatterbox): one
+// clip per spoken line, then one MP3 per chapter and timeline.json with every line's start and end.
 // Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default]
-//        [--short auto|inworld|raw] [--verify] [--auto|--cpu|--mps|--cuda] [--dry-run]
+//        [--engine auto|drama3|chatterbox] [--short auto|inworld|raw] [--verify] [--auto|--cpu|--mps|--cuda] [--dry-run]
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +44,8 @@ export function seedFor(id, take = 0) {
   return Number(id.replace(/\D/g, "")) + 7919 * take;
 }
 
-// One Chatterbox job per spoken line. kits maps character id -> voice-kit.json (with its folder).
+// One tts-voice job per spoken line. hash covers what a Chatterbox (or Inworld) clip depends on and has
+// not changed since before Drama 3, so older stories keep their clips; dramaHash covers a Drama 3 clip. kits maps character id -> voice-kit.json (with its folder).
 // A reference remade under the same name must still re-render its lines, so its size and time count.
 export function refStamp(file) {
   if (!file || !existsSync(file)) return "";
@@ -73,7 +74,7 @@ export function jobsFor(story, kits, { takes = {}, fallback = null, audioDir, st
     }
     const take = takes[l.id] || 0;
     const job = { id: l.id, speaker: l.speaker, scene: s.id, text: l.text.trim(), out: join(audioDir, "lines", `${l.id}.wav`),
-      exaggeration: st.exaggeration, cfg_weight: st.cfg_weight, temperature: 0.8, seed: seedFor(l.id, take), emotion: used };
+      exaggeration: st.exaggeration, cfg_weight: st.cfg_weight, temperature: 0.8, seed: seedFor(l.id, take), emotion: used, mood: st.emotion };
     if (ref) job.ref = ref;
     const key = [job.text, job.ref, stamp(job.ref), job.exaggeration, job.cfg_weight, job.seed];
     if (isShort(job.text)) {
@@ -83,9 +84,63 @@ export function jobsFor(story, kits, { takes = {}, fallback = null, audioDir, st
       key.push(job.short);
     }
     job.hash = createHash("sha1").update(JSON.stringify(key)).digest("hex").slice(0, 12);
+    // Drama 3 ignores exaggeration, cfg and the carrier. tts-voice gives it the mood by the line's own
+    // reference or by the neutral one and a cue, so both files count.
+    const neutral = kit?.references.neutral ? join(kit.dir, kit.references.neutral.file) : null;
+    if (ref) job.dramaHash = createHash("sha1").update(JSON.stringify(["drama3", job.text, job.ref, stamp(job.ref), stamp(neutral), job.mood, job.seed])).digest("hex").slice(0, 12);
     jobs.push(job);
   }
   return { jobs, missing: [...missing] };
+}
+
+// Whether the clip a manifest entry describes still serves its job. engine is the --engine flag: only a
+// named engine makes the other engine's clips out of date. Entries with no engine predate Drama 3.
+export function isCurrent(job, entry, engine = null) {
+  if (!entry || entry.pending) return false;
+  if (entry.engine === "drama3") return entry.hash === job.dramaHash && engine !== "chatterbox" && job.short !== "inworld";
+  return entry.hash === job.hash && (engine !== "drama3" || !job.ref || job.short === "inworld");
+}
+
+// Before a render each clip's entry is pending: it holds the hash for either engine. The batch's result
+// lines say which engine made it. With no line for a clip, only a job with one possible engine is settled.
+export function settle(lines, results) {
+  const by = Object.fromEntries(results.filter((x) => x.status === "done").map((x) => [basename(x.out, ".wav"), x.engine ?? "chatterbox"]));
+  for (const [id, m] of Object.entries(lines)) {
+    if (!m.pending) continue;
+    const engine = by[id] ?? (m.pending.drama3 ? null : "chatterbox");
+    if (!engine) continue;
+    const { pending, ...rest } = m;
+    lines[id] = { ...rest, hash: pending[engine], engine };
+  }
+}
+
+// How many current clips each engine made, per speaker, over jobs with a reference voice.
+export function enginesUsed(jobs, isGood, lines) {
+  const used = {};
+  for (const j of jobs) {
+    if (!j.ref || !isGood(j)) continue;
+    const engine = lines[j.id].engine ?? "chatterbox";
+    if (engine === "inworld") continue;
+    ((used[j.speaker] ??= {})[engine] ??= []).push(j.id);
+  }
+  return used;
+}
+
+// Speakers whose clips are mostly Chatterbox's: under auto their new lines stay there, so one
+// character does not change voice partway through a story.
+export function staysOnChatterbox(used) {
+  return Object.keys(used).filter((s) => (used[s].chatterbox?.length ?? 0) > (used[s].drama3?.length ?? 0));
+}
+
+// Windows cannot exec a .sh directly; Git Bash can.
+function runScript(script, args, options) {
+  return process.platform === "win32" && /\.sh$/.test(script)
+    ? spawnSync("bash", [script, ...args], options) : spawnSync(script, args, options);
+}
+
+function readResults(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split("\n").flatMap((x) => { try { return [JSON.parse(x)]; } catch { return []; } });
 }
 
 // What Inworld needs to say a line as the kit's reference for that emotion was said.
@@ -103,15 +158,14 @@ export function inworldText(job) {
 const TRIM = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,"
   + "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse";
 
-// Render lines at Inworld with the character's cast voice, as mono 24 kHz WAV like Chatterbox's.
+// Render lines at Inworld with the character's cast voice, as mono 24 kHz WAV like tts-voice's.
 function renderInworld(jobs, inworld) {
   const failed = [];
   for (const j of jobs) {
     const raw = `${j.out}.inworld.wav`;
     const args = [inworldText(j), "--voice", j.inworld.voice, "--model", j.inworld.model, "--format", "wav", "-o", raw];
     if (j.inworld.delivery) args.push("--delivery", j.inworld.delivery);
-    const [cmd, argv] = process.platform === "win32" ? ["bash", [inworld, ...args]] : [inworld, args];
-    const r = spawnSync(cmd, argv, { encoding: "utf8" });
+    const r = runScript(inworld, args, { encoding: "utf8" });
     if (r.status !== 0 || !existsSync(raw)) { failed.push({ id: j.id, error: (r.stderr || "").trim().split("\n").pop() }); continue; }
     const c = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", raw, "-af", TRIM, "-ac", "1", "-ar", String(RATE), j.out]);
     rmSync(raw, { force: true });
@@ -210,6 +264,7 @@ function parseArgs(argv) {
     else if (k === "--redo") a.redo = argv[++i].split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "--fallback-voice") a.fallback = argv[++i];
     else if (k === "--short") a.short = argv[++i];
+    else if (k === "--engine") a.engine = argv[++i];
     else if (k === "--verify") a.verify = true;
     else if (["--auto", "--cpu", "--mps", "--cuda"].includes(k)) a.device = k;
     else if (k === "--dry-run") a.dryRun = true;
@@ -223,11 +278,14 @@ function parseArgs(argv) {
 function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help || !a.folder) {
-    console.log("Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default|ref.wav] [--short auto|inworld|raw] [--verify] [--auto|--cpu|--mps|--cuda] [--dry-run]");
+    console.log("Usage: node render-story.mjs <story-folder> [--chapter C01] [--redo L0030,L0040] [--fallback-voice default|ref.wav] [--engine auto|drama3|chatterbox] [--short auto|inworld|raw] [--verify] [--auto|--cpu|--mps|--cuda] [--dry-run]");
     process.exit(a.help ? 0 : 2);
   }
   a.short ??= "auto";
   if (!["auto", "inworld", "raw"].includes(a.short)) { console.error(`error: --short must be auto, inworld or raw, not ${a.short}`); process.exit(2); }
+  a.engine ??= "auto";
+  if (!["auto", "drama3", "chatterbox"].includes(a.engine)) { console.error(`error: --engine must be auto, drama3 or chatterbox, not ${a.engine}`); process.exit(2); }
+  const named = a.engine === "auto" ? null : a.engine;
   const folder = resolve(a.folder);
   const story = JSON.parse(readFileSync(join(folder, "story.json"), "utf8"));
   const chaptersFile = join(folder, "chapters.json");
@@ -241,6 +299,8 @@ function main() {
   const audioDir = join(folder, "audio");
   const manifestFile = join(audioDir, "manifest.json");
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : { lines: {} };
+  const batchLog = join(audioDir, "batch.jsonl");
+  settle(manifest.lines, readResults(batchLog)); // a run that was stopped partway
   const takes = Object.fromEntries(Object.entries(manifest.lines).map(([id, m]) => [id, m.take || 0]));
   for (const id of a.redo) takes[id] = (takes[id] || 0) + 1;
 
@@ -253,43 +313,77 @@ function main() {
   if (!wanted.length) { console.error(`error: no chapter ${a.chapter}`); process.exit(2); }
   const inChapters = new Set(wanted.flatMap((c) => chapterLines(story, c).map((l) => l.id)));
   const jobs = all.filter((j) => inChapters.has(j.id));
-  mkdirSync(join(audioDir, "lines"), { recursive: true });
   // A line whose text, reference or settings changed since its clip was made is rendered again.
-  let stale = 0;
-  for (const j of jobs) {
-    if (existsSync(j.out) && manifest.lines[j.id]?.hash !== j.hash) { rmSync(j.out); stale++; }
-  }
-  const todo = jobs.filter((j) => !existsSync(j.out));
+  const good = (j) => existsSync(j.out) && isCurrent(j, manifest.lines[j.id], named);
+  const todo = jobs.filter((j) => !good(j));
+  const stale = todo.filter((j) => existsSync(j.out));
   const emo = {};
   for (const j of jobs) emo[`${j.speaker}/${j.emotion}`] = (emo[`${j.speaker}/${j.emotion}`] || 0) + 1;
-  console.log(`${jobs.length} spoken lines in ${wanted.length} chapter(s); ${todo.length} to render (${stale} changed since last time)`);
+  console.log(`${jobs.length} spoken lines in ${wanted.length} chapter(s); ${todo.length} to render (${stale.length} changed since last time)`);
   console.log(`  references: ${Object.entries(emo).map(([k, n]) => `${k} ${n}`).join(", ")}`);
+  const tts = process.env.STORYTIME_TTS || join(HERE, "..", "..", "tts-voice", "scripts", "tts-voice.sh");
+  const cloned = todo.filter((j) => j.ref && j.short !== "inworld");
+  let drama = false;
+  if (cloned.length) {
+    const before = enginesUsed(all, good, manifest.lines);
+    const kept = named ? [] : staysOnChatterbox(before);
+    for (const j of cloned) if (kept.includes(j.speaker)) j.engine = "chatterbox";
+    const open = cloned.filter((j) => !j.engine);
+    if (named === "chatterbox") console.log("  engine: Chatterbox, as asked");
+    else if (open.length || named) {
+      // A tts-voice from before Drama 3 does not know the question; it has Chatterbox only.
+      const said = existsSync(tts) ? (runScript(tts, ["--which-engine", "--device", a.device.slice(2), ...(named ? ["--engine", named] : [])], { encoding: "utf8" }).stdout || "").trim() : "";
+      drama = said === "drama3";
+      const why = said.split("\t")[1];
+      if (named && !drama) { console.error(`error: --engine drama3 cannot run: ${why || `${tts} does not have it`}`); process.exit(3); }
+      console.log(drama ? `  engine: Drama 3 for ${[...new Set(open.map((j) => j.speaker))].join(", ")} (Chatterbox for any clip it cannot render)` : `  engine: Chatterbox${why ? ` (${why})` : ""}`);
+    }
+    if (kept.some((s) => cloned.some((j) => j.speaker === s))) {
+      console.log(`  engine: Chatterbox for ${kept.filter((s) => cloned.some((j) => j.speaker === s)).join(", ")}, to match the clips it already made; --engine drama3 renders every line again with Drama 3`);
+    }
+  }
+  if (named === "drama3" && todo.some((j) => !j.ref && j.short !== "inworld")) {
+    console.error("error: --engine drama3 needs a reference for every voice, and the fallback voice default has none");
+    process.exit(2);
+  }
   const shortTodo = todo.filter((j) => j.short);
   if (shortTodo.length) {
     const at = shortTodo.filter((j) => j.short === "inworld").length;
-    console.log(`  short lines (${SHORT_WORDS} words or fewer): ${shortTodo.length}; ${at} at Inworld, ${shortTodo.length - at} cut from a Chatterbox carrier (Inworld if the cut fails)`);
+    console.log(`  short lines (${SHORT_WORDS} words or fewer): ${shortTodo.length}; ${at} at Inworld; where Chatterbox says one, it is cut from a carrier (Inworld if the cut fails)`);
   }
   if (a.dryRun) return;
+  mkdirSync(join(audioDir, "lines"), { recursive: true });
   const inworld = process.env.STORYTIME_INWORLD || join(HERE, "..", "..", "inworld-tts", "scripts", "inworld-tts.sh");
 
   if (todo.length) {
-    const tts = process.env.STORYTIME_TTS || join(HERE, "..", "..", "tts-voice", "scripts", "tts-voice.sh");
     if (!existsSync(tts)) { console.error(`error: tts-voice.sh not found at ${tts}. Install tts-voice beside storytime, or set STORYTIME_TTS.`); process.exit(3); }
     // Record each clip's hash before rendering: a run that is stopped partway keeps the clips it
     // finished, instead of the next run deleting them as changed.
-    for (const j of todo) manifest.lines[j.id] = { hash: j.hash, take: takes[j.id] || 0, speaker: j.speaker, emotion: j.emotion };
+    for (const j of stale) rmSync(j.out);
+    rmSync(batchLog, { force: true });
+    const entry = (j, more) => ({ ...more, take: takes[j.id] || 0, speaker: j.speaker, emotion: j.emotion });
+    for (const j of todo) {
+      const either = j.dramaHash && j.engine !== "chatterbox" && named !== "chatterbox" && j.short !== "inworld";
+      manifest.lines[j.id] = entry(j, { pending: { chatterbox: j.hash, ...(either ? { drama3: j.dramaHash } : {}) } });
+    }
     writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
     const toInworld = todo.filter((j) => j.short === "inworld");
     const local = todo.filter((j) => j.short !== "inworld");
     if (local.length) {
       const jobsFile = join(audioDir, "jobs.jsonl");
-      writeFileSync(jobsFile, local.map((j) => JSON.stringify({ text: j.text, out: j.out, ref: j.ref, exaggeration: j.exaggeration, cfg_weight: j.cfg_weight, temperature: j.temperature, seed: j.seed, short: j.short === "raw" ? "raw" : "auto" })).join("\n") + "\n");
+      writeFileSync(jobsFile, local.map((j) => JSON.stringify({ text: j.text, out: j.out, ref: j.ref, exaggeration: j.exaggeration, cfg_weight: j.cfg_weight, temperature: j.temperature, seed: j.seed, short: j.short === "raw" ? "raw" : "auto", speaker: j.speaker, emotion: j.mood, engine: j.engine })).join("\n") + "\n");
       const started = Date.now();
-      const r = spawnSync(tts, ["--batch", jobsFile, a.device], { stdio: ["ignore", "pipe", "inherit"], encoding: "utf8" });
-      const done = (r.stdout || "").split("\n").filter(Boolean).map((x) => JSON.parse(x));
+      // Results go to a file, so the next run still knows which engine made what if this one is stopped.
+      const log = openSync(batchLog, "w");
+      const r = runScript(tts, ["--batch", jobsFile, a.device, ...(named ? ["--engine", named] : [])], { stdio: ["ignore", log, "inherit"] });
+      closeSync(log);
+      const done = readResults(batchLog);
+      settle(manifest.lines, done);
       const errors = done.filter((x) => x.status === "error");
       const carried = done.filter((x) => x.carrier).length;
-      console.log(`  rendered ${done.filter((x) => x.status === "done").length} clips in ${Math.round((Date.now() - started) / 1000)} s${carried ? ` (${carried} short lines cut from a carrier)` : ""}`);
+      const made = done.filter((x) => x.status === "done");
+      const count = (e) => made.filter((x) => (x.engine ?? "chatterbox") === e).length;
+      console.log(`  rendered ${made.length} clips (${count("drama3")} Drama 3, ${count("chatterbox")} Chatterbox) in ${Math.round((Date.now() - started) / 1000)} s${carried ? ` (${carried} short lines cut from a carrier)` : ""}`);
       // A short line with no clean cut goes to Inworld when the character was cast there.
       const byOut = Object.fromEntries(local.map((j) => [j.out, j]));
       for (const e of errors) {
@@ -304,10 +398,19 @@ function main() {
       const failed = renderInworld(toInworld, inworld);
       console.log(`  rendered ${toInworld.length - failed.length} short lines at Inworld (${toInworld.reduce((n, j) => n + inworldText(j).length, 0)} characters billed)`);
       for (const f of failed) console.error(`  failed ${f.id} at Inworld: ${f.error}`);
+      for (const j of toInworld) if (existsSync(j.out)) manifest.lines[j.id] = entry(j, { hash: j.hash, engine: "inworld" });
     }
   }
-  for (const j of jobs) if (existsSync(j.out)) manifest.lines[j.id] = { hash: j.hash, take: takes[j.id] || 0, speaker: j.speaker, emotion: j.emotion };
-  writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
+  if (todo.length) {
+    writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
+    rmSync(batchLog, { force: true });
+  }
+  for (const [who, by] of Object.entries(enginesUsed(all, good, manifest.lines))) {
+    if (by.drama3 && by.chatterbox) {
+      const [few, name] = by.drama3.length < by.chatterbox.length ? [by.drama3, "Drama 3"] : [by.chatterbox, "Chatterbox"];
+      console.log(`  warning: two engines voice ${who}: ${name} made ${few.join(", ")}. Listen to them; --redo tries them again, --engine chatterbox puts every line on one engine`);
+    }
+  }
   const absent = jobs.filter((j) => !existsSync(j.out));
   if (absent.length) { console.error(`error: ${absent.length} line(s) have no clip (${absent.slice(0, 5).map((j) => j.id).join(", ")}); rerun to retry them`); process.exit(1); }
 

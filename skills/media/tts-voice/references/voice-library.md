@@ -1,6 +1,6 @@
 # Voice library format
 
-The shared folder of Chatterbox reference recordings, from any source. `scripts/voice_library.py` reads it; makers (the `inworld-tts` skill, `voice_library.py add`, or any future engine) write to it. A maker that follows this page shows up in `list` and resolves with `path` and `tts-voice.sh --voice` without changes here.
+The shared folder of reference recordings `tts-voice` clones from, from any source. `scripts/voice_library.py` reads it; makers (the `inworld-tts` skill, `voice_library.py add`, or any future engine) write to it. A maker that follows this page shows up in `list` and resolves with `path` and `tts-voice.sh --voice` without changes here.
 
 ## Layout
 
@@ -57,7 +57,8 @@ Files at the root are not voices; the scanner reads folders only.
 | `native_language` | no | The voice's own language when its references speak another (a Japanese voice reading the English script). |
 | `origin` | strongly advised | Where the voice came from and, for a real person, that they agreed to be cloned. |
 | `license` | no | Terms that limit use, when known. |
-| `script` | no | The words the references read, when they all read the same script. |
+| `script` | strongly advised | The exact words the references read, when they all read the same script. Drama 3 clones from a recording and its words. |
+| `references.<emotion>.script` | no | The words of one reference that reads something else, or `null` when they are unknown. It wins over `script`; unknown words are transcribed when Drama 3 first needs them. |
 | `used_in` | no | Projects that use the voice: a list of `{"project", "role", "clips"}`. The listening page groups rows by `project`. |
 | `references.<emotion>.file`, `.seconds` | yes per WAV | Other keys are the maker's recipe (model, steering, seed, source file) and are kept as written. |
 

@@ -1,6 +1,6 @@
 ## What it does
 
-`storytime` turns a story into a multi-voice MP3. Prose is tagged line by line with a speaker (and a mood where a line calls for one), each character is cast to a voice from the shared voice library that [voice-kit](./voice-kit.md) fills, and Chatterbox renders every line locally from that voice's recording for the line's mood. A script stitches the lines with ffmpeg, with a pause between speakers. The text is tagged, never rewritten.
+`storytime` turns a story into a multi-voice MP3. Prose is tagged line by line with a speaker (and a mood where a line calls for one), each character is cast to a voice from the shared voice library that [voice-kit](./voice-kit.md) fills, and [tts-voice](./tts-voice.md) renders every line locally, with Drama 3 on a Mac that has it set up and Chatterbox elsewhere, from that voice's recording for the line's mood. A script stitches the lines with ffmpeg, with a pause between speakers. The text is tagged, never rewritten.
 
 ## When to reach for it
 
@@ -12,7 +12,7 @@ The [tts-voice](./tts-voice.md) skill installed beside this one and set up, plus
 
 ## Story folders
 
-For a screenplay made with [screenplay](../writing/screenplay.md), storytime first makes sure every speaking character has voice references from [voice-kit](./voice-kit.md), which takes them from the library when it can. It then voices each line with its emotion (which reference Chatterbox clones) and intensity (how much energy it adds). It writes one MP3 per chapter and `timeline.json`, which says when every line starts and ends and when each panel should appear; the player and video steps are built on it. Clips are reused until a line changes, so fixing one line re-renders one clip.
+For a screenplay made with [screenplay](../writing/screenplay.md), storytime first makes sure every speaking character has voice references from [voice-kit](./voice-kit.md), which takes them from the library when it can. It then voices each line with its emotion (which reference is cloned) and intensity (how much energy Chatterbox adds; Drama 3 does not use it). It writes one MP3 per chapter and `timeline.json`, which says when every line starts and ends and when each panel should appear; the player and video steps are built on it. Clips are reused until a line changes, so fixing one line re-renders one clip.
 
 ## Script, cast, render
 
@@ -33,8 +33,14 @@ That voice has no whisper recording, so storytime used its neutral one and print
 **A line came out garbled or cut short. What now?**
 Run with `--verify`: whisper transcribes every clip and lists lines whose words were not all heard, or that have extra words in front. `--redo L0030` renders that line again with a new take. If it fails twice, reword the line in `story.json`.
 
+**Will my older stories change now that Drama 3 is the first choice?**
+No. Clips already made are kept, and a character voiced by Chatterbox so far stays on Chatterbox. `--engine drama3` renders the whole story again with Drama 3 when you want that.
+
+**It warns that two engines voice one character. What does that mean?**
+Drama 3 could not render some of that character's lines, so Chatterbox did, and the two can sound like different people. The warning names the lines. `--redo` tries them again; `--engine chatterbox` puts everything on one engine.
+
 **What happens to one-word lines like "Theo!"?**
-Chatterbox says them badly alone, so each line of four words or fewer is said inside a longer sentence and cut out. If that fails three times, the line is said by the character's Inworld voice instead, in the same mood, for a few cents' worth of characters at most. `--short inworld` sends every short line to Inworld from the start.
+Drama 3 says them as they are. Chatterbox says them badly alone, so each line of four words or fewer is said inside a longer sentence and cut out. If that fails three times, the line is said by the character's Inworld voice instead, in the same mood, for a few cents' worth of characters at most. `--short inworld` sends every short line to Inworld from the start.
 
 **Why is the same line identical every time?**
 Each line's seed comes from its ID, so a rerun is repeatable. `--redo` moves to the next take.

@@ -1,6 +1,6 @@
 ---
 name: screenplay
-description: Adapt any written source (a short story, novel chapter, news article, blog post, essay or transcript) into a Hollywood-style screenplay stored as story.json, then generate a Fountain screenplay, a tagged script that storytime can voice, and chapters of about five minutes. Every spoken line gets a stable ID, an emotion and an intensity that drive Chatterbox's voice reference and exaggeration later. Use when the user asks to turn a story or article into a screenplay, script, audio drama script or graphic novel script, to dramatize or adapt a text, to break a story into scenes, or when another skill (graphic-novel, storytime, story-panels) needs story.json.
+description: Adapt any written source (a short story, novel chapter, news article, blog post, essay or transcript) into a Hollywood-style screenplay stored as story.json, then generate a Fountain screenplay, a tagged script that storytime can voice, and chapters of about five minutes. Every spoken line gets a stable ID, an emotion and an intensity that pick the voice reference and energy of the spoken line later. Use when the user asks to turn a story or article into a screenplay, script, audio drama script or graphic novel script, to dramatize or adapt a text, to break a story into scenes, or when another skill (graphic-novel, storytime, story-panels) needs story.json.
 ---
 
 # Screenplay
@@ -93,7 +93,7 @@ Write the lines in story order, numbered in steps of 10 (`L0010`, `L0020`, ...).
 
 ## 5. Mark emotion and intensity
 
-Give every spoken line an `emotion` and an `intensity` (vocabulary and numbers in [references/story-format.md](references/story-format.md#emotion-and-intensity)). They set which voice reference Chatterbox clones and how much energy it adds, so they decide how the audio sounds.
+Give every spoken line an `emotion` and an `intensity` (vocabulary and numbers in [references/story-format.md](references/story-format.md#emotion-and-intensity)). They set which voice reference is cloned and, with Chatterbox, how much energy it adds, so they decide how the audio sounds.
 
 - Read the cues in the source: verbs ("she sobbed", "he snapped"), punctuation, and what just happened.
 - Most lines are `normal`; give each character a normal baseline before raising any line. Use `heightened` for a clear feeling the emotion names, and `intense` only for the one or two moments that turn a scene. A neutral line is rarely heightened, and a scene marked intense throughout sounds shouted.

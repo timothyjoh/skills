@@ -18,7 +18,7 @@ Every stop ends on its own content, or with an offer to go deeper on it. The nex
 
 The agent checks that the loaded page supports the narration before speaking. A failed load or missing feature leads to corrected navigation or a reported gap. The tour still pauses for your next message after each stop.
 
-Audio uses the sibling `tts-voice` script, or the path in `BROWSER_TOUR_TTS`. Missing audio dependencies need only block narration audio. Playback uses the host's player; `afplay` is the macOS option.
+Audio uses the sibling `tts-voice` script, always with its Chatterbox engine, or the path in `BROWSER_TOUR_TTS`. Missing audio dependencies need only block narration audio. Playback uses the host's player; `afplay` is the macOS option.
 
 ## It's working if
 

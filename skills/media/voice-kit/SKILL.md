@@ -1,11 +1,11 @@
 ---
 name: voice-kit
-description: Fill a story's voices/ folder with the reference recordings Chatterbox clones from, one per character per emotion, using each character's cast Inworld voice. Reads a screenplay's story.json for the emotions each character speaks with and casting-options.json for the chosen voice, takes each reference from the shared voice library through the inworld-tts skill (made at Inworld only the first time any story needs it), then writes voices/<slug>/<emotion>.wav, a voice-kit.json per character and a listening page. Use when a story needs its voice references made or remade, when the user asks for emotional voice references, a voice kit, or reference WAVs for Chatterbox from Inworld voices, or when storytime or graphic-novel needs voices/ before rendering dialogue.
+description: Fill a story's voices/ folder with the reference recordings tts-voice clones from (with Drama 3 or Chatterbox), one per character per emotion, using each character's cast Inworld voice. Reads a screenplay's story.json for the emotions each character speaks with and casting-options.json for the chosen voice, takes each reference from the shared voice library through the inworld-tts skill (made at Inworld only the first time any story needs it), then writes voices/<slug>/<emotion>.wav, a voice-kit.json per character and a listening page. Use when a story needs its voice references made or remade, when the user asks for emotional voice references, a voice kit, or reference WAVs for Drama 3 or Chatterbox from Inworld voices, or when storytime or graphic-novel needs voices/ before rendering dialogue.
 ---
 
 # Voice kit
 
-Chatterbox copies the mood of its reference recording into every line it renders: an excited reference makes every line excited, a sad one slows every line. So each character gets one reference per emotion they speak with, all made from the same Inworld voice reading the same neutral script, steered into each mood. Chatterbox then renders the whole story locally from these files, picking the reference by each line's emotion.
+A cloned line takes its mood from the reference recording: an excited reference makes every line excited, a sad one slows every line. So each character gets one reference per emotion they speak with, all made from the same Inworld voice reading the same neutral script, steered into each mood. `tts-voice` then renders the whole story locally from these files, picking the reference by each line's emotion: with Drama 3 on an Apple Silicon Mac that has it set up, else with Chatterbox. The same references serve both.
 
 The references themselves live in the shared voice library (`~/.config/voice-kit/inworld/<Voice>/<emotion>.wav`), which `inworld-tts` fills (see its "Inworld references, Chatterbox renders" section) and `tts-voice` catalogs alongside voices from other sources. This skill asks the library for each character's voice and emotions, so a voice and mood any earlier story already used costs nothing, and copies the files into the story so the story folder stands on its own.
 
@@ -43,13 +43,13 @@ The emotions are `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`
 
 ## 4. Check the references
 
-- Each file runs about 9 to 16 seconds. The library warns under 5 seconds; Chatterbox clones best from 8 to 12.
+- Each file runs about 9 to 16 seconds. The library warns under 5 seconds; 8 to 12 clones best.
 - Transcribe each file when whisper.cpp is available (the `narrate` skill puts one in `~/.cache/narrate/whisper` with `scripts/narrate.mjs setup --whisper`; convert to 16 kHz first). Each should read the script and nothing else; a steering tag read aloud means the tag was not recognised, so change its wording in `STEERING` and rerun that file with `--only <slug> --emotions <emotion>` (changed steering is remade by itself).
 - Mood: compared with `neutral`, `excited` should be higher (about 40 Hz in a measured case), `sad` slower (about a third) and `warm` a little slower (15 to 25%). A milder warm cue ("say warmly, with gentle affection") came out sounding neutral after cloning, so keep the strong one. Offer the user `voices/index.html` (open it as a file, no server) to listen to the rest; only they can judge whether `whisper` whispers and `angry` sounds angry.
 
 ## Short lines
 
-Chatterbox renders lines of four words or fewer badly from any reference ("Wait." came back as "Ifwit." in most takes), so the renderer does not rely on the kit alone for them. `tts-voice` says each short line at the end of a carrier sentence and cuts it out, and when that fails `storytime` says the line at Inworld with the kit's `voice`, `model` and the `steering` and `delivery` of the reference for the line's emotion. Keep those fields as this skill writes them: a kit edited by hand or made from a recording (no Inworld `voice`) has no Inworld route, and such a line stops with the error. A longer reference does not help; the reference sets voice and mood, not how well Chatterbox copes with a short text.
+Drama 3 says short lines well. Chatterbox renders lines of four words or fewer badly from any reference ("Wait." came back as "Ifwit." in most takes), so the renderer does not rely on the kit alone for them. `tts-voice` says each short line at the end of a carrier sentence and cuts it out, and when that fails `storytime` says the line at Inworld with the kit's `voice`, `model` and the `steering` and `delivery` of the reference for the line's emotion. Keep those fields as this skill writes them: a kit edited by hand or made from a recording (no Inworld `voice`) has no Inworld route, and such a line stops with the error. A longer reference does not help; the reference sets voice and mood, not how well Chatterbox copes with a short text.
 
 ## voice-kit.json
 
@@ -60,14 +60,14 @@ Chatterbox renders lines of four words or fewer badly from any reference ("Wait.
   "script": "default",
   "references": {
     "neutral": {"file": "neutral.wav", "steering": null, "delivery": "stable", "seconds": 10.0,
-                "library": "<library>/Luna/neutral.wav"},
+                "library": "<library>/Luna/neutral.wav", "transcript": "Please bring the yellow folder, ..."},
     "sad": {"file": "sad.wav", "steering": "[say sadly, ...]", "delivery": "balanced", "seconds": 15.7,
-            "library": "<library>/Luna/sad.wav"}
+            "library": "<library>/Luna/sad.wav", "transcript": "Please bring the yellow folder, ..."}
   }
 }
 ```
 
-A renderer picks `references[line.emotion]`, falling back to `neutral`, and reads the story's own copy (`file`); `library` records where it came from. For a short line it sends to Inworld, it uses `voice`, `model`, and that reference's `steering` and `delivery`.
+A renderer picks `references[line.emotion]`, falling back to `neutral`, and reads the story's own copy (`file`); `library` records where it came from, and `transcript` the exact words it reads, which Drama 3 needs. Kits made before `transcript` existed still work: `tts-voice` finds the words in the voice library, or transcribes the file once. For a short line it sends to Inworld, it uses `voice`, `model`, and that reference's `steering` and `delivery`.
 
 ## Report
 

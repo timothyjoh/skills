@@ -1,8 +1,8 @@
 ## What it does
 
-`voice-kit` makes the recordings that Chatterbox clones voices from: one per character for each emotion the character speaks with. Each character's chosen Inworld voice reads the same short, neutral script, steered into each mood (warm, sad, excited and so on). It takes them from the shared voice library (filled by [inworld-tts](./inworld-tts.md), cataloged by [tts-voice](./tts-voice.md)), so a voice and mood any earlier story used costs nothing, and copies them beside the story with a small JSON index and a page to listen to them.
+`voice-kit` makes the recordings that `tts-voice` clones voices from: one per character for each emotion the character speaks with. Each character's chosen Inworld voice reads the same short, neutral script, steered into each mood (warm, sad, excited and so on). It takes them from the shared voice library (filled by [inworld-tts](./inworld-tts.md), cataloged by [tts-voice](./tts-voice.md)), so a voice and mood any earlier story used costs nothing, and copies them beside the story with a small JSON index and a page to listen to them.
 
-The reason: Chatterbox copies the mood of its reference into every line. A sad reference makes every line sad, an excited one lifts every line. One reference per mood lets a local, free Chatterbox voice a whole story with the right feeling on each line, while Inworld is paid for only a few seconds per mood.
+The reason: a cloned line copies the mood of its reference. A sad reference makes every line sad, an excited one lifts every line. One reference per mood lets a local, free engine (Drama 3 on a Mac that has it set up, else Chatterbox) voice a whole story with the right feeling on each line, while Inworld is paid for only a few seconds per mood.
 
 ## When to reach for it
 
@@ -27,7 +27,7 @@ Yes. Rerun with `--force --only <character> --emotions <emotion>`; everything el
 No. When a character's voice changed, the story's old references are replaced from the library (made at Inworld only if the new voice lacks them).
 
 **Do short lines need a special reference?**
-No. Chatterbox struggles with lines of a few words whatever the reference, so storytime handles them: it cuts each from a longer sentence, and says any that still fail with the character's Inworld voice, using the voice and mood steering recorded in `voice-kit.json`.
+No. Drama 3 says them well. Chatterbox struggles with lines of a few words whatever the reference, so storytime handles them: it cuts each from a longer sentence, and says any that still fail with the character's Inworld voice, using the voice and mood steering recorded in `voice-kit.json`.
 
 ## It's working if
 

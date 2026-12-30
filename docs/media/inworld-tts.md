@@ -18,7 +18,7 @@ An Inworld account and an API key from the API Keys page of the [Inworld Portal]
 
 ## Inworld references, Chatterbox renders
 
-The cheaper way to voice a lot of English lines. Inworld speaks a short, neutral reference script once per voice and mood (neutral, warm, happy, excited, sad, angry, afraid, whisper), and local Chatterbox (the [tts-voice](./tts-voice.md) skill) clones the voice and its mood for every line, for free. A reference costs well under a cent; a full 10,000-word story on Inworld costs about $1.40 per pass, and every retake is paid again.
+The cheaper way to voice a lot of English lines. Inworld speaks a short, neutral reference script once per voice and mood (neutral, warm, happy, excited, sad, angry, afraid, whisper), and the local [tts-voice](./tts-voice.md) skill (Drama 3 or Chatterbox) clones the voice and its mood for every line, for free. A reference costs well under a cent; a full 10,000-word story on Inworld costs about $1.40 per pass, and every retake is paid again.
 
 The references go into the shared voice library kept by [tts-voice](./tts-voice.md), at `~/.config/voice-kit/inworld/<Voice>/<emotion>.wav`, next to voices from other sources (set `VOICE_LIBRARY` to move it). Nothing is made ahead of time: the first time a story or a one-off job asks for a voice in a mood, Inworld makes it; after that, every story reuses the file. `--reference Luna --emotion sad` prints a file's path (making it first if needed), `--dry-run` says what would be billed, and the library's `list` shows what is there. [voice-kit](./voice-kit.md) uses this library for screenplay stories.
 
@@ -38,7 +38,7 @@ Inworld removed it. On 2026-11-29 the refresh found 305 new voices and 7 removed
 The library already had it, which is the point. A reference is remade only when its recipe changes (another model, or new steering for that emotion) or when you pass `--force`, for example after you disliked a take.
 
 **Does it work for other languages?**
-Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly. Any voice, a Japanese one included, can still read the English reference script for Chatterbox. `--reference Hina --language ja` keeps the same references in Japanese, in the voice's `ja/` folder, for when a project needs them; English, Japanese and Russian have built-in scripts, and another language needs a `--script` once.
+Inworld does, but the local Chatterbox model is English only, so the reference route is for English voices. Synthesize other languages directly. Any voice, a Japanese one included, can still read the English reference script for cloning. `--reference Hina --language ja` keeps the same references in Japanese, in the voice's `ja/` folder, for when a project needs them; English, Japanese and Russian have built-in scripts, and another language needs a `--script` once.
 
 **Is there a list of every voice I can browse while casting?**
 `--catalog` writes `~/.config/voice-kit/inworld-voices.yaml`: every English voice, then Spanish, Italian, Japanese, Chinese, Korean, Portuguese, French, German, Norwegian, Swedish and Russian, each with tags, description, your shortlist and notes, and the moods already in your voice library. `--lang` picks other languages. Rewrite it after refreshing the voices or making references.

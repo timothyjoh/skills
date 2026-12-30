@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { settings, seedFor, jobsFor, layout, overlap, GAPS, isShort, inworldText, extraWords } from "../render-story.mjs";
+import { settings, seedFor, jobsFor, layout, overlap, GAPS, isShort, inworldText, extraWords, isCurrent, settle, enginesUsed, staysOnChatterbox } from "../render-story.mjs";
 
 const story = () => ({
   characters: [{ id: "NARRATOR", slug: "narrator" }, { id: "ROSA", slug: "rosa" }],
@@ -195,4 +195,115 @@ ${tone("out", 500)}
   const seconds = Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
     join(dir, "audio", "lines", "L0010.wav")], { encoding: "utf8" }).stdout);
   assert.ok(seconds > 0.4 && seconds < 0.6, `Inworld's silence was not trimmed: ${seconds} s`);
+});
+
+test("the hash of a Chatterbox clip is what it was before Drama 3, so old stories keep their clips", () => {
+  const by = Object.fromEntries(jobsFor(story(), kits, { audioDir: "/a", stamp: () => "1:2" }).jobs.map((j) => [j.id, j]));
+  // Taken from the version before engines existed.
+  assert.deepEqual([by.L0020.hash, by.L0030.hash], ["ef5bd7b8cbc7", "4d2f7ab2b2bd"]);
+  assert.ok(isCurrent(by.L0030, { hash: by.L0030.hash, take: 0 }));
+});
+
+test("each engine has its own hash, and only a named engine puts the other's clips out of date", () => {
+  const j = jobsFor(story(), kits, { audioDir: "/a" }).jobs.find((x) => x.id === "L0030");
+  assert.notEqual(j.hash, j.dramaHash);
+  const drama = { hash: j.dramaHash, engine: "drama3" };
+  const chatter = { hash: j.hash, engine: "chatterbox" };
+  assert.deepEqual([drama, chatter].map((e) => isCurrent(j, e)), [true, true]);
+  assert.deepEqual([drama, chatter].map((e) => isCurrent(j, e, "drama3")), [true, false]);
+  assert.deepEqual([drama, chatter].map((e) => isCurrent(j, e, "chatterbox")), [false, true]);
+  assert.equal(isCurrent(j, { hash: j.hash, engine: "drama3" }), false, "the engines' hashes are not mixed up");
+  assert.equal(isCurrent(j, { pending: { chatterbox: j.hash } }), false);
+});
+
+test("a Drama 3 clip depends on the mood and the take, and not on Chatterbox's exaggeration", () => {
+  const at = (change, opts) => { const s = story(); Object.assign(s.scenes[0].lines[2], change); return jobsFor(s, kits, { audioDir: "/a", ...opts }).jobs.find((j) => j.id === "L0030"); };
+  const a = at({});
+  assert.equal(at({ intensity: "calm" }).dramaHash, a.dramaHash);
+  assert.notEqual(at({ intensity: "calm" }).hash, a.hash);
+  assert.notEqual(at({ emotion: "angry" }).dramaHash, at({ emotion: "afraid" }).dramaHash, "both use the neutral file, with a different cue");
+  assert.notEqual(at({}, { takes: { L0030: 1 } }).dramaHash, a.dramaHash);
+});
+
+test("pending clips are settled by the engine the batch reports", () => {
+  const lines = { L1: { pending: { chatterbox: "c", drama3: "d" }, take: 0 }, L2: { pending: { chatterbox: "c", drama3: "d" } }, L3: { pending: { chatterbox: "c", drama3: "d" } }, L4: { pending: { chatterbox: "c" } } };
+  settle(lines, [{ out: "/a/L1.wav", status: "done", engine: "drama3" }, { out: "/a/L2.wav", status: "done" }, { out: "/a/L3.wav", status: "error", engine: "drama3" }]);
+  assert.deepEqual(lines.L1, { take: 0, hash: "d", engine: "drama3" });
+  assert.deepEqual(lines.L2, { hash: "c", engine: "chatterbox" }, "a tts-voice that names no engine is Chatterbox");
+  assert.ok(lines.L3.pending);
+  assert.deepEqual(lines.L4, { hash: "c", engine: "chatterbox" });
+});
+
+test("a speaker stays with the engine that made most of their clips", () => {
+  const jobs = [["A", "1"], ["A", "2"], ["A", "3"], ["B", "4"], ["C", "5"]].map(([speaker, id]) => ({ speaker, id, ref: "r" }));
+  const used = enginesUsed(jobs, (j) => j.id !== "5", { 1: {}, 2: { engine: "chatterbox" }, 3: { engine: "drama3" }, 4: { engine: "drama3" } });
+  assert.deepEqual(used, { A: { chatterbox: ["1", "2"], drama3: ["3"] }, B: { drama3: ["4"] } });
+  assert.deepEqual(staysOnChatterbox(used), ["A"]);
+});
+
+test("a story moves between engines only when told, and says who is voiced by two", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, existsSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "storytime-engine-"));
+  const st = (more = []) => ({ characters: [{ id: "ROSA", slug: "rosa" }, { id: "BEN", slug: "ben" }], scenes: [{ id: "S01", lines: [
+    { id: "L0010", kind: "dialogue", speaker: "ROSA", text: "I counted the coins three times.", emotion: "sad" },
+    { id: "L0020", kind: "dialogue", speaker: "ROSA", text: "It is still not enough for us." },
+    { id: "L0030", kind: "dialogue", speaker: "BEN", text: "Then we will find another way." }, ...more] }] });
+  const save = (s, last) => {
+    writeFileSync(join(dir, "story.json"), JSON.stringify(s));
+    writeFileSync(join(dir, "chapters.json"), JSON.stringify({ chapters: [{ id: "C01", first_line: "L0010", last_line: last }] }));
+  };
+  save(st(), "L0030");
+  for (const c of ["rosa", "ben"]) {
+    mkdirSync(join(dir, "voices", c), { recursive: true });
+    writeFileSync(join(dir, "voices", c, "neutral.wav"), "ref");
+    writeFileSync(join(dir, "voices", c, "voice-kit.json"), JSON.stringify({ engine: "inworld", voice: c, references: { neutral: { file: "neutral.wav" } } }));
+  }
+  // tts-voice stand-in: DRAMA says whether it has Drama 3, FAIL names a line Drama 3 cannot say.
+  const tts = join(dir, "fake-tts.cjs");
+  writeFileSync(tts, `#!/usr/bin/env node
+const fs = require("node:fs"), a = process.argv.slice(2);
+if (a[0] === "--which-engine") { console.log(process.env.DRAMA ? "drama3" : "chatterbox\\ttest reason"); process.exit(0); }
+fs.appendFileSync(${JSON.stringify(join(dir, "calls.log"))}, fs.readFileSync(a[1], "utf8"));
+const named = a.includes("--engine") ? a[a.indexOf("--engine") + 1] : null;
+for (const j of fs.readFileSync(a[1], "utf8").trim().split("\\n").map((x) => JSON.parse(x))) {
+  const engine = (named || j.engine) === "chatterbox" || !process.env.DRAMA || j.out.includes(process.env.FAIL || "none") ? "chatterbox" : "drama3";
+  require("node:child_process").spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "sine=f=440:d=0.2", "-ar", "24000", "-ac", "1", j.out]);
+  console.log(JSON.stringify({ out: j.out, status: "done", engine }));
+}
+`);
+  chmodSync(tts, 0o755);
+  const run = (args = [], env = {}) => {
+    const r = spawnSync(process.execPath, [new URL("../render-story.mjs", import.meta.url).pathname, dir, ...args], { env: { ...process.env, STORYTIME_TTS: tts, DRAMA: "", ...env }, encoding: "utf8" });
+    const lines = JSON.parse(readFileSync(join(dir, "audio", "manifest.json"), "utf8")).lines;
+    return { ...r, engines: Object.values(lines).map((l) => l.engine) };
+  };
+  let r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /engine: Chatterbox \(test reason\)/);
+  assert.deepEqual(r.engines, ["chatterbox", "chatterbox", "chatterbox"]);
+  // Drama 3 is there now: nothing is rendered again, and Rosa's new line keeps her engine.
+  assert.match(run([], { DRAMA: "1" }).stdout, /0 to render/);
+  save(st([{ id: "L0040", kind: "dialogue", speaker: "ROSA", text: "You always say that to me." }]), "L0040");
+  r = run([], { DRAMA: "1" });
+  assert.match(r.stdout, /Chatterbox for ROSA, to match/);
+  assert.equal(r.engines[3], "chatterbox");
+  // A dry run deletes nothing, whatever it would render.
+  assert.match(run(["--engine", "drama3", "--dry-run"], { DRAMA: "1" }).stdout, /4 to render/);
+  assert.equal(readdirSync(join(dir, "audio", "lines")).length, 4);
+  // Named but not available: an error, and the clips are still there.
+  r = run(["--engine", "drama3"]);
+  assert.equal(r.status, 3);
+  assert.match(r.stderr, /cannot run: test reason/);
+  assert.ok(existsSync(join(dir, "audio", "lines", "L0010.wav")));
+  // Named and available: everything moves. One clip falls back, and the mix is reported.
+  r = run(["--engine", "drama3"], { DRAMA: "1" });
+  assert.deepEqual(r.engines, ["drama3", "drama3", "drama3", "drama3"]);
+  r = run(["--redo", "L0020"], { DRAMA: "1", FAIL: "L0020" });
+  assert.deepEqual(r.engines, ["drama3", "chatterbox", "drama3", "drama3"]);
+  assert.match(r.stdout, /two engines voice ROSA: Chatterbox made L0020/);
+  const first = JSON.parse(readFileSync(join(dir, "calls.log"), "utf8").split("\n")[0]);
+  assert.deepEqual([first.speaker, first.emotion], ["ROSA", "sad"], "tts-voice is told the line's mood even with no reference for it");
 });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emotionsBySpeaker, castVoices, plan, needsCopy, mergeKit } from "../voice-kit.mjs";
+import { emotionsBySpeaker, castVoices, plan, needsCopy, mergeKit, transcriptOf } from "../voice-kit.mjs";
 
 const story = () => ({
   characters: [
@@ -58,4 +58,29 @@ test("a partial run keeps the kit's other references; a new voice drops them", (
   const other = mergeKit(old, { voice: "Yuki", references: { warm: { file: "warm.wav" } } });
   assert.deepEqual(Object.keys(other.kit.references), ["warm"]);
   assert.deepEqual(other.dropped.sort(), ["neutral", "sad"]);
+});
+
+test("a kit keeps the words its references read, from the library card", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "voice-kit-"));
+  const lib = join(dir, "lib", "Luna");
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, "neutral.wav"), "ref");
+  writeFileSync(join(lib, "voice.json"), JSON.stringify({ script: "Shared words.", references: { sad: { script: "Sad words." } } }));
+  assert.equal(transcriptOf(join(lib, "neutral.wav")), "Shared words.");
+  assert.equal(transcriptOf(join(lib, "sad.wav")), "Sad words.");
+  assert.equal(transcriptOf(join(dir, "none", "sad.wav")), null);
+  const inworld = join(dir, "fake-inworld.cjs");
+  writeFileSync(inworld, `#!/usr/bin/env node
+console.log(JSON.stringify({ emotion: "neutral", path: ${JSON.stringify(join(lib, "neutral.wav"))}, status: "library", seconds: 10, steering: null, delivery: "stable", chars: 0 }));
+`);
+  chmodSync(inworld, 0o755);
+  const r = spawnSync(process.execPath, [new URL("../voice-kit.mjs", import.meta.url).pathname, join(dir, "story"), "--voice", "ann=Luna", "--emotions", "neutral"],
+    { env: { ...process.env, VOICE_KIT_INWORLD: inworld }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const kit = JSON.parse(readFileSync(join(dir, "story", "voices", "ann", "voice-kit.json"), "utf8"));
+  assert.equal(kit.references.neutral.transcript, "Shared words.");
 });

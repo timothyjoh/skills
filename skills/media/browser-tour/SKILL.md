@@ -84,7 +84,7 @@ If enabled, per stop:
    - Understandable to a 10th-grade reader: short sentences, common words, no jargon left unexplained.
    - Concise. Say the one or two things that matter about this stop, not everything you would write on screen. Long narration is more likely to hit a TTS length limit and get cut off mid-sentence, and it drags the pacing of the tour regardless.
 2. **Print that exact spoken-text string to chat, verbatim, before generating audio from it**, labeled clearly (under a "Narration:" line) so the user can read along and, if playback ever sounds cut off, immediately tell whether the *audio* got cut short or the *text itself* was already that short. Do not paraphrase it after the fact: what is printed must be the literal string passed to the TTS script.
-3. Generate the audio with `tts-voice.sh "<text>" --voice <voice> -o <path>` from that exact string, then play it back with `afplay <path>` (blocking, so the pause naturally follows the narration finishing) before waiting for the user's turn.
+3. Generate the audio with `tts-voice.sh "<text>" --voice <voice> --engine chatterbox -o <path>` from that exact string (keep the engine flag: tours are often of work products, and the licence of the other engine, Drama 3, does not cover every organisation), then play it back with `afplay <path>` (blocking, so the pause naturally follows the narration finishing) before waiting for the user's turn.
 
 ## Check each stop
 

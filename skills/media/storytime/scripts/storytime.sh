@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # storytime: Multi-voice story renderer using the tts-voice skill + ffmpeg.
-# Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--auto|--cpu|--mps|--cuda]
+# Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--auto|--cpu|--mps|--cuda]
 #
 # Script format (one line per block):
 #   [CHARACTER] Dialogue or narration text here.
@@ -38,6 +38,8 @@ if [[ ! -f "$CATALOG" ]]; then
 fi
 # Empty leaves the device to tts-voice: the GPU where one is set up, else the CPU.
 DEVICE_FLAG=""
+# Empty leaves the engine to tts-voice: Drama 3 for cloned voices where it can run, else Chatterbox.
+ENGINE_FLAG=""
 
 PAUSE_MS=400
 OUTPUT=""
@@ -49,14 +51,16 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --pause)  PAUSE_MS="$2"; shift 2 ;;
     --auto|--cpu|--mps|--cuda) DEVICE_FLAG="$1"; shift ;;
+    --engine) ENGINE_FLAG="--engine $2"; shift 2 ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --help|-h)
-      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--auto|--cpu|--mps|--cuda]"
+      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--auto|--cpu|--mps|--cuda]"
       echo ""
       echo "Script format: [CHARACTER] Line of dialogue or narration. [CHARACTER:sad] picks a mood."
       echo "Cast file: JSON mapping character names to voice library voices (inworld/Luna),"
       echo "           flat tts-voice names, default, or a .wav path."
       echo "--pause: Silence between speakers in ms (default: 400)"
+      echo "--engine: auto uses Drama 3 for cloned voices where it can run, else Chatterbox (default)"
       echo "--auto:  The GPU where tts-voice has one set up, else the CPU (default)"
       echo "--cpu:   Use the CPU"
       echo "--mps:   Use Apple Silicon GPU for synthesis"
@@ -116,10 +120,13 @@ fi
 # ── Render every line in one batch, so the model loads once ──────
 # The batch's own errors show on stderr. What decides the next step is which clips exist.
 BATCH_STATUS=0
-"$TTS" --batch "$WORKDIR/jobs.jsonl" $DEVICE_FLAG >"$WORKDIR/batch.out" </dev/null || BATCH_STATUS=$?
+"$TTS" --batch "$WORKDIR/jobs.jsonl" $DEVICE_FLAG $ENGINE_FLAG >"$WORKDIR/batch.out" </dev/null || BATCH_STATUS=$?
 if [[ $BATCH_STATUS -ne 0 ]]; then
   grep '"status": "error"' "$WORKDIR/batch.out" | sed 's/^/  batch: /' >&2 || true
 fi
+D3=$(grep -c '"engine": "drama3"' "$WORKDIR/batch.out" || true)
+CB=$(grep -c '"engine": "chatterbox"' "$WORKDIR/batch.out" || true)
+echo "  engines: Drama 3 $D3 clips, Chatterbox $CB" >&2
 
 # ── List the clips, rendering alone any the batch did not make ───
 # That covers a tts-voice with no --batch and a batch that stopped partway.
@@ -134,7 +141,7 @@ while IFS=$'\x1f' read -r CLIP_PATH REF TEXT; do
     fi
     echo "  alone: ${TEXT:0:60}..." >&2
     if [[ -n "$REF" ]]; then
-      "$TTS" "$TEXT" --ref "$REF" $DEVICE_FLAG -o "$CLIP_PATH" >/dev/null </dev/null
+      "$TTS" "$TEXT" --ref "$REF" $DEVICE_FLAG $ENGINE_FLAG -o "$CLIP_PATH" >/dev/null </dev/null
     else
       "$TTS" "$TEXT" --voice default $DEVICE_FLAG -o "$CLIP_PATH" >/dev/null </dev/null
     fi

@@ -141,11 +141,11 @@ Every line has a unique `id` that increases through the story. Number in steps o
 
 ## Emotion and intensity
 
-`emotion` picks the voice reference that Chatterbox clones for the line. Use only these, so each character's voice kit stays small:
+`emotion` picks the voice reference that is cloned for the line. Use only these, so each character's voice kit stays small:
 
 `neutral`, `warm`, `happy`, `excited`, `sad`, `angry`, `afraid`, `whisper`
 
-`intensity` sets Chatterbox's exaggeration (how much energy) and cfg weight (pacing). Exaggeration speeds speech up, so the high levels lower cfg to slow it down again.
+`intensity` matters when Chatterbox renders the line; Drama 3 does not use it. It sets Chatterbox's exaggeration (how much energy) and cfg weight (pacing). Exaggeration speeds speech up, so the high levels lower cfg to slow it down again.
 
 | Intensity | Exaggeration | cfg weight | Use for |
 |---|---|---|---|

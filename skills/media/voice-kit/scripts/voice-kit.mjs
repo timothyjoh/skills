@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fill a story's voices/ with Chatterbox reference WAVs: one per character per emotion the story uses.
+// Fill a story's voices/ with the reference WAVs tts-voice clones from: one per character per emotion the story uses.
 // The references come from the shared voice library through inworld-tts, which makes each one at Inworld
 // the first time any story asks for it and reuses it after that.
 // Usage: node voice-kit.mjs <story-folder> [--voice slug=VoiceId]... [--only slug] [--emotions a,b]
@@ -7,7 +7,7 @@
 // Writes <story-folder>/voices/<slug>/<emotion>.wav, voices/<slug>/voice-kit.json and voices/index.html.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -64,6 +64,15 @@ export function needsCopy(job, { exists, kit, force }) {
   return force || !exists || (kit != null && kit.voice !== job.voice);
 }
 
+// The words a library reference reads, from the card beside it. Drama 3 needs them to clone from it.
+export function transcriptOf(libraryPath) {
+  const card = join(dirname(libraryPath), "voice.json");
+  if (!existsSync(card)) return null;
+  const c = JSON.parse(readFileSync(card, "utf8"));
+  const r = c.references?.[basename(libraryPath, ".wav")];
+  return (r && "script" in r ? r.script : c.script) ?? null;
+}
+
 // Ask the inworld-tts library for one voice's references; it makes only those it lacks.
 function library(inworld, voice, emotions, { model, script, force, dryRun }) {
   const args = ["--reference", voice, "--emotion", emotions.join(","), "--model", model, "--json"];
@@ -113,7 +122,7 @@ function page(kits) {
 <style>:root{color-scheme:light dark;--bg:#fafaf7;--fg:#1d1d1b;--mute:#6b6b66}@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eceae4;--mute:#9a978f}}
 body{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px}table{border-collapse:collapse}th,td{padding:8px;vertical-align:top;text-align:left}
 th small,td small{display:block;color:var(--mute);font-weight:400}td b{display:block;font-weight:600}audio{width:220px}.wrap{overflow-x:auto}</style>
-<h1>Voice kit</h1><p>One reference per character and emotion, all reading the same script. Listen for the mood; Chatterbox copies it into every line that uses the reference.</p>
+<h1>Voice kit</h1><p>One reference per character and emotion, all reading the same script. Listen for the mood; it carries into every line that uses the reference.</p>
 <div class="wrap"><table>${rows}</table></div>`;
 }
 
@@ -197,7 +206,7 @@ function main() {
       // A file not made in this run keeps the entry recorded when it was made.
       if (!existsSync(file) || (!made.has(file) && existing?.references?.[j.emotion])) continue;
       const r = recipe.get(file);
-      references[j.emotion] = { file: `${j.emotion}.wav`, steering: r ? r.steering : null, delivery: r ? r.delivery : null, seconds: r?.seconds ?? seconds(file), library: r ? r.path : null };
+      references[j.emotion] = { file: `${j.emotion}.wav`, steering: r ? r.steering : null, delivery: r ? r.delivery : null, seconds: r?.seconds ?? seconds(file), library: r ? r.path : null, transcript: a.script || (r ? transcriptOf(r.path) : null) };
     }
     if (!existing && !Object.keys(references).length) continue; // nothing copied for this character yet
     const { kit, dropped } = mergeKit(existing, { version: 1, character: mine[0].character, slug, engine: "inworld", voice: mine[0].voice, model: mine[0].model, script: a.script || "default", references });

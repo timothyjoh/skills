@@ -2,31 +2,45 @@
 set -euo pipefail
 
 # tts-voice.sh
-# Local text-to-speech with zero-shot voice cloning, using the chatterbox-tts
-# pip package (ResembleAI Chatterbox) in a local venv. A "voice" is a reference WAV
+# Local text-to-speech with zero-shot voice cloning. Two engines: Fish Audio Drama 3
+# (through mlx-audio, Apple Silicon, reference voices only) and ResembleAI Chatterbox
+# (the chatterbox-tts pip package, any machine). A "voice" is a reference WAV
 # in the voice library ($VOICE_LIBRARY, cataloged by voice_library.py beside this
 # script): --voice NAME or SOURCE/NAME, with --emotion picking that voice's reference
 # for a mood. Flat NAME.wav files in $CHATTERBOX_VOICES_DIR still work. --voice default
 # uses the model's built-in voice.
-# Synthesis runs through chatterbox-run.py beside this script, which loads the
-# model once per call, so --batch renders many lines for one model load.
+# engines.py picks the engine per job and runs drama3-run.py; chatterbox-run.py renders the
+# rest once Drama 3 has ended. Each loads its model once per call, so --batch renders many
+# lines for one model load.
 
 usage() {
   cat <<'USAGE'
 Usage:
-  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [--auto|--cpu|--mps|--cuda] [-o <path>]
+  tts-voice.sh "text" [--voice NAME|SOURCE/NAME|default] [--emotion E] [--ref <wav>] [--format mp3|wav] [-o <path>]
+               [--engine auto|drama3|chatterbox] [--ref-text "words"] [--cue C] [--auto|--cpu|--mps|--cuda]
                [--exaggeration N] [--cfg N] [--temperature N] [--seed N] [--short auto|carrier|raw]
-  tts-voice.sh --batch <jobs.json> [--auto|--cpu|--mps|--cuda] [--force] [--short auto|carrier|raw]
+  tts-voice.sh --batch <jobs.json> [--engine auto|drama3|chatterbox] [--auto|--cpu|--mps|--cuda] [--force] [--short auto|carrier|raw]
+  tts-voice.sh --which-engine      (drama3, or chatterbox and why Drama 3 cannot run here)
   tts-voice.sh --list-voices
 
 Defaults:
   --voice default
   --emotion neutral    (which of the voice's references to clone from)
   --format mp3
-  --auto               (the GPU when this machine has one set up, else the CPU: --cuda where a
+  --engine auto        (Drama 3 for a reference voice when this Mac can run it, else Chatterbox,
+                        with the reason on stderr. A clip Drama 3 cannot render goes to
+                        Chatterbox. An engine named outright never falls back.
+                        TTS_VOICE_ENGINE=auto|drama3|chatterbox changes this default.)
+  --ref-text           (what the reference recording says, for Drama 3; found by itself for
+                        library voices and voice kits, else transcribed once)
+  --cue                (Drama 3 delivery cue such as "bitter", said over the reference as given; "" for
+                        none. By default --emotion decides: a cue on the neutral reference for angry,
+                        excited and whisper, the mood's own reference for the others)
+  --auto               (Chatterbox's device: the GPU when this machine has one set up, else the CPU: --cuda where a
                         CUDA venv exists, --mps on Apple Silicon, --cpu otherwise. A GPU that
                         cannot load the model or fails its first clip hands the run to the CPU.
                         CHATTERBOX_DEVICE=cpu|mps|cuda|auto changes this default.)
+  --exaggeration, --cfg, --temperature and --short are for Chatterbox; Drama 3 ignores them.
   --exaggeration 0.5   (0.25 to 2.0; higher adds energy and speeds delivery)
   --cfg 0.5            (lower it to 0.3 when exaggeration is 0.7 or more, to keep pacing natural)
   --temperature 0.8
@@ -37,10 +51,20 @@ Defaults:
 
 Batch:
   jobs.json is a JSON array or JSON Lines of {"text", "out", "ref", "exaggeration",
-  "cfg_weight", "temperature", "seed", "short"}; only text and out are required. Jobs whose
-  out already exists are skipped unless --force. Prints one JSON line per job.
+  "cfg_weight", "temperature", "seed", "short", "engine", "emotion", "cue", "ref_text",
+  "speaker"}; only text and out are required. Jobs whose out already exists are skipped unless
+  --force. Prints one JSON line per job, with the engine that rendered it.
 
 Environment:
+  TTS_VOICE_ENGINE       the engine when no --engine is given (default: auto)
+  DRAMA3_REPO            folder whose .venv has mlx-audio (default: ~/wrk/opc/fish-drama-3)
+  DRAMA3_PYTHON          Python with mlx-audio (default: $DRAMA3_REPO/.venv/bin/python)
+  DRAMA3_MODEL           Hugging Face name or folder of the model, already downloaded
+                         (default: mlx-community/fish-audio-drama-3-4bit)
+  DRAMA3_MIN_FREE_GB     free memory Drama 3 waits for before it loads (default: 30)
+  TTS_VOICE_WHISPER      whisper.cpp binary that transcribes references with no known script
+                         (default: ~/.cache/narrate/whisper/main)
+  TTS_VOICE_CACHE        where those transcripts are kept (default: ~/.cache/tts-voice)
   CHATTERBOX_REPO        checkout holding generate.py and a .venv with chatterbox-tts
                          (default: ~/wrk/opc/resemble-ai-chatterbox)
   CHATTERBOX_PYTHON      Python with chatterbox-tts (default: $CHATTERBOX_REPO/.venv/bin/python)
@@ -145,6 +169,31 @@ render() {
   fi
   return $status
 }
+
+# Render a jobs file with whichever engines its jobs need: Drama 3 first, in a process that has
+# ended before Chatterbox loads, then Chatterbox for the rest. Usage: render_all JOBS FLAGS...
+# where FLAGS are for chatterbox-run.py. With chatterbox asked for, engines.py is not used at all.
+ENGINE=""; DEVICE_NAMED=""; FORCE=()
+render_all() {
+  local jobs="$1" left="" status=0 bad=0; shift
+  if [[ "${ENGINE:-${TTS_VOICE_ENGINE:-auto}}" != "chatterbox" ]]; then
+    left="$(mktemp "${TMPDIR:-/tmp}/tts-voice-left-XXXXXX")"
+    "${PY[@]}" "$SCRIPT_DIR/engines.py" run --jobs "$jobs" --left "$left" ${ENGINE:+--engine "$ENGINE"} \
+      ${DEVICE_NAMED:+--device "$DEVICE_NAMED"} ${FORCE[@]+"${FORCE[@]}"} || status=$?
+    [[ $status -le 1 ]] || { rm -f "$left"; return $status; }
+    bad=$status; status=0; jobs="$left"
+  fi
+  if [[ -z "$left" || -s "$left" ]]; then
+    pick_device "$DEVICE"
+    need_venv
+    render --jobs "$jobs" "$@" ${FORCE[@]+"${FORCE[@]}"} || status=$?
+  fi
+  [[ -z "$left" ]] || rm -f "$left"
+  [[ $status -eq 0 ]] || return $status
+  return $bad
+}
+# Bad input (2) and a missing setup (3) keep their status; any other failure is 7.
+fail() { case "$1" in 2|3) exit "$1" ;; *) exit 7 ;; esac; }
 LIBRARY="${VOICE_LIBRARY:-$HOME/.config/voice-kit}"
 VOICES_DIR="${CHATTERBOX_VOICES_DIR:-$HOME/wrk/tts-voice-samples/_supercuts}"
 # python3 where it works; on Windows, where python3 is often only the Store
@@ -154,9 +203,14 @@ elif command -v py >/dev/null 2>&1; then PY=(py -3)
 else PY=(python); fi
 CATALOG=("${PY[@]}" "$SCRIPT_DIR/voice_library.py")
 
+check_engine() {
+  case "$ENGINE" in ""|auto|drama3|chatterbox) ;; *) echo "Unknown --engine: $ENGINE (auto|drama3|chatterbox)" >&2; exit 2 ;; esac
+}
+
 if [[ $# -lt 1 ]]; then usage; exit 1; fi
 case "${1:-}" in
   -h|--help) usage; exit 0 ;;
+  --which-engine) shift; "${PY[@]}" "$SCRIPT_DIR/engines.py" which "$@"; exit $? ;;
   --list-voices)
     echo "default"
     VOICE_LIBRARY="$LIBRARY" "${CATALOG[@]}" list "${@:2}"
@@ -172,45 +226,48 @@ case "${1:-}" in
   --batch)
     [[ $# -ge 2 ]] || { usage; exit 2; }
     JOBS="$2"; shift 2
-    BDEVICE="${CHATTERBOX_DEVICE:-auto}"; FORCE=(); BSHORT="auto"
+    DEVICE="${CHATTERBOX_DEVICE:-auto}"; BSHORT="auto"
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --short) BSHORT="$2"; shift 2 ;;
-        --auto|--cpu|--mps|--cuda) BDEVICE="${1#--}"; shift ;;
+        --engine) ENGINE="$2"; shift 2 ;;
+        --auto|--cpu|--mps|--cuda) DEVICE="${1#--}"; DEVICE_NAMED="$DEVICE"; shift ;;
         --force) FORCE=(--force); shift ;;
         *) echo "Unknown arg for --batch: $1" >&2; exit 2 ;;
       esac
     done
     [[ "$JOBS" == "-" || -f "$JOBS" ]] || { echo "Jobs file not found: $JOBS" >&2; exit 6; }
-    pick_device "$BDEVICE"
-    need_venv
-    render --jobs "$JOBS" --short "$BSHORT" ${FORCE[@]+"${FORCE[@]}"} || exit 7
+    check_engine
+    render_all "$JOBS" --short "$BSHORT" || fail $?
     exit 0 ;;
 esac
 
 TEXT="$1"; shift
 VOICE="default"; EMOTION=""; REF=""; FORMAT="mp3"; DEVICE="${CHATTERBOX_DEVICE:-auto}"; OUTPUT=""
 EXAG="0.5"; CFG="0.5"; TEMPERATURE="0.8"; SEED=""; SHORT="auto"
+REF_TEXT=""; CUE=""; CUE_SET=""; TUNED=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --voice) VOICE="$2"; shift 2 ;;
     --emotion) EMOTION="$2"; shift 2 ;;
     --ref) REF="$2"; shift 2 ;;
     --format) FORMAT="$2"; shift 2 ;;
-    --auto|--cpu|--mps|--cuda) DEVICE="${1#--}"; shift ;;
+    --engine) ENGINE="$2"; shift 2 ;;
+    --ref-text) REF_TEXT="$2"; shift 2 ;;
+    --cue) CUE="$2"; CUE_SET=1; shift 2 ;;
+    --auto|--cpu|--mps|--cuda) DEVICE="${1#--}"; DEVICE_NAMED="$DEVICE"; shift ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
-    --exaggeration) EXAG="$2"; shift 2 ;;
-    --cfg) CFG="$2"; shift 2 ;;
-    --temperature) TEMPERATURE="$2"; shift 2 ;;
+    --exaggeration) EXAG="$2"; TUNED="$TUNED --exaggeration"; shift 2 ;;
+    --cfg) CFG="$2"; TUNED="$TUNED --cfg"; shift 2 ;;
+    --temperature) TEMPERATURE="$2"; TUNED="$TUNED --temperature"; shift 2 ;;
     --seed) SEED="$2"; shift 2 ;;
-    --short) SHORT="$2"; shift 2 ;;
+    --short) SHORT="$2"; TUNED="$TUNED --short"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2 ;;
   esac
 done
 
-pick_device "$DEVICE"
-need_venv
+check_engine
 
 # Resolve --voice to a reference WAV unless --ref was given explicitly: a plain NAME with
 # no --emotion checks the flat voices folder first, then the library catalog decides.
@@ -244,17 +301,25 @@ OUT="${OUTPUT:-/tmp/tts-voice-${VOICE}-${TS}.${FORMAT}}"
 RENDER="$OUT"
 [[ "$OUT" == *."$FORMAT" ]] || RENDER="$(mktemp "${TMPDIR:-/tmp}/tts-voice-out-XXXXXX").$FORMAT"
 JOB="$(mktemp "${TMPDIR:-/tmp}/tts-voice-job-XXXXXX")"
-TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMPERATURE="$TEMPERATURE" SEED="$SEED" SHORT="$SHORT" "$VENV_PY" -I -c '
+TEXT="$TEXT" OUT="$RENDER" REF="$REF" EXAG="$EXAG" CFG="$CFG" TEMPERATURE="$TEMPERATURE" SEED="$SEED" SHORT="$SHORT" \
+  REF_TEXT="$REF_TEXT" CUE="$CUE" CUE_SET="$CUE_SET" EMOTION="$EMOTION" "${PY[@]}" -I -c '
 import json, os
 e = os.environ
 job = {"text": e["TEXT"], "out": e["OUT"], "exaggeration": float(e["EXAG"]),
        "cfg_weight": float(e["CFG"]), "temperature": float(e["TEMPERATURE"]), "short": e["SHORT"]}
 if e["REF"]: job["ref"] = e["REF"]
 if e["SEED"]: job["seed"] = int(e["SEED"])
+if e["REF_TEXT"]: job["ref_text"] = e["REF_TEXT"]
+if e["CUE_SET"]: job["cue"] = e["CUE"]
+if e["EMOTION"]: job["emotion"] = e["EMOTION"]
 print(json.dumps(job))' >"$JOB"
 status=0
-render --jobs "$JOB" --force >/dev/null || status=$?
+FORCE=(--force)
+RESULT="$(render_all "$JOB")" || status=$?
 rm -f "$JOB"
-[[ $status -eq 0 ]] || exit 7
+[[ $status -eq 0 ]] || fail $status
 [[ "$RENDER" == "$OUT" ]] || mv "$RENDER" "$OUT"
+if [[ -n "$TUNED" && "$RESULT" == *'"engine": "drama3"'* ]]; then
+  echo "note: Drama 3 rendered this and has no use for$TUNED; --engine chatterbox applies them" >&2
+fi
 echo "$OUT"

@@ -106,6 +106,19 @@ class VoiceLibrary(unittest.TestCase):
             vl.cmd_add(args)
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_a_recording_never_gets_another_ones_words(self):
+        src = os.path.join(self.root, "..", os.path.basename(self.root) + "-s.wav")
+        silent_wav(src)
+        self.addCleanup(os.remove, src)
+        for emotion, script in (("neutral", "One."), ("sad", "One."), ("angry", "Two."), ("warm", None)):
+            vl.main(["add", src, "--source", "recorded", "--voice", "Bea", "--emotion", emotion, "--origin", "test"]
+                    + (["--script", script] if script else []))
+        c = vl.read_card(os.path.join(self.root, "recorded", "Bea"))
+        self.assertEqual(c["script"], "One.")
+        self.assertNotIn("script", c["references"]["sad"])
+        self.assertEqual((c["references"]["angry"]["script"], c["references"]["warm"]["script"]), ("Two.", None))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_add_in_another_language_goes_to_its_subfolder(self):
         src = os.path.join(self.root, "..", os.path.basename(self.root) + "-ja.wav")
         silent_wav(src, 10.0)

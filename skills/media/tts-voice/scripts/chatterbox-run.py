@@ -13,8 +13,8 @@ Only text and out are required. An out ending in .mp3 is converted with ffmpeg. 
 already exists is skipped unless --force, so an interrupted batch resumes where it stopped.
 A line of four words or fewer is said at the end of a carrier sentence and cut out (see
 short_lines.py); a job's "short" (auto, carrier or raw) or --short overrides that.
-Prints one JSON line per job: out, status (done, skipped or error), audio seconds, render seconds,
-and "carrier": true when the line was cut from a carrier render.
+Prints one JSON line per job: out, status (done, skipped or error), engine, audio seconds, render
+seconds, and "carrier": true when the line was cut from a carrier render.
 """
 import argparse
 import json
@@ -25,32 +25,9 @@ import tempfile
 import time
 
 import short_lines
+from jobs_file import check, read_jobs
 
 DEFAULTS = {"exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8}
-
-
-def read_jobs(path):
-    raw = sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
-    raw = raw.strip()
-    if raw.startswith("["):
-        return json.loads(raw)
-    return [json.loads(line) for line in raw.splitlines() if line.strip()]
-
-
-def check(job, i):
-    for key in ("text", "out"):
-        if not str(job.get(key) or "").strip():
-            return f"job {i}: {key} is required"
-    if not job["out"].endswith((".wav", ".mp3")):
-        return f"job {i}: out must end in .wav or .mp3"
-    if job.get("ref") and not os.path.isfile(job["ref"]):
-        return f"job {i}: ref not found: {job['ref']}"
-    if not 0.25 <= float(job.get("exaggeration", 0.5)) <= 2.0:
-        return f"job {i}: exaggeration must be 0.25 to 2.0"
-    if job.get("short", "auto") not in ("auto", "carrier", "raw"):
-        return f"job {i}: short must be auto, carrier or raw"
-    return None
-
 
 CARRIER_TRIES = 3
 DEVICE_FAILED = 3  # exit status: the device could not render, and nothing was reported
@@ -187,7 +164,7 @@ def main():
                 part = j["out"][:-4] + ".part.wav"
                 save_wav(part, wav, model.sr)
                 os.replace(part, j["out"])
-            done = {"out": j["out"], "status": "done", "audio_s": round(wav.shape[-1] / model.sr, 2),
+            done = {"out": j["out"], "status": "done", "engine": "chatterbox", "audio_s": round(wav.shape[-1] / model.sr, 2),
                     "render_s": round(time.time() - started, 1)}
             if carried:
                 done["carrier"] = True
@@ -200,7 +177,7 @@ def main():
                 give_up_device(device, f"first job failed, {type(e).__name__}: {e}")
             can_fall_back = False
             failed += 1
-            say({"out": j["out"], "status": "error", "error": f"{type(e).__name__}: {e}"})
+            say({"out": j["out"], "status": "error", "engine": "chatterbox", "error": f"{type(e).__name__}: {e}"})
     if failed:
         sys.exit(1)
 

@@ -44,11 +44,13 @@ class Plan(unittest.TestCase):
         self.assertEqual([j["ref"] for j in jobs], ["/lib/Luna/sad.wav", "/lib/Luna/neutral.wav"])
         self.assertEqual([j["out"] for j in jobs], ["/work/clip-0001.mp3", "/work/clip-0002.mp3"])
         self.assertIn("[RITA:sad → inworld/Luna]", notes[0])
+        self.assertEqual([(j["speaker"], j["emotion"]) for j in jobs], [("RITA", "sad"), ("RITA", "neutral")])
 
     def test_a_missing_mood_falls_back_to_neutral_and_says_so(self):
         jobs, notes = plan([("RITA", "proud", "Then we go.")], {"RITA": "inworld/Luna"})
         self.assertEqual(jobs[0]["ref"], "/lib/Luna/neutral.wav")
         self.assertIn("has no proud reference; using neutral", notes[0])
+        self.assertEqual(jobs[0]["emotion"], "proud")  # Drama 3 can still say it from a cue
 
     def test_an_uncast_character_gets_the_narrator_then_the_default_voice(self):
         jobs, _ = plan([("BOB", "", "Hi.")], {"NARRATOR": "inworld/Luna"})

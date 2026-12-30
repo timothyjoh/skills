@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -171,6 +172,15 @@ class Extraction(unittest.TestCase):
         parts = narrate.chunks(text.strip(), limit=200)
         self.assertTrue(all(len(p) <= 200 for p in parts))
         self.assertTrue(parts[0].endswith("then,"))
+
+    def test_clips_always_come_from_chatterbox(self):
+        # People narrate work documents, which Drama 3's licence may not cover.
+        tts = self.dir / "tts-voice.sh"
+        tts.write_text(f'printf "%s\\n" "$@" > "{self.dir}/args"\n')
+        with mock.patch.multiple(narrate, TTS=tts, CACHE=self.dir), mock.patch.dict("os.environ", TTS_VOICE_ENGINE="drama3"):
+            self.assertEqual(narrate.run_batch([{"text": "Hi.", "out": "/x.wav", "ref": "/r.wav"}], "auto"), [])
+        args = (self.dir / "args").read_text().split("\n")
+        self.assertEqual(args[args.index("--engine") + 1], "chatterbox")
 
     def test_parse_voice(self):
         self.assertEqual(narrate.parse_voice("inworld/Rosalind"), ("inworld/Rosalind", "neutral"))

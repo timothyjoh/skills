@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The voice library: Chatterbox reference WAVs from any source, cataloged in one place.
+"""The voice library: reference WAVs to clone, from any source, cataloged in one place.
 
 Layout (root: $VOICE_LIBRARY, default ~/.config/voice-kit):
   <source>/<voice>/<emotion>.wav     mono 24 kHz, about 10 s
@@ -234,7 +234,7 @@ def cmd_add(args):
     os.replace(part, out)
     card = read_card(folder)
     card.update({"version": 1, "source": args.source, "voice": args.voice})
-    for key in ("language", "gender", "age", "accent", "description", "origin", "license", "script"):
+    for key in ("language", "gender", "age", "accent", "description", "origin", "license"):
         val = getattr(args, key)
         if val:
             card[key] = val
@@ -244,10 +244,16 @@ def cmd_add(args):
     refs = card.setdefault("references", {})
     refs[args.emotion] = {"file": f"{args.emotion}.wav", "seconds": seconds,
                           "made": datetime.date.today().isoformat(), "from": os.path.basename(args.wav)}
+    # Drama 3 clones from a recording and its exact words. The card's script speaks for every
+    # reference, so one that reads something else, or nobody said what, keeps its own entry.
+    if args.script and (card.get("script") == args.script or not set(refs) - {args.emotion}):
+        card["script"] = args.script
+    elif args.script or card.get("script"):
+        refs[args.emotion]["script"] = args.script
     write_card(folder, card)
     print(out)
     if seconds is not None and seconds < 5:
-        print(f"warning: {seconds}s; Chatterbox clones better from 8 to 12 s of clean speech", file=sys.stderr)
+        print(f"warning: {seconds}s; clones come out better from 8 to 12 s of clean speech", file=sys.stderr)
     if not card.get("origin"):
         print("note: no --origin given; say where the voice came from and whether it may be cloned", file=sys.stderr)
 
@@ -337,7 +343,7 @@ def page_html(voices, root):
     return (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Voice library</title>'
             f'<style>{PAGE_CSS}</style></head><body>\n<h1>Voice library</h1>\n'
             f'<p>{len(voices)} voice rows, {n} reference recordings in <code>{esc(root)}</code>. Each recording reads '
-            f'the same neutral script in one mood; Chatterbox copies that mood into every line it clones. Rows marked '
+            f'the same neutral script in one mood; that mood carries into every line cloned from it. Rows marked '
             f'<span class="lang">ja</span> and the like read the script in that language. Listen for whether each mood '
             f'came through; remake a weak take with its maker (<code>inworld-tts.sh --reference VOICE --emotion MOOD '
             f'--force</code> for Inworld voices).</p>\n'
@@ -359,8 +365,8 @@ def cmd_page(args):
     print(f"{len(rows)} rows, {sum(len(v['references']) for v in rows)} references", file=sys.stderr)
 
 
-def main():
-    p = argparse.ArgumentParser(prog="voice_library", description="List, resolve and import Chatterbox reference voices.")
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="voice_library", description="List, resolve and import reference voices.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     ls = sub.add_parser("list", help="list voices, filtered")
@@ -398,7 +404,7 @@ def main():
     pg.add_argument("--out", help="where to write it (default <library>/voices.html; audio paths are relative to its folder)")
     pg.set_defaults(fn=cmd_page)
 
-    args = p.parse_args()
+    args = p.parse_args(argv)
     args.fn(args)
 
 

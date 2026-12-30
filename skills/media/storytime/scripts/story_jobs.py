@@ -2,7 +2,7 @@
 
     python3 story_jobs.py SCRIPT CAST WORKDIR --catalog /path/to/voice_library.py
 
-Writes WORKDIR/jobs.jsonl for `tts-voice.sh --batch` (text, out and, for a cloned voice, ref) and
+Writes WORKDIR/jobs.jsonl for `tts-voice.sh --batch` (text, out and, for a cloned voice, ref, speaker and emotion) and
 WORKDIR/plan.txt, one line per clip in story order with the fields CLIP, REF and TEXT split by
 the unit separator (0x1f), which storytime.sh reads to stitch the clips and to render alone
 any clip the batch did not make. REF is empty for the default voice. Prints one progress line
@@ -68,6 +68,7 @@ def plan(lines, cast, workdir, library=None, voices=None, flat_dir=None, note=la
         ref = ""
         if voice.endswith(".wav") or voice == "default":
             # A reference file or the built-in voice: neither has moods.
+            mood = ""
             if emotion:
                 note(f"  note: {who} is cast as {voice}, which has no moods; ignoring :{emotion}")
                 emotion = ""
@@ -76,6 +77,7 @@ def plan(lines, cast, workdir, library=None, voices=None, flat_dir=None, note=la
                 if not os.path.isfile(ref):
                     raise ValueError(f"line {n} ({who}): reference not found: {ref}")
         else:
+            mood = emotion
             if emotion:
                 ref, _ = library_ref(library, voices, voice, emotion)
                 if not ref:
@@ -92,6 +94,9 @@ def plan(lines, cast, workdir, library=None, voices=None, flat_dir=None, note=la
         job = {"text": said, "out": f"{workdir}/clip-{n:04d}.mp3"}
         if ref:
             job["ref"] = ref.replace("\\", "/")
+            # For Drama 3: who speaks, so a character stays on one engine, and the line's mood.
+            job["speaker"] = who
+            job["emotion"] = mood or "neutral"
         jobs.append(job)
     return jobs
 

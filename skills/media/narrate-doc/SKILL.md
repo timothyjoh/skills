@@ -11,7 +11,7 @@ metadata:
 
 One command turns a document into a page that reads itself aloud. The page is the document itself, with the paragraph being read highlighted. The audio is one MP3 per section. Each comment in the document sits under the text it refers to and is read in a separate voice. The listener can pause at any point, write a comment of their own, and export their comments as Markdown. The page opens from `file://`.
 
-Speech works the way `storytime` voices a story: each voice is a reference recording in the shared voice library (`~/.config/voice-kit`, `<source>/<voice>/<emotion>.wav`), and Chatterbox clones every clip locally from the reference for that voice and mood. Rendering is free and offline. A voice or mood the library lacks is made once at Inworld by the `voice-kit` skill and reused by every later document and story.
+Speech works the way `storytime` voices a story: each voice is a reference recording in the shared voice library (`~/.config/voice-kit`, `<source>/<voice>/<emotion>.wav`), and Chatterbox clones every clip locally from the reference for that voice and mood. Rendering is free and offline. It always uses `tts-voice`'s Chatterbox engine (MIT), whatever `TTS_VOICE_ENGINE` says, because Drama 3's licence does not cover work at larger organisations. A voice or mood the library lacks is made once at Inworld by the `voice-kit` skill and reused by every later document and story.
 
 ## Contents
 

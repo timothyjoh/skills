@@ -1,3 +1,14 @@
+# Drama 3 in tts-voice (2026-12-30)
+
+Tim: use Drama 3 in place of Chatterbox for voice-kit voices, with Chatterbox as the fallback. Environment at `~/wrk/opc/fish-drama-3`.
+
+- [x] Engine choice, fallback, transcripts, 24 kHz output; storytime keeps old clips and one engine per character
+- [x] narrate-doc and browser-tour stay on Chatterbox (licence)
+- [x] Short lines: 12 lines, 2 voices, 3 deliveries, 3 takes, heard right 216 of 216 (large-v3-turbo) and 214 (base.en); no carrier needed
+- [x] Mood: reference alone, neutral plus cue, reference plus cue, 4 voices; angry, excited and whisper get the neutral reference and a cue, the rest their own reference
+- [x] Live story with Drama 3 (8 of 8 clips) and a forced fallback (8 of 8 Chatterbox), every line heard as written
+- [ ] Tim listens: moods, and whether each character sounds like one person (`~/wrk/drama3-voice-test/listen.html`)
+
 # Flat type in 3D space (2026-12-29)
 
 Tim on the extruded 3D type films: ok, but low contrast, some angles too steep to read; he wants flat 2D letters that move in 3D space. Test film in `~/wrk/flat-type-3d`, never in this repo.

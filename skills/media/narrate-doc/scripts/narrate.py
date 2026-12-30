@@ -459,7 +459,8 @@ def run_batch(jobs, device):
     by_out = {j["out"]: j for j in jobs}
     failed, done = [], 0
     try:
-        proc = subprocess.Popen(["bash", str(TTS), "--batch", path, f"--{device}"], stdout=subprocess.PIPE, text=True)
+        # Always Chatterbox (MIT): people narrate work documents, which Drama 3's licence may not cover.
+        proc = subprocess.Popen(["bash", str(TTS), "--batch", path, f"--{device}", "--engine", "chatterbox"], stdout=subprocess.PIPE, text=True)
         for line in proc.stdout:
             try:
                 r = json.loads(line)
