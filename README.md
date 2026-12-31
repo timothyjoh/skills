@@ -106,6 +106,7 @@ Brand systems and the pages built on them. Based on Ben AI's video [Claude Desig
 **Model-invoked**
 
 - **[fast-talk-deck](./skills/design/fast-talk-deck/SKILL.md)**: Build a fast-talk deck (one idea per slide, Dick Hardt pace) as one reveal.js HTML file from a one-line-per-slide script, or apply its look (black, white and paper, one red accent, heavy Noto Sans, Caveat notes) to another page or slide file. Docs: [fast-talk-deck](./docs/design/fast-talk-deck.md).
+- **[unslop-anything](./skills/design/unslop-anything/SKILL.md)**: Review the screens of an app or website you already have, first for what slows people down and then for what looks AI-made, with a score, problems by file and line, and fixes when asked. Its code detector reads web, SwiftUI, Compose, React Native and Flutter projects, not Godot or Unity. Vendored (MIT) from [Erkam Yaman](https://github.com/erkamyaman/unslop-anything). Docs: [unslop-anything](./docs/design/unslop-anything.md).
 
 ### Media
 

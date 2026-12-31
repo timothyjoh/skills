@@ -476,3 +476,12 @@ Tim approved it after the study of five documentary channels (`~/wrk/documentary
 - [ ] Tim: watch both openings and pick which goes on
 - [ ] explainer-video, from these two: a camera that pans over printed lines, crates or barrels fails the flash check; cut or slow the pan. The scene kit has no steam whistle, sea, fire or pencil sounds (added in `~/wrk/documentary-films/shared/synth-film.mjs`)
 - [ ] viral-storytelling, from the test: what to do when readers already know a famous story, when they prefer a story outside the named subject, and how moods work in an event of twenty minutes
+
+# unslop-anything skill (2026-12-31)
+
+Tim saw it in a YouTube Short and asked for it here, then for a scan of the whimlabs projects.
+
+- [x] Vendor v4.1.0 with ORIGIN.md, LICENSE, docs page, READMEs, plugin.json, changeset; linked on this Mac
+- [x] Scan whimlabs (20 projects, read-only); report kept on this Mac in `~/wrk/reviews/`
+- [ ] Tim: which whimlabs findings to fix
+- [ ] Run a full `review` once on a running app (only the detector and a code read have been tried)

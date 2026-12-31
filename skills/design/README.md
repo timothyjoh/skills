@@ -14,3 +14,4 @@ Reachable only when you type them; they orchestrate.
 The agent reaches for these when the request fits.
 
 - **[fast-talk-deck](./fast-talk-deck/SKILL.md)**: Build a fast-talk deck as one reveal.js HTML file from a one-line-per-slide script, or apply its black, white and red look to another artifact.
+- **[unslop-anything](./unslop-anything/SKILL.md)**: Review the screens of an existing app or website for what slows people down and what looks AI-made, and fix them when asked. By Erkam Yaman, vendored.
