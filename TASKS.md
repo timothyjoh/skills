@@ -471,4 +471,7 @@ Tim approved it after the study of five documentary channels (`~/wrk/documentary
 - [x] Raw research data deleted
 - [ ] Run the final version once from start to end (the claim check was added after the last full run)
 - [ ] Produce one chapter with explainer-video, as a trial for films of 8 minutes or more
+- [x] The first three minutes of both test scripts as films (Tim asked for these first): `~/wrk/documentary-films/out`, Halifax 3:24 and traffic 3:00
+- [ ] Tim: watch both openings and pick which goes on
+- [ ] explainer-video, from these two: a camera that pans over printed lines, crates or barrels fails the flash check; cut or slow the pan. The scene kit has no steam whistle, sea, fire or pencil sounds (added in `~/wrk/documentary-films/shared/synth-film.mjs`)
 - [ ] viral-storytelling, from the test: what to do when readers already know a famous story, when they prefer a story outside the named subject, and how moods work in an event of twenty minutes
