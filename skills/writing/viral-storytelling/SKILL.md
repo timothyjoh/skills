@@ -32,7 +32,7 @@ Work out from the request, and ask only for what you cannot reasonably assume:
 | Voice | a narrator for true stories, characters who speak for invented ones; none when the pictures can do it alone |
 | Folder | the user's project folder, else `<topic-slug>-story` under their projects folder |
 
-For a true story, research now. Collect more than you will use, and look for people, objects, sums of money, exact times, mistakes and things said aloud. Keep each fact with its source.
+For a true story, research now. Collect more than you will use, and look for people, objects, sums of money, exact times, mistakes and things said aloud. Keep each fact with its source, and mark the ones that made you doubt they were true. If they hold up, a story is often standing behind one.
 
 ## 2. Find the story in the topic
 
@@ -42,8 +42,9 @@ A topic is not a story. Write at least five candidates, from different people or
 
 The "someone" is a person wherever there is one: a name, or a role we can see on screen. An animal or an object works too if we can watch it want something. "The company wants to save money" is not a want anybody feels; find who in the company had something to lose.
 
-Include the version that everybody tells, because it is often famous for being good. Then look for the side of it they leave out: another person in it, what happened just before or after, the detail that makes it stranger. For each candidate, add two lines:
+Include the version that everybody tells, because it is often famous for being good. Then look for the side of it they leave out: another person in it, what happened just before or after, the detail that makes it stranger. For each candidate, add three lines:
 
+- **At stake:** what they lose if it fails, and by when. A true story may have no deadline; do not make one up.
 - **Feeling:** the one feeling it should leave. Awe, laughter, anger, worry and surprise move people to share. Quiet sadness does so less, so give a sad story something else as well.
 - **Retold:** what one viewer would say to a friend, in one sentence of ordinary speech. If you cannot write it, or it needs a second sentence, drop the candidate.
 
@@ -51,7 +52,7 @@ The topic has to be in the story: it changes what happens, or it is the thing th
 
 Test the choice before you write anything. Give the candidate sentences, in mixed order and without your opinion, to one fresh reader (a subagent that has seen nothing else), and ask which one they would stop for, which they would tell a friend, in which they care about somebody, and which they have heard before. Without subagents, answer for yourself. Then pick, and say why in one line. Choose in this order:
 
-1. We care what happens to somebody.
+1. We care what happens to somebody we could point at. A crowd or a nation does not count.
 2. The change at the end is surprising, and still follows from what they did.
 3. It has not been told this way before.
 
@@ -63,9 +64,24 @@ A strong story that some people know beats a new one with nobody in it. Keep the
 2. **The turn.** The moment after which things cannot go back. Know which beat it is.
 3. **The opening.** Write three, each of a different kind (the reference has eight). An opening is a first picture, a first line and the question they leave. The picture and the line must not say the same thing. Something is already happening in the first second. Pick one and say why.
 
-Check the pair: after the opening, a stranger can say what they are waiting to find out, and the last beat gives it to them.
+Check the pair: after the opening, a stranger can say what they are waiting to find out, and the last beat gives it to them. If a first question is answered early, a bigger one has already taken its place.
+
+Then settle two things around the opening:
+
+- **The next beat makes it believable.** It shows something real that backs the claim: the object, the date, the place, the face. It does not explain.
+- **Words on screen, only if they help.** Many people see the first second without sound. One or two short lines may name the subject. They do not give away the answer or repeat the voice.
 
 ## 4. Write and direct the beats together
+
+First list the two to four reveals: the moments when the viewer learns something that changes the story. For each, write what the viewer would guess just before it, and what they must already have seen or heard for it to make sense. Put those things in earlier rows.
+
+| The reveal, beside the guess | What happens |
+|---|---|
+| Different, and at once clear why | They stay |
+| About what they guessed | It fades. Change the reveal, or move the guess: show the usual version first |
+| Different, but they have to work out why | They leave. Something was missing earlier |
+
+One exception: a disaster the viewer sees coming, and the character does not. Then the guess is the pleasure, and only how or when it happens has to surprise. Mark that reveal `dread` in the list.
 
 Fill this table one row at a time, all columns, before you go to the next row. Five to nine rows for a short.
 
@@ -76,23 +92,26 @@ Fill this table one row at a time, all columns, before you go to the next row. F
 | **Hear** | The exact words, with who speaks and how. "Nothing" is a choice |
 | **See** | One subject, one action, where the camera is and how it moves |
 | **Sound** | The one sound or silence that matters |
-| **Still open** | What the viewer is waiting for as this beat ends |
+| **Still open** | What the viewer is waiting for as this beat ends, and what they would guess |
 
 - **If a link is only `and then`, the beat is a list item.** Make it cause something, or cut it.
 - **Divide the work.** For each row ask what the picture already says, and take those words out. Ask what the words alone cannot carry, and give that to the picture. Let the two disagree when that is the joke or the threat.
-- **Raise it.** Each problem costs more than the last, or is stranger, or is closer to the person.
+- **Raise it.** Each problem costs more than the last, or is stranger, or is closer to the person. Show what failing looks like before the attempt.
+- **Nearly.** Just before the biggest reveal, let the answer seem to arrive, then take it away, once. Only when it happened, or the story is invented.
 - **`Still open` is empty only in the last row.** Close one question as you open the next.
 - **Vary the pace.** Put a short beat beside a long one, and leave room before the turn. A picture that needs reading gets time with no words over it.
-- **Count.** Narration runs at about 2.5 words a second. If the words fill the time, there is no space to direct: cut words first.
+- **Count.** Narration runs at about 2.5 words a second. If the words fill the time, there is no space to direct: cut words first. If the table runs over the length in the brief, cut a row, not the pauses.
 
-Write lines for the ear: said once, understood once. One idea in a sentence, the surprising word near its end, names and numbers only when they matter. Mix long and short sentences. If you can hear it read, by a person or a voice skill, fix every place that stumbles.
+A film over about 90 seconds needs a rest after its first peak, then a second one that is higher.
+
+Write lines for the ear, as if you were telling one friend: said once, understood once. One idea in a sentence, the surprising word near its end, names and numbers only when they matter. Mix long and short sentences. If you can hear it read, by a person or a voice skill, fix every place that stumbles.
 
 ## 5. Test it cold
 
 The test finds confusion and boredom. It cannot tell you that people will share the film. Use two fresh readers (subagents, one each), give them only the text below and tell them to open no files. Without subagents, do it yourself after the rest is finished, and say so.
 
-1. **The film:** `Hear`, `See` and `Sound`, row by row in order, without your notes on the story. Ask what it was about, who they cared about, the first row where they would swipe away and why, and what they would tell a friend in one sentence.
-2. **Sound off:** `See` only, with any words on screen. Ask what happens, who wants what, and how it ends. For a narrated film they need the outline, not every fact.
+1. **The film:** `Hear`, `See` and `Sound`, row by row in order, without your notes on the story. Ask them to write, after each row, what just happened and what they expect next; they can see the rows below, so trust a wrong guess more than a right one. Then ask whether they knew the story already, what it was about, who they cared about, the first row where they would swipe away and why, and what they would tell a friend in one sentence.
+2. **Sound off:** `See` only, with any words on screen. When characters speak, include their lines as captions. Ask what happens, who wants what, and how it ends. For a narrated film they need the outline, not every fact.
 
 Compare the first reader's sentence with yours from step 2: the same person, the same turn, the same ending. Then find the cause, not the line:
 
@@ -102,6 +121,7 @@ Compare the first reader's sentence with yours from step 2: the same person, the
 | Shrugged at the end, was confused by it, or felt that it had ended already | Step 3, the last beat. Often the cure is to stop one beat earlier |
 | Retold the story without its turn | Step 4. The turn is not visible: show what changes, and leave room before it |
 | Would swipe in the first two rows | Step 3, the opening |
+| Guessed a reveal that is not marked `dread`, or could not say what had just happened | Step 4, the table of reveals |
 | Would swipe in the middle, or misread something | Step 4. Cut the row, or show what was missed |
 
 Readers report what they felt. They do not write the film: do not take their rewrites, and do not explain a thing in words because one reader missed it when the picture can show it. Keep a line that is odd and works.

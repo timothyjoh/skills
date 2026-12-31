@@ -449,5 +449,8 @@ Tim: writing and directing belong together and control the film; audio and video
 - [x] Test: bubble wrap, museum guard and shopping cart, beside versions made without the skill; first version lost on bubble wrap, rules changed, retested
 - [x] Routing check in fresh sessions: 6 of 6 when descriptions are visible; 5 of 8 in the normal setup, which shows 138 skills by name only
 - [ ] Tim: raise `skillListingBudgetFraction` or turn unused skills to name-only
-- [ ] Tim: judge the test stories in `~/wrk/viral-story-tests`
+- [x] Tim judged the test stories: "much better than the default" (2026-12-31)
+- [x] Kallaway research (Tim's suggestion): 16 videos read, quotes checked, story techniques added, sales advice left out
+- [ ] Tim: old and new version side by side in `~/wrk/viral-story-tests/round-2` (paperclip, dragon's dentist)
+- [ ] Sister skill for explaining: his seven outlines, four checks for a first line and guess-before-reveal are the starting material (`_Z11mjFh2zY`)
 - [ ] Tim: decide on a sister skill for writing and directing factual explainers, and whether explainer-video later becomes production only
