@@ -42,6 +42,8 @@ Except spot colour, dusk poster, newsroom chart, ink and toon, painted, tabletop
 
 A dark travel poster that moves: flat colours, no outlines, a huge ringed sun, something enormous in shadow and one small person in a yellow coat. The palette flips from orange to teal on the turn of the story. It comes with a jointed person whose feet stay where they are put, so walking, climbing stairs and rowing look right, and with a finished 13.7-second film, The Old Light, to learn from. It draws in three.js on any machine that runs HyperFrames.
 
+For the engine that the look comes from, use [rendom](./rendom.md) on a Windows machine.
+
 ## Kinetic type in 3D
 
 There are two kinds. Ask for kinetic typography and you get flat type in 3D space: letters as flat as on a poster, in three colours of strong contrast. Words swing in like doors, the camera turns a corner to the next wall of text, a drum rolls from step to step, and the words you are reading always face you. A minute of film renders in about 20 seconds with three.js.

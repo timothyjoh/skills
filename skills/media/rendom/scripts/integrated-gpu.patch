@@ -1,0 +1,35 @@
+diff --git a/crates/rendom-gpu/src/device.rs b/crates/rendom-gpu/src/device.rs
+index f1541123..f2b105a0 100644
+--- a/crates/rendom-gpu/src/device.rs
++++ b/crates/rendom-gpu/src/device.rs
+@@ -366,12 +366,15 @@ impl Core {
+             let cards = instance
+                 .enumerate_physical_devices()
+                 .map_err(|r| bad("list the graphics cards", r))?;
+-            let gpu = cards
+-                .into_iter()
+-                .find(|g| {
+-                    instance.get_physical_device_properties(*g).device_type
+-                        == vk::PhysicalDeviceType::DISCRETE_GPU
+-                })
++            // a discrete card first; an integrated one (an APU) only where there is none
++            let of_kind = |kind| {
++                cards
++                    .iter()
++                    .copied()
++                    .find(|g| instance.get_physical_device_properties(*g).device_type == kind)
++            };
++            let gpu = of_kind(vk::PhysicalDeviceType::DISCRETE_GPU)
++                .or_else(|| of_kind(vk::PhysicalDeviceType::INTEGRATED_GPU))
+                 .ok_or_else(|| {
+                     bad(
+                         "find a graphics card",
+@@ -442,6 +445,8 @@ impl Core {
+             let mut f13 = vk::PhysicalDeviceVulkan13Features::default()
+                 .synchronization2(true)
+                 .maintenance4(true)
++                // Slang writes `discard` as DemoteToHelperInvocation
++                .shader_demote_to_helper_invocation(true)
+                 .dynamic_rendering(true);
+             let mut fa = vk::PhysicalDeviceAccelerationStructureFeaturesKHR::default()
+                 .acceleration_structure(true);

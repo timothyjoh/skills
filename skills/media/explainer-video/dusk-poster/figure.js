@@ -30,7 +30,7 @@ export function person({ coat, dark, skirt = coat }) {
   { const m = (geo, mat) => { const o = new THREE.Mesh(geo, mat); o.castShadow = true; o.frustumCulled = false; head.add(o); };
     m(new THREE.SphereGeometry(0.105, 20, 16).scale(0.92, 1.12, 1).translate(0, 0.11, 0.01), dark);
     m(lathe([[0, 0.12], [0.10, 0.12], [0.228, 0.062], [0.235, 0.075], [0.128, 0.145], [0.118, 0.2], [0.075, 0.275], [0, 0.29]]).scale(0.95, 1, 1.12).translate(0, 0, -0.025), coat); }
-  const legs = [0, 1].map(() => [bone(SIZE.thigh, 0.098, 0.076, dark), bone(SIZE.shin, 0.076, 0.050, dark)]);
+  const legs = [0, 1].map(() => [bone(SIZE.thigh, 0.076, 0.072, dark), bone(SIZE.shin, 0.072, 0.050, dark)]);
   const boot = () => { const s = new THREE.Shape(); s.moveTo(-0.075, -0.09).lineTo(0.185, -0.09).lineTo(0.19, -0.045).lineTo(0.10, 0.005).lineTo(0.055, 0.10).lineTo(-0.062, 0.10).closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.02, bevelSegments: 2 }).translate(0, 0, -0.04).rotateY(-Math.PI / 2); };
   const boots = [0, 1].map(() => add(boot(), dark));
   const arms = [0, 1].map(() => [bone(SIZE.upper, 0.068, 0.055, coat), bone(SIZE.fore - 0.04, 0.055, 0.058, coat)]);
@@ -54,9 +54,9 @@ export function person({ coat, dark, skirt = coat }) {
     head.position.copy(V(0, SIZE.spine + 0.075, 0).applyQuaternion(back).add(hip)); head.rotation.set(look[0], look[1], 0, "YXZ");
     const swings = [0, 1].map((i) => {
       const s = i ? 1 : -1, foot = feet?.[i] ?? { at: [s * 0.1, 0, 0] }, pitch = foot.pitch ?? 0, turn = foot.turn ?? s * 0.12;
-      // The heel lifts round the ball of the foot, so the toe stays where it was put.
-      const turnQ = new THREE.Quaternion().setFromEuler(E.set(pitch, turn, 0, "YXZ")), ball = V(0, 0, 0.12).applyAxisAngle(V(0, 1, 0), turn).add(V(...(foot.at.isVector3 ? foot.at.toArray() : foot.at)));
-      const ankle = pitch > 0 ? V(0, SIZE.ankle, -0.12).applyQuaternion(turnQ).add(ball) : V(...(foot.at.isVector3 ? foot.at.toArray() : foot.at)).add(V(0, SIZE.ankle, 0));
+      // The heel lifts round the tip of the boot, so the tip stays where it was put and never goes into the ground.
+      const turnQ = new THREE.Quaternion().setFromEuler(E.set(pitch, turn, 0, "YXZ")), tip = V(0, 0, 0.185).applyAxisAngle(V(0, 1, 0), turn).add(V(...(foot.at.isVector3 ? foot.at.toArray() : foot.at)));
+      const ankle = pitch > 0 ? V(0, SIZE.ankle, -0.185).applyQuaternion(turnQ).add(tip) : V(...(foot.at.isVector3 ? foot.at.toArray() : foot.at)).add(V(0, SIZE.ankle, 0));
       const root = V(s * SIZE.hip, -0.02, 0).applyQuaternion(pelvis).add(hip), [knee, end] = bend(root, ankle, SIZE.thigh, SIZE.shin, V(...knees[i]));
       swing(legs[i][0], root, knee); swing(legs[i][1], knee, end); boots[i].position.copy(end); boots[i].quaternion.copy(turnQ);
       return Math.atan2(knee.z - root.z, root.y - knee.y);
@@ -71,7 +71,7 @@ export function person({ coat, dark, skirt = coat }) {
     for (let r = 0; r < RINGS; r++) for (let i = 0; i < ROUND; i++) {
       const v = r / (RINGS - 1), a = i / ROUND * Math.PI * 2, sx = Math.sin(a), cz = Math.cos(a), side = swings[sx > 0 ? 1 : 0], own = Math.abs(sx) * 0.75;
       const front = mix(lead, Math.max(side, 0), own), rear = mix(trail, Math.min(side, 0.12), own), angle = mix(rear, front, smooth(0.5 + 0.5 * cz)) * 0.82 * smooth(v * 1.6) + force * v * v * (0.7 + 0.5 * Math.sin(time * 5.2 + a * 2 - v * 2.4));
-      const fold = 1 + 0.045 * v * Math.sin(a * 5 + 0.6), wide = mix(0.186, 0.266, Math.pow(v, 0.8)) * fold, deep = mix(0.134, 0.198, Math.pow(v, 0.8)) * fold, s = v * HEM - 0.05;
+      const fold = 1 + 0.045 * v * Math.sin(a * 5 + 0.6), wide = mix(0.190, 0.266, Math.pow(v, 0.7)) * fold, deep = mix(0.140, 0.202, Math.pow(v, 0.6)) * fold, s = v * HEM - 0.05;
       p.set(sx * wide, -s * Math.cos(angle) - cz * deep * Math.sin(-angle) * 0.8, cz * deep * (1 - 0.45 * clamp(Math.abs(angle))) + s * Math.sin(angle)); p.applyQuaternion(r === 0 ? back : pelvis).add(hip).toArray(pos, (r * ROUND + i) * 3);
     }
     cloth.attributes.position.needsUpdate = true; cloth.computeVertexNormals();

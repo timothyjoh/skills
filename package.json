@@ -21,6 +21,7 @@
     "test:story": "node --test skills/media/story-panels/scripts/tests/*.test.mjs skills/media/story-player/scripts/tests/*.test.mjs",
     "test:storytime": "node --test skills/media/storytime/scripts/tests/*.test.mjs && python3 -I -m unittest discover -s skills/media/storytime/scripts/tests -p 'test_*.py'",
     "test:bloodshot": "node --test skills/media/bloodshot/scripts/tests/*.test.mjs",
+    "test:rendom": "node --test skills/media/rendom/scripts/tests/*.test.mjs",
     "test:gen-media": "node --test skills/media/gen-media/scripts/tests/*.test.mjs",
     "test:happywan": "node --test skills/media/happywan/scripts/tests/*.test.mjs",
     "test:film-bible": "node --test skills/media/film-bible/scripts/tests/*.test.mjs",
