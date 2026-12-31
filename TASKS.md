@@ -451,6 +451,8 @@ Tim: writing and directing belong together and control the film; audio and video
 - [ ] Tim: raise `skillListingBudgetFraction` or turn unused skills to name-only
 - [x] Tim judged the test stories: "much better than the default" (2026-12-31)
 - [x] Kallaway research (Tim's suggestion): 16 videos read, quotes checked, story techniques added, sales advice left out
-- [ ] Tim: old and new version side by side in `~/wrk/viral-story-tests/round-2` (paperclip, dragon's dentist)
+- [x] Render both paperclip stories with the same look, voice and engine, so only the story differs: `~/wrk/paperclip-films/{old,new}/out/` (38 s and 45 s). Flash check ok, no black frames, about -14.6 LUFS. Nobody has listened to the sound
+- [ ] Tim: which paperclip film is better, and old and new dragon's dentist in `~/wrk/viral-story-tests/round-2`
+- [ ] explainer-video: `hf render` finishes and reports success when the page throws, and the flash check passes black frames; add both checks to `references/directed-film.md` and `references/hyperframes.md`
 - [ ] Sister skill for explaining: his seven outlines, four checks for a first line and guess-before-reveal are the starting material (`_Z11mjFh2zY`)
 - [ ] Tim: decide on a sister skill for writing and directing factual explainers, and whether explainer-video later becomes production only
