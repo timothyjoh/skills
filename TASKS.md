@@ -494,5 +494,5 @@ Tim saw it in a YouTube Short and asked for it here, then for a scan of the whim
 
 - [x] Vendor v4.1.0 with ORIGIN.md, LICENSE, docs page, READMEs, plugin.json, changeset; linked on this Mac
 - [x] Scan whimlabs (20 projects, read-only); report kept on this Mac in `~/wrk/reviews/`
-- [ ] Tim: which whimlabs findings to fix
+- [x] Tim: which whimlabs findings to fix. Phone Ichi only (whimlabs branch `mobile/ichi-save-match`); the other findings are not to be started without asking him
 - [ ] Run a full `review` once on a running app (only the detector and a code read have been tried)
