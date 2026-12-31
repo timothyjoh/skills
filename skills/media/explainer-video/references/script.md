@@ -40,11 +40,11 @@ Kokoro reads at roughly 150 words a minute at `speed: 1.0`. Longer films take lo
 - `pause` after a line overrides `gap` (seconds of silence before the next line). Use it before a reversal.
 - Voices: `af_heart` (default), `af_bella`, `af_nicole`, `af_sarah`, `af_sky`, `am_michael`, `am_adam`, `am_fenrir`, `am_puck`, `bf_emma`, `bf_isabella`, `bm_george`, `bm_lewis`, `bm_fable`. The first letter is the accent (a American, b British), the second the voice (f, m). A calm storyteller: `bm_george` or `af_heart`; an energetic explainer: `am_puck` or `af_bella`.
 
-Then run `node tools/narrate.mjs` in the project. It writes the narration, `beats.json`, `words.json`, `captions.json`, and sets the film's length. Check its summary: `timing` should say `voice model`. Narration made before December 2026 says `whisper base.en`, and some of its words are up to 0.7 seconds off: run it again before you change such a film. The voice stays the same.
+Then narrate, as `SKILL.md` step 5 shows. It writes `narration.wav`, `beats.json`, `words.json`, `captions.json` and `narration.json`, which holds the film's length. Check its summary: `timing` should say `voice model`. Narration made before December 2026 says `whisper base.en`, and some of its words are up to 0.7 seconds off: run it again before you change such a film. The voice stays the same.
 
 ## Silent films
 
-For a style piece with no voice, give each line a `seconds` value (what happens in that shot) and run `node tools/narrate.mjs --silent`. There are no words or captions; key events to `beatRange(i)`.
+For a style piece with no voice, give each line a `seconds` value (what happens in that shot) and add `--silent` to the narrate command. There are no words or captions; key events to `beatRange(i)`.
 
 ## From script to shots
 

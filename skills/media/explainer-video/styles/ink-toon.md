@@ -4,8 +4,8 @@ A printed comic page that moves: chunky 3D sets drawn as flat ink, with halftone
 
 | | |
 |---|---|
-| Renders in | Remotion (Bloodshot when the user names it) |
-| Drawn with | three.js: `ThreeCanvas` + its own two-shader ink pass. In Bloodshot: [the `ink-toon` look](../../bloodshot/references/looks.md#ink-and-toon) |
+| Renders in | Bloodshot; on a machine that is not an Apple silicon Mac, HyperFrames on the [scene kit](../references/kit.md) |
+| Drawn with | [the `ink-toon` look](../../bloodshot/references/looks.md#ink-and-toon): path-traced 3D. On the scene kit: `three3D` + its own two-shader ink pass |
 | Techniques | [film pipeline](../references/techniques.md#the-film-pipeline), [instanced systems](../references/techniques.md#instanced-systems); [the Bloodshot route](../references/bloodshot.md) |
 | Best for | True stories with a bite, plans that went wrong, machines and money, comic history, objects with faces |
 | Less good for | Sombre topics, fine detail, photographs, dense text |
@@ -22,7 +22,16 @@ A printed comic page that moves: chunky 3D sets drawn as flat ink, with halftone
 
 ## Build
 
-### In Remotion
+### In Bloodshot
+
+1. `film.mjs new <folder> --look ink-toon`. The whole look is ready made: contour, dots, hatching, sunburst and panel. Every surface takes `look.dye(Dye.Tomato)`; the shader reads the ink from it, so no other material works.
+2. `k.title(...)` for big words and numbers. Run `letters.mjs` for the characters first.
+3. Give the floor's height to the sky (`Sky { ground: -0.6, .. }`) when it is not 0.
+4. `film.mjs check` looks for unsafe flashing in the finished file.
+
+### On the scene kit
+
+The recipe the look was first drawn from. Pass the passes below as `three3D(setup, { render })` ([how](../references/kit.md#3d-and-the-film-pass)). It is a large shader job: allow for it, or offer a style that is ready made.
 
 The scene never makes a finished picture. It writes plates, and two full-screen shaders draw the page from them. Sizes below are at 1080 wide; plates and drawing are made at twice that.
 
@@ -33,13 +42,6 @@ The scene never makes a finished picture. It writes plates, and two full-screen 
 5. **Page.** Where depth is empty, draw the backdrop: 13 sunburst rays, a flat ink or a ground of dots. Shrink to size, lay the lettering texture on top, then the ruled panel (22 px margin, 26 px corner, a line of 4 to 5 px that wanders) and a faint paper weave.
 6. Ground more than about 40 units away is one flat ink, or it shimmers at the horizon. Piles and crowds are `InstancedMesh`, each copy with its own object number.
 7. Space out full-frame colour changes: hard cuts between sunbursts, and paper flashes on a hit, are what make this look unsafe for people with photosensitive epilepsy.
-
-### In Bloodshot
-
-1. `film.mjs new <folder> --look ink-toon`. All of the above is ready made. Every surface takes `look.dye(Dye.Tomato)`; the shader reads the ink from it, so no other material works.
-2. `k.title(...)` for big words and numbers. Run `letters.mjs` for the characters first.
-3. Give the floor's height to the sky (`Sky { ground: -0.6, .. }`) when it is not 0.
-4. It renders at about half the speed of the Remotion build and checks the file for unsafe flashing.
 
 ### In either
 

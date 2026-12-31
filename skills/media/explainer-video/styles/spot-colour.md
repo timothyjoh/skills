@@ -4,8 +4,8 @@ A flat storybook drawn in near-black, charcoal and white with one spot colour, s
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG (React) |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | SVG (`svg` layers) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Personal and anecdotal true stories, AI and tech stories with one character, "a thing happened" narratives, stories built on quotes from a post, chat or article |
 | Less good for | Dense statistics (use mono-motion-graphics), anything that needs real colour coding |
@@ -23,14 +23,14 @@ A flat storybook drawn in near-black, charcoal and white with one spot colour, s
 - Quote cards: a white `#FAFAFA` paper card with a hairline header (a small caps source name), a serif headline (`Newsreader` or `Source Serif 4`) and grey serif body text. The key phrase gets a spot-colour highlighter band behind the black text. For the pull quote, lift the phrase out into a larger card with a hard black offset shadow (8 to 12 px down and right, no blur).
 - Chat screens: a dark phone (`#141414`, radius 48, a notch, a status bar with time and battery), a header with the mascot icon and a name in white, and messages as spot-colour bubbles (radius 14) with near-black `#1A0A04` text.
 - Labels: mono capitals (`JetBrains Mono` Bold) in a white box with black text, or a spot-colour box with dark text for a date or counter.
-- Type: captions and headings in `Bricolage Grotesque` ExtraBold (800), tight tracking (-0.01em). Imports: `@remotion/google-fonts/BricolageGrotesque`, `@remotion/google-fonts/Newsreader`, `@remotion/google-fonts/SourceSerif4`, `@remotion/google-fonts/JetBrainsMono`. Call each `loadFont("normal", { weights: ["800"], subsets: ["latin"] })` (with the weight you use) at module scope.
+- Type: captions and headings in `Bricolage Grotesque` ExtraBold (800), tight tracking (-0.01em). Start with `--fonts "Bricolage Grotesque:800,Newsreader:500,Source Serif 4:500,JetBrains Mono:700"` (the weights you use).
 
 ## Build
 
-1. One full-frame `<svg>` per beat. Read `useCurrentFrame()` once at the top of the scene and pass that global frame to each set as a prop, then pick the set with `beatAt(frame).index`. Inside a `<Sequence>` the hook returns local frames, which do not match `at()` and `beatRange()`. Make a `Set` component for each recurring location: window view, house exterior, phone, document, map. Beats that return to a place reuse the same set with different props, so the world feels continuous.
+1. One `svg` layer that picks the set for the frame with `beatAt(frame).index`. Write one function per recurring location that returns its markup: window view, house exterior, phone, document, map. Beats that return to a place call the same function with different values, so the world feels continuous.
 2. Layout at 9:16: the picture fills the top 55 to 60 percent and ends on a hard horizon (a table edge, a sill or the ground at about y = 0.55 to 0.60 of the height). The caption sits just under that edge. The bottom third is quiet furniture in `#101010` to `#141414` (a drawer front with one rounded handle, a floor) and carries no information. Window set at 1080 by 1920: outer frame x 24 to 1056, y 140 to 1075; sill y 1075 to 1112; hill peaks near y 690; horizon band y 806 to 828; mascot about 200 px across on its box (220 by 230 px) on the sill at the right; drawer front x 78 to 1002, y 1462 to 1792 with a 156 by 24 px handle.
-3. `Mascot` (props: x, y, scale, mood, bob) with petals as rotated rounded rects around a circle. The idle animation is a slow bob of 3 px on a 2 s sine and a petal rotation of ±4 degrees. `Stars` takes a seed and computes positions from a seeded random, so they never jump between beats.
-4. Signals: concentric circles in the dull tint, 1.5 to 2 px stroke, born every 0.6 s at the source, growing to 3 to 4 times their size while their opacity falls to 0. Dashed paths (`strokeDasharray="10 8"`) for routes, cables and water. Dashed outline boxes for something that is missing or still on its way.
+3. A `mascot(x, y, scale, mood, bob)` function with petals as rotated rounded rects around a circle. The idle animation is a slow bob of 3 px on a 2 s sine and a petal rotation of ±4 degrees. `stars(seed)` computes positions from a seeded random, so they never jump between beats.
+4. Signals: concentric circles in the dull tint, 1.5 to 2 px stroke, born every 0.6 s at the source, growing to 3 to 4 times their size while their opacity falls to 0. Dashed paths (`stroke-dasharray="10 8"`) for routes, cables and water. Dashed outline boxes for something that is missing or still on its way.
 5. Highlighter: a spot-colour `rect` behind each line of the phrase, its width grown from 0 to full over 8 frames with `easeOutCubic`, starting on the first word of the phrase.
 6. Chat typing: each message bubble pops in, then its words go from 35 percent opacity to 100 percent one by one, in step with the spoken words (`at(word)`). If the bubble text differs from the narration, spread its words evenly between the first and last word of the line that introduces it.
 7. Clock or dial: a black face on a spot-colour flood, white ticks, mono numerals, and spot-colour wedges that fill clockwise on the words that name a time.
@@ -39,7 +39,7 @@ A flat storybook drawn in near-black, charcoal and white with one spot colour, s
 ## Motion and camera
 
 - Mostly held frames. The set does not move. Life comes from small loops: the mascot's bob, star twinkle (a few stars fade between 50 and 100 percent opacity), signal rings, the LED blinking every 2 s.
-- Events land on the word: props slide 20 to 40 px into place with `backOut(prog(frame, at(word), 9))` from `src/lib/motion.ts` (or `pop(frame, at(word), 9)` for a scale-in), labels and tags pop, and highlighter bands sweep.
+- Events land on the word: props slide 20 to 40 px into place with `backOut(prog(frame, at(word), 9))` (or `pop(frame, at(word), 9)` for a scale-in), labels and tags pop, and highlighter bands sweep.
 - Hard cuts between locations, on `beatRange(i).from`. No fades, and a flood arriving is a hard cut too unless it wipes (below). When the story returns to a location, use the same framing as before so the cut reads as "back here".
 - Inside one location, change the framing with a slow push of 3 to 5 percent over the beat, scaled around a point on the horizon (x = width / 2, y about 0.35 of the height) and applied to the picture group only, never the floor or captions, or a cut to a tighter crop of the same set.
 - A flood can arrive as a hard cut on the word, or as a wipe from the top edge over 6 frames.
@@ -56,7 +56,7 @@ A flat storybook drawn in near-black, charcoal and white with one spot colour, s
 
 ## Captions
 
-Use `renderPage` to draw the captions like the reference: Bricolage Grotesque ExtraBold, white, the spoken word in the spot colour, no outline. Size them at 5 to 6 percent of the short side (about 60 px at 1080 wide), on one line where possible. Place the line just under the horizon of the set, about 0.60 to 0.62 of the height on 9:16: `renderPage` ignores the `bottom` prop, so return a full-width, centred flex row with `position: absolute` and `top: 0.61 * height`. `renderPage` gets `t` in seconds; use `beatAt(Math.round(t * FPS))` when the caption depends on the beat. Most captions sit in a black pill (`#0A0A0A`, radius 8, padding 0.25em 0.45em), floor included; leave the pill off only over flat black sky. Over a spot-colour flood, the spoken word in a pill switches to white on black, so the highlight never meets its own colour.
+Use [`page`](../references/kit.md#captions) to draw the captions like the reference: Bricolage Grotesque ExtraBold, white, the spoken word in the spot colour, no outline. Size them at 5 to 6 percent of the short side (about 60 px at 1080 wide), on one line where possible. Place the line just under the horizon of the set, about 0.60 to 0.62 of the height on 9:16: `page` ignores the `bottom` option, so return a full-width, centred flex row with `position: absolute` and `top` at 0.61 of the height. `page` gets `t` in seconds; use `beatAt(sec(t))` when the caption depends on the beat. Most captions sit in a black pill (`#0A0A0A`, radius 8, padding 0.25em 0.45em), floor included; leave the pill off only over flat black sky. Over a spot-colour flood, the spoken word in a pill switches to white on black, so the highlight never meets its own colour.
 
 ## Score
 

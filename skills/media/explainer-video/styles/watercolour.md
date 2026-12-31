@@ -4,8 +4,8 @@ Loose wet-on-wet watercolour on cold-press paper: soft bleeding washes, pigment 
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | Canvas + shader: `makeLayer` pigment masks into one `ShaderPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | Canvas + shader: `makeLayer` pigment masks into one `shader` layer |
 | Techniques | [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [stroke engines](../references/techniques.md#stroke-engines), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Gentle history, travel, nature, landscapes, reflective or human stories |
 | Less good for | Hard data, technology, fast comedy |
@@ -21,7 +21,7 @@ Loose wet-on-wet watercolour on cold-press paper: soft bleeding washes, pigment 
 ## Build
 
 1. Each scene is a set of soft greyscale masks, one per pigment (sky, land, figures, crimson), drawn with `makeLayer`. Keep shapes simple; the shader does the painting.
-2. The `ShaderPass` paints each pigment and multiplies it onto the paper:
+2. The `shader` layer paints each pigment and multiplies it onto the paper:
    - bleed: sample the mask through a domain-warped UV (6 to 12 px of noise) and blur it, so edges feather unevenly;
    - wet edge: darken where the mask minus its blur is positive, about 25 percent;
    - granulation: fine noise that varies density more where the wash is thin;
@@ -50,7 +50,7 @@ Loose wet-on-wet watercolour on cold-press paper: soft bleeding washes, pigment 
 
 ## Captions
 
-Default `<Captions />` with Lora Bold at 92 px, white with an 8 px black outline, spoken word in `#A3172B`, about 330 px above the bottom at 1080x1920. For a softer finish, `renderPage` can draw dark umber words on a paper box with the spoken word in crimson.
+`captions()` with Lora Bold (`--fonts "Lora:700"`) at 92 px, white with an 8 px black outline, spoken word in `#A3172B`, about 330 px above the bottom at 1080x1920. For a softer finish, [`page`](../references/kit.md#captions) can draw dark umber words on a paper box with the spoken word in crimson.
 
 ## Score
 

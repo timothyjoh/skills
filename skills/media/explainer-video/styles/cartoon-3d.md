@@ -4,8 +4,8 @@ Flat hand-drawn cartoon characters stood up on camera-facing cards inside a chun
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with a depth-edge ink pass |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + a copied film pass with a depth-edge ink pass |
 | Techniques | [billboards in a toon 3D world](../references/techniques.md#billboards-in-a-toon-3d-world), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Comic history, mysteries, accidental inventions, plans that went wrong, absurd true stories |
 | Less good for | Abstract ideas with no people or places, dense numbers, sombre topics |
@@ -26,7 +26,7 @@ Flat hand-drawn cartoon characters stood up on camera-facing cards inside a chun
 2. An oval contact shadow (dark transparent disc) under every billboard, shrinking as the character jumps.
 3. Anything over about 30 of a kind (birds, balloons, wheat stalks, sheep, coins) is an `InstancedMesh` with `frustumCulled = false`, moving as one flock with per-instance `hash` offsets. Crowds of people stay billboards drawn from 4 or 5 variants with seeded colours.
 4. Animals and vehicles are chunky toon models from primitives with looping cycles: pecking, legs, wheels, spinning blades.
-5. Copy `FilmPass` beside the scene and add: a Sobel edge on linear depth and normals, ink `#120d14`, about 5 px at 1080 wide; background blur on close shots (`focus` on the subject, `aperture` 6 to 10); `shadowTint` `[0.85, 0.9, 1.05]`, `highlightTint` `[1.05, 1.0, 0.92]`.
+5. Copy the film pass beside the scene ([how](../references/kit.md#3d-and-the-film-pass)) and add: a Sobel edge on linear depth and normals, ink `#120d14`, about 5 px at 1080 wide; background blur on close shots (`focus` on the subject, `aperture` 6 to 10); `shadowTint` `[0.85, 0.9, 1.05]`, `highlightTint` `[1.05, 1.0, 0.92]`.
 6. Effects are drawn: puffs as clusters of toon spheres, explosions as a flash card plus a ring of jagged billboard shards, smoke as grey spheres that grow and drift, rain as instanced streaks.
 
 ## Motion and camera

@@ -4,8 +4,8 @@ Chunky pixel-art sprites and tiles, drawn in code from one 32-colour palette, st
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, sprites drawn with `makeLayer` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + the film pass, sprites drawn with `makeLayer` |
 | Techniques | [sprites in a 3D diorama](../references/techniques.md#sprites-in-a-3d-diorama), [film pipeline](../references/techniques.md#the-film-pipeline), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion) |
 | Best for | Games, journeys and routes, retro tech, step-by-step stories with one hero |
 | Less good for | Precise data, photographic realism, long passages of on-screen text |
@@ -13,7 +13,7 @@ Chunky pixel-art sprites and tiles, drawn in code from one 32-colour palette, st
 
 ## Look
 
-- One fixed palette of 32 colours in `palette.ts`, built as ramps: dusk blues `#1b1f3b` `#2e3a73` `#4a6fb5`, plum and rose `#5a2a5e` `#a8436a`, warm light `#e8713c` `#ffb35c` `#ffe39a`, greens `#2f5d3a` `#5f9e4b`, stone greys, and a cloak red `#c8323c`. Nothing on screen uses a colour outside it, except bloom.
+- One fixed palette of 32 colours in one `palette.js`, built as ramps: dusk blues `#1b1f3b` `#2e3a73` `#4a6fb5`, plum and rose `#5a2a5e` `#a8436a`, warm light `#e8713c` `#ffb35c` `#ffe39a`, greens `#2f5d3a` `#5f9e4b`, stone greys, and a cloak red `#c8323c`. Nothing on screen uses a colour outside it, except bloom.
 - Pixel scale: 1 sprite pixel is 1/16 of a world unit. Tiles are 16 by 16, the hero 16 by 24, villagers 16 by 16. Gradients are hand-placed dithering (checker and 2 by 2 ordered patterns), never smooth.
 - The set is HD-2D: real 3D volumes (terraces, house boxes, roofs, stairs, a bridge) skinned with pixel tile textures, and flat sprites stood upright among them.
 - Light: warm lantern point lights `#ffb35c` on posts and eaves, a low cool directional from the dusk sky `#6a7bd6`, and soft volumetric shafts falling through gaps.
@@ -21,14 +21,14 @@ Chunky pixel-art sprites and tiles, drawn in code from one 32-colour palette, st
 
 ## Build
 
-1. Sprites are arrays of strings, one character per pixel as a palette index (`0` to `9`, `a` to `v`, `.` for clear), one string block per animation frame. Draw them once into sprite-sheet layers from `makeLayer` inside `useMemo`.
+1. Sprites are arrays of strings, one character per pixel as a palette index (`0` to `9`, `a` to `v`, `.` for clear), one string block per animation frame. Draw them once into sprite-sheet layers from `makeLayer`, at the top of the file.
 2. `CanvasTexture` with `magFilter` and `minFilter` set to `NearestFilter`, `generateMipmaps = false`, sRGB colour space.
 3. Sprites are planes that turn to face the camera around the vertical axis only, with `alphaTest: 0.5` (hard edges, no soft alpha) and a `customDepthMaterial` using the same alpha test so their shadows have the sprite's silhouette.
 4. Snap every sprite position to the 1/16 grid. Cycles: run 4 frames, idle 2 frames, at 10 drawings a second (`Math.floor(frame / fps * 10) % 4`).
 5. Water: a mirrored copy of the set (scale y by -1, darkened 40 percent) seen through a translucent water plane; the reflection's UV is quantised to the pixel grid and broken by 1-pixel horizontal ripple bands that shift by whole pixels.
 6. Shafts: a few additive cone meshes with a dithered gradient canvas texture, slow drifting dust as 1-pixel sprites inside them.
 7. Fireworks: instanced 2 by 2 pixel squares; each burst steps down a palette ramp as it fades (white, yellow, orange, rose, plum), never alpha. Trails fall on a 10 fps clock.
-8. `FilmPass`: `focus` on the hero's distance, `aperture` 18 to 24 for the tilt-shift miniature, `bloom` 0.7, `bloomThreshold` 0.75, `grain` 0.1, `vignette` 0.35, `highlightTint` warm, `shadowTint` violet.
+8. Film pass: `focus` on the hero's distance, `aperture` 18 to 24 for the tilt-shift miniature, `bloom` 0.7, `bloomThreshold` 0.75, `grain` 0.1, `vignette` 0.35, `highlightTint` warm, `shadowTint` violet.
 
 ## Motion and camera
 
@@ -48,7 +48,7 @@ Chunky pixel-art sprites and tiles, drawn in code from one 32-colour palette, st
 
 ## Captions
 
-Default captions work. For a tighter fit, `renderPage` draws each caption page inside the same pixel dialogue box in Pixelify Sans, white text with the spoken word in `#ffe39a`.
+Default captions work. For a tighter fit, [`page`](../references/kit.md#captions) draws each caption page inside the same pixel dialogue box in Pixelify Sans (`--fonts "Pixelify Sans:700"`), white text with the spoken word in `#ffe39a`.
 
 ## Score
 

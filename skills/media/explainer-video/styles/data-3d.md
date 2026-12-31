@@ -4,8 +4,8 @@ Data journalism in three.js on near-black navy: thousands of tiny instanced figu
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, HTML type layer above |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + the film pass, HTML type layer above |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Statistics, studies, genetics and demography, "the numbers say" stories with a twist |
 | Less good for | Warm or emotional stories, anything without numbers, places that need texture and atmosphere |
@@ -27,7 +27,7 @@ Data journalism in three.js on near-black navy: thousands of tiny instanced figu
 4. Column map: the land is a grid of cells written in code as a string mask (one character per cell, for example one cell per 2.5 degrees), never an image file. Each land cell is a box column; height and colour come from per-cell data arrays keyed to beats.
 5. Bars: 3 to 5 boxes that grow from the floor with `backOut`, values in the HTML layer at each bar's projected top (project the 3D point with the camera every frame).
 6. Node graph: spheres for people and thin cylinders for links, laid out as a tree in code; nodes pop in level by level.
-7. `FilmPass` with `bloom` 0.6, `bloomThreshold` 0.6, `aperture` 0 (no blur), `saturation` 1.1, `vignette` 0.3, `grain` 0.05.
+7. Film pass with `bloom` 0.6, `bloomThreshold` 0.6, `aperture` 0 (no blur), `saturation` 1.1, `vignette` 0.3, `grain` 0.05.
 
 ## Motion and camera
 
@@ -48,7 +48,7 @@ Data journalism in three.js on near-black navy: thousands of tiny instanced figu
 
 ## Captions
 
-Default captions (Poppins Bold 92 px, white with an 8 px black outline, spoken word in `#E3E302`), raised to clear the floor graphics: `<Captions bottom={0.17} />`. Two or three words per page.
+Default captions (Poppins Bold 92 px, white with an 8 px black outline, spoken word in `#E3E302`), raised to clear the floor graphics: `captions({ bottom: 0.17 })`. Two or three words per page.
 
 ## Score
 

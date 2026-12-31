@@ -4,8 +4,8 @@ A thick oil painting on linen, in motion. Real 3D sets are lit like a stage and 
 
 | | |
 |---|---|
-| Renders in | Remotion (Bloodshot when the user names it) |
-| Drawn with | three.js: `ThreeCanvas` + its own dab pass. In Bloodshot: [the `painted` look](../../bloodshot/references/looks.md#painted) |
+| Renders in | Bloodshot; on a machine that is not an Apple silicon Mac, HyperFrames on the [scene kit](../references/kit.md) |
+| Drawn with | [the `painted` look](../../bloodshot/references/looks.md#painted): path-traced 3D. On the scene kit: `three3D` + its own dab pass |
 | Techniques | [film pipeline](../references/techniques.md#the-film-pipeline), [instanced systems](../references/techniques.md#instanced-systems); [the Bloodshot route](../references/bloodshot.md) |
 | Best for | Dramatic true stories, disasters, great machines, places, history with weather in it |
 | Less good for | Interfaces, charts, small text, jokes that need a clean line |
@@ -21,7 +21,16 @@ A thick oil painting on linen, in motion. Real 3D sets are lit like a stage and 
 
 ## Build
 
-### In Remotion
+### In Bloodshot
+
+1. `film.mjs new <folder> --look painted`. The whole look is ready made: dabs, raking light, linen and the caption strip. Materials are `paint(hex)` and `lamp(hex, power)`.
+2. Leave the ray count alone. Each dab averages its colour, so more rays cost four times the time for the same picture.
+3. Set the film's `theme` to `Light`, because the captions are dark on a pale strip.
+4. `film.mjs check` looks for unsafe flashing in the finished file.
+
+### On the scene kit
+
+The recipe the look was first drawn from. Pass the passes below as `three3D(setup, { render })` ([how](../references/kit.md#3d-and-the-film-pass)). It is a large shader job: allow for it, or offer a style that is ready made.
 
 Four renders a frame at twice the size, then one canvas shader. Sizes are at 1080 wide.
 
@@ -32,13 +41,6 @@ Four renders a frame at twice the size, then one canvas shader. Sizes are at 108
 5. **Letters.** A separate layer, hidden by nearer objects through the depth plate, kept out of the dabs so they stay whole.
 6. **Canvas.** Light from the upper left raking over the height plate, a soft roll-off for brights, a faint linen weave, the ragged edge with bare cloth `#e6dcc2`, and the caption strip.
 7. Crowds and paper piles are `InstancedMesh` with one plan shared by every copy. Dust, sparks and smoke are loose dabs with their own colour.
-
-### In Bloodshot
-
-1. `film.mjs new <folder> --look painted`. All of the above is ready made. Materials are `paint(hex)` and `lamp(hex, power)`.
-2. Leave the ray count alone. Each dab averages its colour, so more rays cost four times the time for the same picture.
-3. Set the film's `theme` to `Light`, because the captions are dark on a pale strip.
-4. It renders at about a quarter of the speed of the Remotion build and checks the file for unsafe flashing.
 
 ### In either
 

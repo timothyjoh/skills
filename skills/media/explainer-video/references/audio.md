@@ -1,6 +1,6 @@
 # Music and sound
 
-All music and effects are synthesised in code by `tools/synth.mjs` from one score file per style: `scores/<style>.json`. No samples. Narration is shared by every style; music and effects belong to the style.
+All music and effects are synthesised in code by `scripts/synth.mjs` from one score file per style: `scores/<style>.json`. No samples. Narration is shared by every style; music and effects belong to the style.
 
 ## Contents
 
@@ -13,15 +13,13 @@ All music and effects are synthesised in code by `tools/synth.mjs` from one scor
 
 ## Mix
 
-This section is for Remotion projects. For fframes, HyperFrames and Bloodshot, `synth.mjs` writes one finished track at the same levels ([below](#score-file)); `--music-db`, `--duck-db` and `--sfx-db` change them.
+`synth.mjs` writes one finished track, `bed.wav`, already at its level under the voice. Voice and music are both levelled to RMS -18 dBFS first. Then:
 
-Voice and music are both levelled to RMS -18 dBFS when written. `src/data/project.json` sets the mix:
-
-```json
-"mix": { "musicDb": -20, "duckDb": -4, "sfxDb": -6 }
-```
-
-Music sits 20 dB under the voice and ducks a further 4 dB while a word is spoken; effects sit 6 dB under the voice. Films with no narration can raise music to about -6.
+| Option | Default | What it sets |
+|---|---|---|
+| `--music-db` | -20 | Music under the voice. A film with no narration can raise it to about -6. |
+| `--duck-db` | -4 | How much further the music drops while a word is spoken |
+| `--sfx-db` | -6 | Effects under the voice |
 
 ## Score file
 
@@ -52,19 +50,13 @@ Music sits 20 dB under the voice and ducks a further 4 dB while a word is spoken
 - An effect is placed by `word` (with optional `beat` and `nth`, the same lookup the scenes use), or by `at` in seconds. `offset` nudges it; `every`/`from`/`to` repeats it; `dur` sets the length of ambiences; `db` and `pan` set level and position.
 - `seed` makes the melody repeatable; change it to hear another tune.
 
-Run it after narration, because effects need `words.json`. In a Remotion project:
+Run it after narration, because effects need `words.json`. From any folder:
 
 ```bash
-node tools/synth.mjs --style <id>
+node <skill>/scripts/synth.mjs --narration <narration folder> --score <project>/scores/<id>.json --out <media folder>/bed.wav
 ```
 
-For fframes, HyperFrames or Bloodshot, from any folder:
-
-```bash
-node <skill>/template/tools/synth.mjs --narration <narration folder> --score <project>/scores/<id>.json --out <media folder>/bed.wav
-```
-
-Re-run after any change to the score or the narration.
+The engine's file says which folder its film plays the track from. Re-run after any change to the score or the narration.
 
 ## Instruments, parts and kits
 
@@ -104,4 +96,4 @@ Each style file gives a starting score. In general: score the events that land, 
 
 ## Going further
 
-`synth.mjs` is plain JavaScript in the project. To add an instrument or effect, add a function to `INST` or `FX` that returns `{ len, fn(t) }` (seconds in, sample out). Keep it deterministic: use the seeded `rand()` in the file, never `Math.random`.
+`synth.mjs` is plain JavaScript. To add an instrument or effect for one film, copy it into the project folder and add a function to `INST` or `FX` that returns `{ len, fn(t) }` (seconds in, sample out). Keep it deterministic: use the seeded `rand()` in the file, never `Math.random`.

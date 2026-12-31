@@ -71,4 +71,4 @@ Changing the script changes every time after the change: run narrate again, then
 
 - `NARRATE_MODEL_DIR` moves the voice model's cache.
 - narrate does not use whisper.cpp, but other skills check recorded speech with the copy in `~/.cache/narrate/whisper` (**storytime**, **cut-review**, **narrate-doc**, **voice-kit**). `node <skill>/scripts/narrate.mjs setup --whisper` builds it there with the `base.en` model: about 220 MB, and a C compiler (Xcode Command Line Tools on macOS). `NARRATE_WHISPER_DIR` moves it.
-- The explainer-video skill's `tools/narrate.mjs` calls this script and copies the results into its Remotion project.
+- The explainer-video skill narrates every film with this script, and its engines read the word times from the output folder.

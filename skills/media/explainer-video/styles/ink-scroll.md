@@ -4,8 +4,8 @@ A sumi-e handscroll unrolled sideways: brushed ink figures, translucent washes a
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG (React) |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | SVG (`svg` layers) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [stroke engines](../references/techniques.md#stroke-engines), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Calm history, philosophy, timelines, lineages and family trees, slow reveals |
 | Less good for | Fast comedy, modern tech, anything that needs more colour coding than ink and one red |
@@ -18,7 +18,7 @@ A sumi-e handscroll unrolled sideways: brushed ink figures, translucent washes a
 - Brushed edges: every ink shape goes through one shared filter, `feTurbulence` (baseFrequency about 0.04, 2 octaves) into `feDisplacementMap` (scale 4 to 6), so lines swell and fray like a loaded brush. Washes get a larger displacement (scale 14) and a 2 px blur so they pool and bleed.
 - Figures: tiny brush people, a dot head and a three-stroke body; the hero gets a hat and robe silhouette. Instruments, maps and objects are a few confident strokes, never solid fills.
 - Seals: square or round red stamps with two to four heavy serif characters (Noto Serif SC, weight 900) checked for meaning, or abstract seal glyphs when unsure. A speckle mask (thresholded turbulence) knocks small paper-coloured holes in them so they look pressed.
-- Type: Lora Bold in ink for titles and numbers, Lora Italic for subtitles; numbers turn red when they are the point.
+- Type: Lora Bold in ink for titles and numbers, Lora Italic for subtitles (`--fonts "Lora:700:400i"`); numbers turn red when they are the point.
 - Behind everything: washed mountain ridges in two or three translucent layers along the whole scroll, and a red sun disc that can sit in a top corner until the twist.
 
 ## Build
@@ -48,7 +48,7 @@ A sumi-e handscroll unrolled sideways: brushed ink figures, translucent washes a
 
 ## Captions
 
-Default captions work and stay legible on the pale paper. For a tighter fit, `renderPage` in Lora Bold ink `#161310` with a paper-coloured outline and the spoken word in seal red.
+Default captions work and stay legible on the pale paper. For a tighter fit, draw them with [`page`](../references/kit.md#captions) in Lora Bold, ink `#161310` with a paper-coloured outline and the spoken word in seal red.
 
 ## Score
 

@@ -4,8 +4,8 @@ Stop-motion collage of real-looking paper stocks, scissor-cut or hand-torn, laye
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | Canvas + shader: `Canvas2D` piece compositing, then a `ShaderPass` camera pass |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | Canvas + shader: `canvas2D` piece compositing, then a `shader` layer as the camera |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [multiplane camera](../references/techniques.md#multiplane-camera), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Cities, nature, cosy stories, cycles and processes (a day, a season, how a thing is made) |
 | Less good for | Precise data, hard-edged technology, dark or violent topics |
@@ -22,11 +22,11 @@ Stop-motion collage of real-looking paper stocks, scissor-cut or hand-torn, laye
 
 ## Build
 
-1. A piece factory `makePiece({ stock, cut, outline, seed })` draws once into its own canvas (`makeLayer`, cached with `useMemo`): stock texture clipped to the outline, the white deckle behind torn pieces, and a curl (2 to 4 percent darkening along one edge plus a lifted corner).
+1. A piece factory `makePiece({ stock, cut, outline, seed })` draws once into its own canvas (`makeLayer`, once, at the top of the file): stock texture clipped to the outline, the white deckle behind torn pieces, and a curl (2 to 4 percent darkening along one edge plus a lifted corner).
 2. Replacement shapes for swaps (sun ray wedges, character poses such as stretch, arch, crouch and leap, 4 to 6 per action) are separate cached pieces.
-3. Compositing in `Canvas2D`, back to front: for each piece its contact shadow first (a dark copy offset by `lift * 6` px, blur `2 + lift * 6` px, opacity `0.35 - lift * 0.15`), then the piece. `lift` runs 0 to 1 as a piece rises off the board.
+3. Compositing in `canvas2D`, back to front: for each piece its contact shadow first (a dark copy offset by `lift * 6` px, blur `2 + lift * 6` px, opacity `0.35 - lift * 0.15`), then the piece. `lift` runs 0 to 1 as a piece rises off the board.
 4. Three multiplane groups (back: sky bands; mid: buildings and land; front: sills, props, hero) offset by the camera at factors 0.3, 0.6 and 1.0.
-5. A final `ShaderPass` is the rostrum camera: lamp falloff from an off-centre point (corners about 15 percent darker), slight softness toward the edges, a warm grade and grain re-seeded per exposure.
+5. A final `shader` layer is the rostrum camera: lamp falloff from an off-centre point (corners about 15 percent darker), slight softness toward the edges, a warm grade and grain re-seeded per exposure.
 
 ## Motion and camera
 
@@ -46,7 +46,7 @@ Stop-motion collage of real-looking paper stocks, scissor-cut or hand-torn, laye
 
 ## Captions
 
-Draw captions with `renderPage`: each word a small scissor-cut label of cream sugar paper with a soft shadow, the spoken word on mustard `#e8b23a` paper lifting 4 px. Text in a sturdy sans such as Poppins Bold, dark indigo. Keep labels inside the bottom fifth of the frame.
+Draw captions with [`page`](../references/kit.md#captions): each word a small scissor-cut label of cream sugar paper with a soft shadow, the spoken word on mustard `#e8b23a` paper lifting 4 px. Text in a sturdy sans such as Poppins Bold, dark indigo. Keep labels inside the bottom fifth of the frame.
 
 ## Score
 

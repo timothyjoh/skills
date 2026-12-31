@@ -4,8 +4,8 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 
 | | |
 |---|---|
-| Renders in | Bloodshot on an Apple silicon Mac, Remotion on any other machine |
-| Drawn with | Flat vector layers: [the `mono` look](../../bloodshot/references/looks.md#mono). In Remotion: SVG (React) |
+| Renders in | Bloodshot; on a machine that is not an Apple silicon Mac, HyperFrames on the [scene kit](../references/kit.md) |
+| Drawn with | Flat vector layers: [the `mono` look](../../bloodshot/references/looks.md#mono). On the scene kit: SVG |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [explainer devices](../references/techniques.md#explainer-devices); [the Bloodshot route](../references/bloodshot.md) |
 | Best for | Claims with numbers, tech and science explainers, "is this true?" stories, anything that needs to be legible on a phone |
 | Less good for | Warm, emotional or place-driven stories |
@@ -17,7 +17,7 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 - One accent: yellow `#E3E302`, with a soft glow (`feGaussianBlur` merged under the shape). White `#ffffff` for text, mid grey `#5A5A5A` for lines and outlines, dark panels `#141414`.
 - Panels: rounded rectangles (radius about 28 px) with three small window dots in the top-left corner, like an app window.
 - Figures: simple block people, a rounded-square head with a black visor slot over a tapered trapezoid body. Grey by default; the one that matters turns yellow and glows.
-- Type: Poppins Bold (in Remotion, load it with `@remotion/google-fonts/Poppins`), tabular figures for every number.
+- Type: Poppins Bold, tabular figures for every number.
 - Everything is crisp and flat: no textures, no gradients except glows and the vignette.
 
 ## Build
@@ -30,12 +30,12 @@ Flat vector motion graphics on pure black with one electric yellow accent: glowi
 4. At most 60 elements at once, so draw a big crowd as shapes inside one layer. Keep `shutter_deg` at 0.
 5. For Poppins, put the font file in `media/`, as the bloodshot skill's "Captions and fonts" shows.
 
-### In Remotion
+### On the scene kit
 
-1. One full-frame `<svg>` per scene with `<defs>` for the dot pattern, the vignette gradient and a glow filter.
-2. A `Figure` component (props: x, y, scale, lit) and a `Panel` component (props: x, y, w, h, title) reused across beats.
+1. One `svg` layer with `<defs>` for the dot pattern, the vignette gradient and a glow filter.
+2. A `figure(x, y, scale, lit)` and a `panel(x, y, w, h, title)` function that return markup, reused across beats.
 3. Counters: compute the shown value from `prog(frame, at(word) - n, n)` eased with `easeOutCubic`, rounded, rendered with tabular figures; a tick sound per step.
-4. Lines that link figures draw on with `strokeDasharray` / `strokeDashoffset`.
+4. Lines that link figures draw on with `stroke-dasharray` and `stroke-dashoffset`.
 5. Maps: a simplified region outline as a hand-placed path (a dozen points is enough), revealed with a clip-path wipe; spread from a pulsing dot as a growing circle clipped to the region.
 6. Bars: horizontal bars that grow from the left with `backOut`, value labels counting up beside them.
 

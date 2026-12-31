@@ -4,8 +4,8 @@ A crude construction-paper cutout cartoon: flat bright shapes with rough scissor
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | Canvas + shader: `makeLayer` depth layers into one `ShaderPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | Canvas + shader: `makeLayer` depth layers into one `shader` layer |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Comic history, absurd true stories, "you won't believe this" facts, crowds and armies |
 | Less good for | Subtle emotion, elegant or premium subjects, precise diagrams |
@@ -24,7 +24,7 @@ A crude construction-paper cutout cartoon: flat bright shapes with rough scissor
 2. Puppets: head, eyes, mouth, body, arms and legs as separate pieces on pivots. Keep a pose sheet of a few named poses (stand, point, cheer, slump, ride) and snap between them with no in-betweens. Three replacement mouths for speech.
 3. Crowds: a generator places hundreds of figures back to front, picking head, skin and body colours and height from `hash(i)`, scaling them down with distance toward the horizon.
 4. Each beat is three layers drawn with `makeLayer`: back (sky, far hills), mid (crowd, buildings, riders) and front (grass tufts, a fence, props).
-5. The `ShaderPass` composites them with:
+5. The `shader` layer composites them with:
    - parallax: layer offset by the camera at factors 0.2, 0.5 and 1.0;
    - near-layer sway (1 to 2 px sine) and a gentle sideways drift of the sky;
    - line boil at full strength: warp the UVs by noise of about 2 px whose seed steps 8 times a second (`floor(t * 8)`);
@@ -35,7 +35,7 @@ A crude construction-paper cutout cartoon: flat bright shapes with rough scissor
 - Everything moves on threes, camera included: read `onN(frame, 3)`. Each step gets a new tiny camera offset (up to 4 px), scale (up to 0.5 percent) and rotation (up to 0.3 degrees) from `hash(beat, step)`.
 - Characters jump between poses; walking and riding swap two leg poses while the whole piece slides. Riders bob 3 px on alternate steps.
 - Hard cuts between beats. For a zoom on an earlier shot, cut to the same layers at 1.35x.
-- Labels land on their words: Poppins ExtraBold in white with a 10 px black stroke, rotated minus 3 degrees, key words in `#ffde3b`; they fade and rise over 0.2 s.
+- Labels land on their words: Poppins ExtraBold (`--fonts "Poppins:800"`) in white with a 10 px black stroke, rotated minus 3 degrees, key words in `#ffde3b`; they fade and rise over 0.2 s.
 
 ## Explainer devices
 
@@ -48,7 +48,7 @@ A crude construction-paper cutout cartoon: flat bright shapes with rough scissor
 
 ## Captions
 
-Default `<Captions />` with Poppins Bold at 92 px, white with an 8 px black outline, spoken word in `#FFDE3B`, about 330 px above the bottom at 1080x1920 (`bottom` 0.17). Two or three words a page.
+`captions()` with Poppins Bold at 92 px, white with an 8 px black outline, spoken word in `#FFDE3B`, about 330 px above the bottom at 1080x1920 (`bottom` 0.17). Two or three words a page.
 
 ## Score
 

@@ -1,22 +1,20 @@
 # The fframes engine
 
-Use this route for the styles whose catalogue row says fframes, and for any style when the user names fframes or Rust. [fframes](https://github.com/dmtrKovalenko/fframes) renders video from Rust: every frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, and an audio mixer. The script, shot list, styles and narration are the same as on the Remotion route; only the build, the stills and the render change.
+Use this route for the styles whose catalogue row says fframes, and for any style when the user names fframes or Rust. [fframes](https://github.com/dmtrKovalenko/fframes) renders video from Rust: every frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, and an audio mixer. The script, shot list, styles and narration are the same as for every other engine; only the build, the stills and the render change.
 
 The **fframes-video** skill beside this one is the guide for the build. Call the Skill tool with `fframes-video` before step 6 and follow its rules (plan the motion first, no slop, keep every creative edit inside the crate, no FFmpeg or custom scripts to compose the video). Where it and this file disagree about the build, follow fframes-video.
 
 ## What changes, step by step
 
-| Step | Remotion route | fframes route |
-|---|---|---|
-| 1. Pick styles | as written | as written; each style is its own crate |
-| 2. Check tools | Node, npm, ffmpeg | add Rust (`rustup`) and the system libraries in fframes-video's "Install" section; Node is still needed for narrate |
-| 3. Scaffold | `new-project.mjs` | `cargo fframes new` per style (below); no Remotion project |
-| 4. Script | as written | as written |
-| 5. Narrate | `tools/narrate.mjs` | narrate directly, then `fframes-media.mjs` (below) |
-| 6. Build | `Scene.tsx` per style | the crate's Rust, per fframes-video |
-| 7. Stills | `tools/render.mjs --stills` | `F strip` and `F frame` at beat times |
-| 8. Render | `tools/render.mjs` | `F render -o <project>/out/<id>.mp4` |
-| 10. Free the space | delete `node_modules` | delete each crate's `target/` |
+| Step of `SKILL.md` | fframes route |
+|---|---|
+| 1. Pick styles | as written; each style is its own crate |
+| 2. Check tools | add Rust (`rustup`) and the system libraries in fframes-video's "Install" section; Node is still needed for narrate |
+| 5. Narrate | as written, then `cargo fframes new` and `fframes-media.mjs` per style (below) |
+| 6. Build | the crate's Rust, per fframes-video |
+| 7. Stills | `F strip` and `F frame` at beat times |
+| 8. Render | `F render -o <project>/out/<id>.mp4` |
+| 10. Free the space | delete each crate's `target/` |
 
 ## Layout
 
@@ -26,7 +24,6 @@ The project layout is the shared one in `SKILL.md` step 3. The parts this route 
 <project>/
   script.json  shots.md  sources (as step 4 writes them)
   narration/              narrate's output: narration.wav, words.json, beats.json, captions.json
-                          (.cache/narration/ instead when the project also has a Remotion style)
   fframes/<id>/           one fframes crate per style (its media/ holds the voice and captions)
   out/<id>.mp4
 ```
@@ -56,20 +53,20 @@ node <skill>/../narrate/scripts/narrate.mjs --script <project>/script.json --out
 node <skill>/scripts/fframes-media.mjs --narration <project>/narration --media <project>/fframes/<id>/media
 ```
 
-Add `--silent` to the narrate call for a film with no voice. `EXPLAINER_NARRATE` overrides the path to `narrate.mjs`, as on the Remotion route. Run `fframes-media.mjs` once per crate.
+Add `--silent` to the narrate call for a film with no voice. Run `fframes-media.mjs` once per crate.
 
 `fframes-media.mjs` copies the voice and writes `narration.captions.json` in fframes's caption format. Do not copy narrate's `captions.json` into `media/` yourself: fframes reads any file named `captions.json` as a caption track and refuses it, because narrate's pages use `tokens` and have no `cues`.
 
 ## Build
 
-- Read `styles/<id>.md` for the look, palette, motion, sound and its "Check the stills" list. Its links into [techniques.md](techniques.md) describe Remotion and React code: keep the idea and rebuild it with fframes's parts (`svgr!` SVG, `timeline!` and springs, `fframes::Shader` for SkSL or Shadertoy GLSL on the Skia backend, `fframes::three_d` for 3D). For a 3D style, add `"3d"` and `"wgpu"` to the `fframes` features and draw repeated parts as instances, one set per part type. For stop motion, round the time down to the exposure clock (12 a second) before anything reads it. A raymarched scene works as one full-screen SkSL shader, with the animated values (camera, moving parts, glow) computed in Rust from the word times and passed in as uniforms; it was the slowest of four films to render (18 seconds for 20 seconds of film, against 1 to 3 seconds). If fframes cannot draw part of the look, say so to the user before you build, as fframes-video requires.
+- Read `styles/<id>.md` for the look, palette, motion, sound and its "Check the stills" list. Its links into [techniques.md](techniques.md) describe browser code: keep the idea and rebuild it with fframes's parts (`svgr!` SVG, `timeline!` and springs, `fframes::Shader` for SkSL or Shadertoy GLSL on the Skia backend, `fframes::three_d` for 3D). For a 3D style, add `"3d"` and `"wgpu"` to the `fframes` features and draw repeated parts as instances, one set per part type. For stop motion, round the time down to the exposure clock (12 a second) before anything reads it. A raymarched scene works as one full-screen SkSL shader, with the animated values (camera, moving parts, glow) computed in Rust from the word times and passed in as uniforms; it was the slowest of four films to render (18 seconds for 20 seconds of film, against 1 to 3 seconds). If fframes cannot draw part of the look, say so to the user before you build, as fframes-video requires.
 - Read `<project>/narration/beats.json` and `words.json`, and write the beat starts and the times of the key words from `shots.md` as named Rust constants (`const DOUBLED: f64 = 4.82; // "doubled", beat 3`). Write them by hand: fframes-video does not allow generated data tables.
 - Captions: one `Captions` component on the video, reading `narration.captions.json` ([captions.md](../../fframes-video/references/captions.md) in fframes-video). On a tall frame they live in the bottom quarter, and nothing that matters goes under them.
 - Voice: `AudioTrack::new("narration.wav", Second(0.)..Eof).voice()`.
 - Music and effects: write the score as [audio.md](audio.md) describes and make one finished track:
 
   ```bash
-  node <skill>/template/tools/synth.mjs --narration <project>/narration --score <project>/scores/<id>.json --out <project>/fframes/<id>/media/bed.wav
+  node <skill>/scripts/synth.mjs --narration <project>/narration --score <project>/scores/<id>.json --out <project>/fframes/<id>/media/bed.wav
   ```
 
   Play it beside the voice with `AudioTrack::new("bed.wav", Second(0.)..Eof).gain_db(-3.)` and no `duck_under_voice()`: it is already at its level and quieter while a word is spoken. The 3 dB is measured: fframes 1.5.0 plays a stereo file from the embedded `media/` folder that much louder than the file. For music the user supplies, use the audio map with `duck_under_voice()`.

@@ -4,8 +4,8 @@ A painted feature-anime look: lush gouache skies with towering cumulus, warm gol
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | Canvas + shader: `makeLayer` layers composited in a `ShaderPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | Canvas + shader: `makeLayer` layers composited in a `shader` layer |
 | Techniques | [paint medium shader](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [stroke engines](../references/techniques.md#stroke-engines), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [multiplane camera](../references/techniques.md#multiplane-camera), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion) |
 | Best for | Nostalgic and human stories, nature, seasons, journeys, a life or a place remembered |
 | Less good for | Hard data, comedy that needs snap, clinical or dark subjects |
@@ -24,7 +24,7 @@ A painted feature-anime look: lush gouache skies with towering cumulus, warm gol
 
 1. One painting per beat, as layers from `makeLayer`, back to front: sky, far clouds, near clouds, far land, midground, character cel, foreground (grass, branches, petals). Clouds are clusters of overlapping circles with a flat base cut; hills are noisy splines; buildings are perspective polygons.
 2. Paint texture with a stroke engine: inside each shape's clip path lay 100 to 400 short strokes along the form, each a few percent off the base colour (`hash(shapeId, i)`). Backgrounds are painted once and do not boil.
-3. Composite in one `ShaderPass`: sample each layer with its own parallax offset, roughen edges with noise, add paper tooth and pigment variation, bloom and diffuse the bright areas, then the warm grade, fringing, motes, grain and vignette.
+3. Composite in one `shader` layer: sample each layer with its own parallax offset, roughen edges with noise, add paper tooth and pigment variation, bloom and diffuse the bright areas, then the warm grade, fringing, motes, grain and vignette.
 4. Characters are 2D puppets from part splines with a pose sheet (stand, walk, look up, smile, point, surprise), drawn into the cel layer on twos with key poses held 2 to 6 frames. Hair, ribbons and clothes follow through a few frames late; blinks and mouths are swapped drawings. Held cels where only hair and cloth move suit this look.
 5. Effects (wind streaks, dust, birds, petals, speed lines) are drawn shapes on threes.
 6. For panels, the shader blurs the whole painting (a 13-tap blur, radius about 18 px) and multiplies it by 0.55, then the panel is drawn on top.
@@ -49,7 +49,7 @@ Labels fade and rise 20 px over 0.2 s on their words.
 
 ## Captions
 
-`<Captions fontFamily="Lora" highlight="#FFD27A" />`, loading Lora Bold with `@remotion/google-fonts/Lora`: white with a black outline, the spoken word in warm gold.
+`captions({ font: "Lora", highlight: "#FFD27A" })`, with `--fonts "Lora:700"`: white with a black outline, the spoken word in warm gold.
 
 ## Score
 

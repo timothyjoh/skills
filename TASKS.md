@@ -423,3 +423,17 @@ From the gistschool session (T3 thread 1844a4e1). Bloodshot as its own skill, as
 - [x] T3 Code browser limited to testing the running web app being built in T3 (Tim, 2026-12-30)
 - [x] Browsers section of `~/.claude/CLAUDE.md` now points at pick-browser (Tim approved, 2026-12-30); four fresh Sonnet runs passed, one of them a live scrape
 - [x] Same Browsers section in `~/.codex/AGENTS.md` (Tim, 2026-12-30); three fresh Codex dry runs passed
+
+# Remove Remotion, Cinetic Studio as the default (2026-12-31)
+
+Tim: Cinetic Studio is the default for new videos; motionmaxxing is better than most of our other styles; take Remotion out of the skills (its licence is a problem) and rely on these two, Bloodshot and HyperFrames.
+
+- [x] Scene kit for HyperFrames (story times, motion, captions, 2D, SVG, shaders, three.js with the film pass) in place of the Remotion template
+- [x] Test the kit: one shader style, one SVG style, one three.js style, rendered to MP4
+- [x] 18 styles to HyperFrames; ink-toon and painted to Bloodshot, which has both looks ready
+- [x] explainer-video: no style named means Cinetic Studio, motionmaxxing second; notes on narration, sound and flashing for both
+- [x] synth.mjs and compare.mjs out of the Remotion template; delete the template and new-project.mjs
+- [x] narrate: build whisper.cpp from its own source, not through a Remotion package
+- [x] product-demo: HyperFrames only
+- [ ] Docs, READMEs, plugin.json, changeset, memory; tests; routing check in fresh sessions
+- [ ] Commit

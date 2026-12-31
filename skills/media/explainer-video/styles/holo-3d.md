@@ -4,8 +4,8 @@ High-end sci-fi built as three.js sets: holographic interfaces and floating data
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with a glitch, SVG HUD layer above |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + a copied film pass with a glitch, SVG HUD layer above |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | AI, tech, data, science of the future, "what the scan revealed" stories |
 | Less good for | Earthy history, warm human stories, comedy |
@@ -24,7 +24,7 @@ High-end sci-fi built as three.js sets: holographic interfaces and floating data
 
 1. One set per beat, about seven: a wide establishing set (a field of holographic figures to the horizon, or a holo terrain table), a hero set (one figure on a chrome dais inside a ring emitter), a lab set (a glass column holding a bead helix), a map set, a case set (a glass slab file with a chrome clasp), a site set (wireframe contour terrain with a strand of light rising from it) and a closing set (a branching tree of glowing medallion nodes).
 2. Crowds and medallions are `InstancedMesh` with per-instance colour; the hologram shader reads instance colour so one can switch to magenta.
-3. Copy `FilmPass` beside the scene and add `uGlitch` (0..1): 8 flicker steps over 0.25 s, horizontal bands offset sideways by `hash(band, step)`, and a hue rotation. Base settings: `bloom` 0.9, `bloomThreshold` 0.65, light `aberration`, `vignette` 0.5, `grain` 0.12, `shadowTint` deep blue, `highlightTint` cyan.
+3. Copy the film pass beside the scene ([how](../references/kit.md#3d-and-the-film-pass)) and add `uGlitch` (0..1): 8 flicker steps over 0.25 s, horizontal bands offset sideways by `hash(band, step)`, and a hue rotation. Base settings: `bloom` 0.9, `bloomThreshold` 0.65, light `aberration`, `vignette` 0.5, `grain` 0.12, `shadowTint` deep blue, `highlightTint` cyan.
 4. Map beats put a rounded map panel over the previous set, which is pushed soft and dark behind it (`aperture` up to about 30 with `focus` on the panel, `exposure` down to 0.5). Panel skin: deep navy `#030a1c`, a cyan 30 px grid, translucent cyan land `rgba(41,227,255,0.08)`, cyan 2 px coastlines, a magenta region `rgba(255,46,186,0.55)`, a cyan spread `rgba(41,227,255,0.35)`, magenta dots `#ff2eba`. Draw it as SVG in the overlay, or into a canvas on a plane in the set.
 5. SVG HUD over everything: cyan corner brackets, a REC dot and timecode in the top left computed from the frame, a sweeping scan line, fine horizontal scanlines and a vignette.
 6. Labels: Inter Light uppercase in ice white `#e8fbff`, 0.12 em tracking, a cyan `#29e3ff` glow (`feGaussianBlur` merged under), square brackets either side. Labels fade and rise in over 0.2 s on their words.
@@ -48,7 +48,7 @@ High-end sci-fi built as three.js sets: holographic interfaces and floating data
 
 ## Captions
 
-`<Captions fontFamily="Inter" size={92} outlineWidth={8} highlight="#29E3FF" bottom={0.17} />`: white with a black outline, two or three words per page, the spoken word in cyan.
+`captions({ font: "Inter", size: 92, outlineWidth: 8, highlight: "#29E3FF" })`, with `--fonts "Inter:700"`: white with a black outline, two or three words per page, the spoken word in cyan.
 
 ## Score
 

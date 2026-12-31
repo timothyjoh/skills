@@ -1,18 +1,20 @@
 ## What it does
 
-`explainer-video` makes a short narrated explainer (a vertical short, a reel, or a wide video) in which every frame is computed by code: SVG, canvas, shaders and 3D scenes. It writes and fact-checks the script, narrates it with a local Kokoro voice, times captions and events to the spoken words, synthesises music and sound effects in code, and renders an MP4.
+`explainer-video` makes a short narrated video (a vertical short, a reel, or a wide video) in which every frame is computed by code: SVG, canvas, shaders and 3D scenes. It writes and fact-checks the script, narrates it with a local Kokoro voice, times the picture to the spoken words, adds music and sound effects, renders an MP4 and checks it for unsafe flashing.
+
+Name no style and you get a film directed for your story with [cinetic-studio](./cinetic-studio.md). Name one of 28 styles and you get that look.
 
 The defining constraint: no image model, video model, stock art or footage. The code is the film, so a character never drifts, a re-render gives the same frames, and a change ("slower", "warmer light") is an edit to the code that leaves the rest alone.
 
 ## When to reach for it
 
-The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Name one or more of the 28 styles, or name none and it asks you to pick, with two to four recommendations for your topic. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
+The agent reaches for it when you ask for an explainer video, an animated short, a vertical short or reel, a narrated animation, "make a video about X", or to try several styles side by side. Ask which styles there are and it recommends two to four for your topic. Say "with motionmaxxing" for a film directed by [that skill](./motionmaxxing.md) instead. Any aspect ratio works: 9:16 and 16:9 are the usual ones, and 1:1, 4:5 or 21:9 are fine.
 
 For a 3D motion graphic with an HTML player in one of Futurepedia's atlas looks, use `threejs-3d-styles`. For a video in Rust with no script or narration step, use [fframes-video](./fframes-video.md) on its own. To run several third-party video skills on one brief and compare them, use `video-lineup`.
 
 ## Prerequisites
 
-Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`, and the [narrate](./narrate.md) skill installed beside this one, which makes the voice and word timings. Styles that render in fframes also need Rust and fframes's system libraries. Styles that render in Bloodshot need an Apple silicon Mac and the [bloodshot](./bloodshot.md) skill, which asks before it downloads the engine (about 500 MB). A project with a Remotion style installs about 1 GB of packages. After each finished render the agent deletes them without asking, and reinstalls them with `npm install` when you ask for a change. It does the same with each fframes film's `target/` build folder (about 2 GB). The first narration sets up narrate's shared cache under `~/.cache/narrate` (about 500 MB: its packages and the Kokoro voice).
+Node 20 or newer, `npm`, `ffmpeg` and `ffprobe`, and the [narrate](./narrate.md) skill installed beside this one, which makes the voice and word timings. Styles that render in fframes also need Rust and fframes's system libraries. Styles that render in Bloodshot need an Apple silicon Mac and the [bloodshot](./bloodshot.md) skill, which asks before it downloads the engine (about 500 MB). After each finished render the agent deletes the fframes film's `target/` build folder (about 2 GB) without asking; the next build makes it again. The first narration sets up narrate's shared cache under `~/.cache/narrate` (about 500 MB: its packages and the Kokoro voice).
 
 ## One engine per style
 
@@ -20,14 +22,13 @@ You pick a style, and the style brings its render engine:
 
 | Engine | Styles |
 |---|---|
-| [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML) | flat vector science, newsroom chart, flat type in 3D space and 3D type (both with three.js) |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML, with canvas, shaders and three.js) | 22 of the 28 |
 | [fframes](https://github.com/dmtrKovalenko/fframes) (Rust, through [fframes-video](./fframes-video.md)) | woodblock print, raymarched sci-fi |
-| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | tabletop miniature, mono motion graphics (Remotion if you are not on an Apple silicon Mac); ink and toon, painted and 3D type when you ask for it |
-| Remotion (React and three.js) | the other 20 |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) (path-traced, through [bloodshot](./bloodshot.md)) | ink and toon, painted, tabletop miniature, mono motion graphics; 3D type when you ask for it |
 
-Name an engine to use it for any style ("tv-cartoon in HyperFrames"). The script, shot list, narration, captions, synthesised music and side-by-side comparison work the same with all four. In a blind test of the first three on one script the engines came out close, so the choice is a default, not a limit.
+Name an engine to use it for any style ("tv-cartoon in HyperFrames"). The script, shot list, narration, captions, synthesised music and side-by-side comparison work the same with all three. Without an Apple silicon Mac, all the Bloodshot styles except tabletop miniature are built in HyperFrames.
 
-**Licences:** fframes and Bloodshot are MIT and HyperFrames is Apache-2.0. Remotion is free for individuals, non-profits and companies of up to three people; a larger company needs its paid licence, so name one of the others for company videos.
+**Licences:** fframes and Bloodshot are MIT and HyperFrames is Apache-2.0, so company videos need no paid licence. Earlier versions of this skill also used Remotion, which a company of more than three people has to pay for; it was removed on 2026-12-31. Projects made with it still render on their own.
 
 ## The styles
 
@@ -53,6 +54,6 @@ Every style is built from the same script, narration and shot list, so a compari
 
 - Each film's events (a number counting up, a figure lighting up, a stamp on the reversal) land on the word that names them, and the captions (or, in the two kinetic type styles, the words themselves) show digits where the voice says the number.
 - The film looks like its style in every still, with nothing important under the captions or cut off by the aspect ratio.
-- Re-rendering a style without changes gives the same film.
+- Rendering a film again without changes gives the same film.
 - With several styles, the comparison plays them in sync and each one sounds like its own material (paper, plastic, ink, synth).
 - The report lists the script's sources.

@@ -4,8 +4,8 @@ A documentary investigation shot from above on a vintage map table: parchment ma
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + `FilmPass`, canvas textures for every paper, HTML label layer above |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + the film pass, canvas textures for every paper, HTML label layer above |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Geography, investigations, history, migrations and routes, "where did it start" stories |
 | Less good for | Abstract tech, the future, fast action |
@@ -23,18 +23,18 @@ A documentary investigation shot from above on a vintage map table: parchment ma
 
 ## Build
 
-1. A paper factory: `makePaper({ w, h, stock, draw })` returns a curled plane with its own canvas texture and bump map; `draw` paints the map, photo or clipping onto the stock. Create sheets once in `useMemo`.
+1. A paper factory: `makePaper({ w, h, stock, draw })` returns a curled plane with its own canvas texture and bump map; `draw` paints the map, photo or clipping onto the stock. Create the sheets once, in `setup`.
 2. Lay every beat's material out on one table in areas (crowd photo board, hero portrait, lab clipping, main map, case folder, site photos, family tree board) so the film is one continuous desk.
 3. Pins are a merged sphere and cylinder in an `InstancedMesh`. String is a `TubeGeometry` along a sagging curve between two pins; draw it on by growing `setDrawRange` from the first pin.
 4. Marker lines are drawn into the map's canvas each frame up to `prog(frame, at(word), n)`, with a slight wobble from `hash`, darker ink pooling at stroke ends, and red pencil hatching for filled regions.
-5. Lighting: the spotlight with `VSMShadowMap` shadows, a dim warm fill, nothing else. `FilmPass`: `focus` on the table, `aperture` 6 (the camera is tilted, so the far edge softens), `bloom` 0.25, `vignette` 0.55, `grain` 0.22, `highlightTint` warm `[1.0, 0.86, 0.66]`, `shadowTint` brown `[0.25, 0.17, 0.11]`.
+5. Lighting: the spotlight with `VSMShadowMap` shadows, a dim warm fill, nothing else. Film pass: `focus` on the table, `aperture` 6 (the camera is tilted, so the far edge softens), `bloom` 0.25, `vignette` 0.55, `grain` 0.22, `highlightTint` warm `[1.0, 0.86, 0.66]`, `shadowTint` brown `[0.25, 0.17, 0.11]`.
 6. Labels in an HTML layer above: uppercase bold Courier Prime in dark brown `#1b1410` on a parchment box `rgba(240,226,180,0.94)` rotated minus 2 degrees, with a strip of tape across the top. Accent red `#c8102e`. Labels fade and rise in over 0.2 s.
 
 ## Motion and camera
 
 - The signature is a slow push and slide from above: the camera looks almost straight down (tilted 5 to 10 degrees off vertical so pins stand up and cast shadows), lowers by about 10 percent over the beat while sliding sideways, alternating direction every beat.
 - Real depth replaces the flat parallax: pins, string and the magnifying glass sit above the paper and shift against it as the camera moves.
-- Transitions are 0.4 s cross dissolves. Mount the outgoing and incoming shots as two overlapping `<Sequence>`s, each its own `ThreeCanvas`, and fade the top one; or slide across the table to the next area for a cut-free move.
+- Transitions are 0.4 s cross dissolves. Make the outgoing and incoming shots two layers and [`fade`](../references/kit.md#layers) the upper one in; or slide across the table to the next area for a cut-free move.
 - The reversal: the lamp flickers twice and the camera kicks.
 
 ## Explainer devices
@@ -49,7 +49,7 @@ A documentary investigation shot from above on a vintage map table: parchment ma
 
 ## Captions
 
-`<Captions fontFamily="Courier Prime" size={92} outlineWidth={8} highlight="#C8102E" bottom={0.17} />`: white with a black outline, two or three words per page, the spoken word in red. Load the font with `@remotion/google-fonts/CourierPrime`.
+`captions({ font: "Courier Prime", size: 92, outlineWidth: 8, highlight: "#C8102E" })`: white with a black outline, two or three words per page, the spoken word in red. Start with `--fonts "Courier Prime:700"`.
 
 ## Score
 

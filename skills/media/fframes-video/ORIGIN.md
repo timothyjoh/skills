@@ -14,7 +14,7 @@ Files taken: `SKILL.md` and `references/` (design, api, audio, 3d, captions), by
 
 ## Why it is here
 
-fframes renders video from Rust code: each frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, an audio mixer and an ffmpeg encoder. This skill is the upstream author's own guide for building fframes videos. It stands on its own, and `explainer-video` beside it uses it as an optional second engine in place of Remotion.
+fframes renders video from Rust code: each frame is an SVG tree, with a live preview window, frame and contact-sheet checks from the command line, an audio mixer and an ffmpeg encoder. This skill is the upstream author's own guide for building fframes videos. It stands on its own, and `explainer-video` beside it uses it as the engine for two of its styles.
 
 ## Keeping it current
 

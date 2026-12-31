@@ -4,8 +4,8 @@ A documentary explainer made of torn paper, halftone photo cutouts and risograph
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | Canvas + shader: `makeLayer` plates and pieces into one `ShaderPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | Canvas + shader: `makeLayer` plates and pieces into one `shader` layer |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Documentary, politics, economics, history with evidence, "the record shows" stories |
 | Less good for | Playful or cosy topics, colour-coded data with many series |
@@ -22,7 +22,7 @@ A documentary explainer made of torn paper, halftone photo cutouts and risograph
 
 1. For each beat draw three depth layers with `makeLayer`: back (sky or wall, mostly tonal), mid (the photo cutout subject) and front (torn bands, labels, props).
 2. Within each layer keep two plates: black (tonal content in greyscale plus solid shapes) and red (solid shapes plus a coarse screen for tints).
-3. The `ShaderPass` prints them:
+3. The `shader` layer prints them:
    - halftone: a dot screen at 45 degrees with a 6 to 8 px cell on the black plate and 15 degrees on the red, dot size from the plate value;
    - misregistration 1 to 2 px per plate, re-seeded per drawing;
    - roller banding: horizontal density bands of 3 to 5 percent from slow 1D noise;
@@ -48,7 +48,7 @@ A documentary explainer made of torn paper, halftone photo cutouts and risograph
 
 ## Captions
 
-Default `<Captions />` with Lora Bold (`@remotion/google-fonts/Lora`) at 92 px, white with an 8 px black outline, spoken word in `#E1251B`, about 330 px above the bottom at 1080x1920. Two or three words a page.
+`captions()` with Lora Bold (`--fonts "Lora:700"`) at 92 px, white with an 8 px black outline, spoken word in `#E1251B`, about 330 px above the bottom at 1080x1920. Two or three words a page.
 
 ## Score
 

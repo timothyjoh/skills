@@ -1,6 +1,6 @@
 # Building it in code
 
-Every style here is drawn by code that computes each frame: no image model, no video model, no stock art. "In code" covers several quite different engines. Each style file names the techniques it uses; read those sections before building it.
+Every style here is drawn by code that computes each frame: no image model, no video model, no stock art. "In code" covers several quite different engines. Each style file names the techniques it uses; read those sections before building it. The code names here (`svg`, `shader`, `makeLayer`, `onN`) come from the [scene kit](kit.md); in Bloodshot or fframes, build the same idea with that engine's parts.
 
 ## Contents
 
@@ -21,11 +21,11 @@ Every style here is drawn by code that computes each frame: no image model, no v
 
 ## SVG motion graphics
 
-Flat vector shapes as React SVG: paths, rects, gradients, masks, clip paths. Animate attributes per frame (transform, dash offset for lines that draw on, opacity). Filters do texture: `feGaussianBlur` + `feMerge` for glow, `feTurbulence` + `feDisplacementMap` for brushed or wobbly edges (vary the turbulence `seed` per drawing for a boil). Text is real text, so counters can use tabular figures. Quickest route to crisp, legible explainer graphics. Styles: mono-motion-graphics, spot-colour, flat-vector-science, ink-scroll, tv-cartoon, quirky-absurd, retro-futurism.
+Flat vector shapes as SVG markup: paths, rects, gradients, masks, clip paths. Animate attributes per frame (transform, dash offset for lines that draw on, opacity). Filters do texture: `feGaussianBlur` + `feMerge` for glow, `feTurbulence` + `feDisplacementMap` for brushed or wobbly edges (vary the turbulence `seed` per drawing for a boil). Text is real text, so counters can use tabular figures. Quickest route to crisp, legible explainer graphics. Styles: mono-motion-graphics, spot-colour, flat-vector-science, ink-scroll, tv-cartoon, quirky-absurd, retro-futurism.
 
 ## Printing plates: canvas layers through a medium shader
 
-Draw the picture as separate greyscale masks on offscreen canvases (`makeLayer`), one per ink or plate, then composite them in a `ShaderPass` that imitates the medium:
+Draw the picture as separate greyscale masks on offscreen canvases (`makeLayer`), one per ink or plate, then composite them in a `shader` layer that imitates the medium:
 
 - woodblock: light block, deep block, black key block; slight misregistration that changes per print, wood grain inside flat colour, paper fibre, uneven ink, deckled sheet edge
 - risograph: one halftone screen per ink (dots, lines or grain), multiply overprint, roller banding, pinholes
@@ -56,7 +56,7 @@ Hundreds or thousands of the same object with `THREE.InstancedMesh`, one matrix 
 
 ## Raymarching signed-distance fields
 
-The whole world is one fragment shader in a `ShaderPass`: a distance function for the subject, the place it lives in and whatever acts on it, combined with smooth min; march a ray per pixel, shade with normals from the distance gradient, fog by distance, glow from emissive seams. Raymarch at half resolution if slow. Camera path, banking and reveal are uniforms driven by the frame. Effects (bloom, streaks, god rays, aberration, grain, letterbox) go in the same shader or a second pass. Style: raymarched-sci-fi.
+The whole world is one full-screen fragment shader: a distance function for the subject, the place it lives in and whatever acts on it, combined with smooth min; march a ray per pixel, shade with normals from the distance gradient, fog by distance, glow from emissive seams. Raymarch at half resolution if slow. Camera path, banking and reveal are uniforms driven by the frame. Effects (bloom, streaks, god rays, aberration, grain, letterbox) go in the same shader or a second pass. Style: raymarched-sci-fi.
 
 ## Sprites in a 3D diorama
 
@@ -73,7 +73,7 @@ Style: neon-megacity.
 
 ## The film pipeline
 
-What makes code-rendered frames look photographed rather than computed. `FilmPass` gives bloom, depth of field, chromatic aberration, split-tone grade, vignette, grain and letterbox. Add per style when needed: anamorphic streaks (bright pixels blurred horizontally), screen-space god rays (radial blur of bright pixels from the light's screen position), radial motion blur, lens dirt, gate weave (tiny per-frame offset), print warmth. Grain re-seeds every frame; gate weave and flicker change per drawing.
+What makes code-rendered frames look photographed rather than computed. The kit's film pass gives bloom, depth of field, chromatic aberration, split-tone grade, vignette, grain and letterbox. Add per style when needed: anamorphic streaks (bright pixels blurred horizontally), screen-space god rays (radial blur of bright pixels from the light's screen position), radial motion blur, lens dirt, gate weave (tiny per-frame offset), print warmth. Grain re-seeds every frame; gate weave and flicker change per drawing.
 
 ## Cadence: ones, twos, threes and stop motion
 

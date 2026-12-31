@@ -4,8 +4,8 @@ An atomic-age poster come to life: gouache flats and airbrushed gradients, round
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG + shader: SVG path data drawn into canvas layers for a `ShaderPass`, with labels and panels in an SVG overlay |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | SVG + shader: SVG path data drawn into canvas layers for a `shader` layer, with labels and panels in an SVG overlay |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [printing plates](../references/techniques.md#printing-plates-canvas-layers-through-a-medium-shader), [multiplane camera](../references/techniques.md#multiplane-camera), [film pipeline](../references/techniques.md#the-film-pipeline), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Space, inventions, transport, "the future that was", big optimistic claims |
 | Less good for | Grim or intimate stories, organic nature subjects |
@@ -22,8 +22,8 @@ An atomic-age poster come to life: gouache flats and airbrushed gradients, round
 ## Build
 
 1. Author every shape as SVG path data. For the painted layers, draw the paths into `makeLayer` canvases with `new Path2D(d)`: one mask per flat colour, plus airbrush masks (shapes drawn and blurred 20 to 60 px).
-2. Keep labels, counters and panels in an SVG overlay above the `ShaderPass`, so text stays crisp.
-3. The `ShaderPass` paints the poster:
+2. Keep labels, counters and panels in an SVG overlay above the `shader` layer, so text stays crisp.
+3. The `shader` layer paints the poster:
    - gouache: flat colour per mask, density varied 3 to 5 percent by low-frequency noise;
    - airbrush: blurred masks plus fine stochastic speckle where the gradient fades;
    - halftone print grain over the whole image (fine dots, 4 px cell);
@@ -36,7 +36,7 @@ An atomic-age poster come to life: gouache flats and airbrushed gradients, round
 - Each beat is a slow pan-and-zoom: zoom 1.02 to 1.12 with a sideways pan of 3 to 4 percent that alternates direction from beat to beat.
 - Motion is smooth on ones: rockets glide on eased arcs, orbits spin, starburst rays rotate slowly, glows pulse.
 - Transitions: a 0.45 s iris wipe that opens from the centre, a circle clip with a 6 px cream rim.
-- Labels land on their words: an uppercase geometric sans (Josefin Sans Bold via `@remotion/google-fonts/JosefinSans`) in cream `#fff3dc` with a 6 px deep teal `#0e3b43` stroke, key words in orange; they fade and rise over 0.2 s.
+- Labels land on their words: an uppercase geometric sans (Josefin Sans Bold; start with `--fonts "Josefin Sans:700,Questrial"`) in cream `#fff3dc` with a 6 px deep teal `#0e3b43` stroke, key words in orange; they fade and rise over 0.2 s.
 
 ## Explainer devices
 
@@ -49,7 +49,7 @@ An atomic-age poster come to life: gouache flats and airbrushed gradients, round
 
 ## Captions
 
-Default `<Captions />` with a geometric rounded sans (Questrial via `@remotion/google-fonts/Questrial`) at 92 px, white with an 8 px black outline, spoken word in `#FF8A1F`, about 330 px above the bottom at 1080x1920.
+`captions()` with a geometric rounded sans (Questrial, `weight: 400`) at 92 px, white with an 8 px black outline, spoken word in `#FF8A1F`, about 330 px above the bottom at 1080x1920.
 
 ## Score
 

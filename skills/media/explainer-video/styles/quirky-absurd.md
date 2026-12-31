@@ -4,8 +4,8 @@ An absurd cartoon in pastel candy colours: wobbly hand-drawn lines that boil, go
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG (React) |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | SVG (`svg` layers) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Weird facts, comedy, absurd true stories, light science with a silly angle |
 | Less good for | Sombre or sensitive topics, precise data, anything that needs authority |
@@ -19,14 +19,14 @@ An absurd cartoon in pastel candy colours: wobbly hand-drawn lines that boil, go
 - Characters: original designs with tiny bodies and huge round heads (the head about 60 percent of the height), noodle arms and enormous googly eyes.
 - Googly eyes on everything: props, buildings, hills, clouds, the map, the counter digits. A white disc with a purple outline and a black-violet pupil `#2a1f5c` that rolls loosely.
 - Surreal jokes in the set: a hill that blinks, a sweating sun, a test tube with tiny arms, a cloud wearing a hat. One per shot, never the point of the beat.
-- Labels: Poppins ExtraBold in pink `#ff5fa2` with a 12 px white stroke, tilted 4 degrees and gently wobbling; accent violet `#7b5cff`.
+- Labels: Poppins ExtraBold (`--fonts "Poppins:800"`) in pink `#ff5fa2` with a 12 px white stroke, tilted 4 degrees and gently wobbling; accent violet `#7b5cff`.
 
 ## Build
 
 1. A shared `Wobble` filter in `<defs>` wrapping the whole scene group; its `seed` is `Math.floor(frame / fps * 8)` (the boil clock, about 8 drawings a second).
-2. A `GooglyEye` component: the pupil offset is the lagged difference of the eye's own position, `pos(frame - 4) - pos(frame)`, scaled and clamped inside the eye, plus a damped wobble after each move. It stays a pure function of the frame.
+2. A `googlyEye(x, y, pos, frame)` function that returns markup: the pupil offset is the lagged difference of the eye's own position, `pos(frame - 4) - pos(frame)`, scaled and clamped inside the eye, plus a damped wobble after each move. It stays a pure function of the frame.
 3. Characters are SVG puppets on twos with big squash and stretch: on landing, scale y 0.8 and x 1.15 for 2 frames, then settle with `backOut`.
-4. Every prop component takes a pair of `GooglyEye`s by default; turn them off only for the label text.
+4. Every prop function adds a pair of googly eyes by default; turn them off only for the label text.
 5. Sets stay simple: a flat pastel ground, round hills, doodled clouds, a few big props.
 
 ## Motion and camera
@@ -47,7 +47,7 @@ An absurd cartoon in pastel candy colours: wobbly hand-drawn lines that boil, go
 
 ## Captions
 
-`<Captions highlight="#FF5FA2" />`: Poppins Bold, white with a black outline, the spoken word in candy pink. Keep captions still; the wobble belongs to the picture.
+`captions({ highlight: "#FF5FA2" })`: Poppins Bold, white with a black outline, the spoken word in candy pink. Keep captions still; the wobble belongs to the picture.
 
 ## Score
 

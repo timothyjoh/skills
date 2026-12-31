@@ -1,6 +1,6 @@
 ---
 name: product-demo
-description: Make a product demo video in the brand's style. For software, the app's real screens are captured and rebuilt in code so every part can move; for physical products, real product photos drive generated shots. Storyboard first, then voiceover with word timings, then a render in HyperFrames or Remotion (you pick per run).
+description: Make a product demo video in the brand's style. For software, the app's real screens are captured and rebuilt in code so every part can move; for physical products, real product photos drive generated shots. Storyboard first, then voiceover with word timings, then a render in HyperFrames.
 argument-hint: "<product name or URL> [--length 30|60|90] [--aspect 16:9|9:16|1:1]"
 disable-model-invocation: true
 ---
@@ -12,9 +12,9 @@ A good demo shows a few features clearly at a pace that fits the brand. The inpu
 ## Prerequisites
 
 - **The brand's `DESIGN.md`** (project root or a path the user gives). If it is missing, ask the user to run `/design-system` first (a typed command; you cannot start it), or confirm a one-off direction in a message.
-- **A renderer**, chosen per run in step 2:
-  - **HyperFrames** (HeyGen, Apache-2.0): HTML scenes rendered to MP4, with a Studio app to preview before the slow render. The user installs it: `claude plugin marketplace add heygen-com/hyperframes`, then `claude plugin install hyperframes@hyperframes` (or `npx skills add heygen-com/hyperframes`). Needs Node 22 or newer.
-  - **Remotion**, through the **explainer-video** skill's project template: resolve its script as `../explainer-video/scripts/new-project.mjs` relative to this skill's folder, or set `PRODUCT_DEMO_EXPLAINER` to that skill's folder. Needs Node 20 or newer, `npm` and `ffmpeg`.
+- **The renderer:** [HyperFrames](https://github.com/heygen-com/hyperframes) (HeyGen, Apache-2.0), which turns HTML scenes into an MP4. There are two ways in:
+  - Its own plugin, with ready-made scenes and a Studio app to preview before the slow render. The user installs it: `claude plugin marketplace add heygen-com/hyperframes`, then `claude plugin install hyperframes@hyperframes` (or `npx skills add heygen-com/hyperframes`). Needs Node 22 or newer.
+  - Without the plugin, the scene kit in the **explainer-video** skill beside this one: `../explainer-video/scripts/new-scene.mjs` relative to this skill's folder, or set `PRODUCT_DEMO_EXPLAINER` to that skill's folder. Needs Node 20 or newer, `npx` and `ffmpeg`.
 - **Voiceover:** the **narrate** skill (local Kokoro voice with word timings). Call the Skill tool with `narrate`.
 - **Photoreal shots, B-roll, music:** the **gen-media** skill.
 - **A browser tool** driving the user's own browser, for the app's screens and for demo references (Product Hunt, Product Video Examples when signed in). When the user says to use Brave, call the Skill tool with `brave-browser` first.
@@ -36,7 +36,7 @@ Ask in one message, with a suggested answer for each:
 - Length (30, 60 or 90 seconds) and aspect ratio (16:9, 9:16, 1:1).
 - Software or physical product.
 - Voiceover or none; music or none.
-- Renderer: HyperFrames or Remotion. Suggest HyperFrames when the scenes are rebuilt web UI and the user wants to preview in its Studio; Remotion when the explainer-video kit (captions, film pass, synthesised music) is useful or HyperFrames is not installed.
+- A tour of features, or a launch film led by one idea. For a launch film, stop here and call the Skill tool with `cinetic-studio` (or `motionmaxxing` when the user names it), and give it the brief and `DESIGN.md`.
 
 Check: `demo/brief.md` holds all of the above.
 
@@ -73,21 +73,21 @@ If there is a voiceover, call the Skill tool with `narrate` and narrate `demo/sc
 
 ### 8. Build
 
-**HyperFrames:** call the Skill tool with `hyperframes` and follow it. Give it the storyboard, the rebuilt screens, the brand tokens and the narration with its word timings. Its catalog has product-demo scenes (for example a pinned product mock that swaps feature states while captions advance, and phone, tablet and desktop mocks fanned out); use them where they fit the storyboard and restyle them to `DESIGN.md`. Its skill asks once whether to send HeyGen a usage note; pass that question to the user.
+**With the HyperFrames plugin:** call the Skill tool with `hyperframes` and follow it. Give it the storyboard, the rebuilt screens, the brand tokens and the narration with its word timings. Its catalog has product-demo scenes (for example a pinned product mock that swaps feature states while captions advance, and phone, tablet and desktop mocks fanned out); use them where they fit the storyboard and restyle them to `DESIGN.md`. Its skill asks once whether to send HeyGen a usage note; pass that question to the user.
 
-**Remotion:** scaffold with explainer-video's script, with a custom style named for the product:
+**Without the plugin:** start a scene with explainer-video's script:
 
 ```bash
-node <explainer-video>/scripts/new-project.mjs --dir demo/video --aspect 16:9 --styles product-demo --title "<product> demo"
+node <explainer-video>/scripts/new-scene.mjs --dir demo/video --narration demo/audio --aspect 16:9 --fonts "<brand font>:400:700" --title "<product> demo"
 ```
 
-Then read explainer-video's `references/kit.md` and build the scene in `src/styles/product-demo/` from the rebuilt screens. Use its narration, music and render tools as that skill describes.
+Then read explainer-video's `references/kit.md` and build `demo/video/assets/scene.js` from the rebuilt screens: put their markup in `html((frame) => ...)` layers and their CSS in the page, and move the parts by frame. With no voiceover, run narrate with `--silent` first, so that the folder has the beat times. Its `references/hyperframes.md` has the checks and the render.
 
 Check: stills at every storyboard line, compared with the storyboard; fix and re-render stills until they match. Then render the full video and watch it once end to end.
 
 ### 9. Sound and extra shots
 
-Music and sound effects: the Remotion route can synthesise them (explainer-video's `synth.mjs`); otherwise, or when the user wants a produced track, call the Skill tool with `gen-media`. B-roll and live-action shots also go through gen-media, from real product photos when the product is physical. Keep music well under the voice.
+Music and sound effects: explainer-video's `scripts/synth.mjs` can synthesise them (its `references/audio.md` says how); otherwise, or when the user wants a produced track, call the Skill tool with `gen-media`. B-roll and live-action shots also go through gen-media, from real product photos when the product is physical. Keep music well under the voice.
 
 ### 10. Deliver
 

@@ -4,8 +4,8 @@ A tabletop film of glossy plastic toy bricks, shot on a macro lens one exposure 
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + `FilmPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + the film pass |
 | Techniques | [instanced systems](../references/techniques.md#instanced-systems), [stop motion cadence](../references/techniques.md#cadence-ones-twos-threes-and-stop-motion), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | How things are built, processes in steps, playful science and history, anything with counting |
 | Less good for | Sombre topics, fine detail, faces with subtle expression |
@@ -26,7 +26,7 @@ A tabletop film of glossy plastic toy bricks, shot on a macro lens one exposure 
 3. Bricks arrive by hopping from a loose pile or dropping from above: two or three discrete hops (stop motion has no smooth arcs at 12 fps), then a squash on landing (scale y 0.85 for one exposure) and settle.
 4. Effects are bricks: smoke is white and grey round 1x1s that pop in, grow in clusters and drift; fire is translucent orange and yellow round pieces with an emissive core; water is translucent blue plates. Never particles or blur.
 5. Lighting: one warm key light with soft shadows (`VSMShadowMap`), a cool fill, a soft environment from a `RoomEnvironment` PMREM for the reflections. The key light's intensity flickers by 2 to 3 percent per exposure.
-6. `FilmPass` with `focus` on the subject, `aperture` 10 to 16 for macro depth of field, light `bloom` on the translucent pieces, `grain` 0.2, `vignette` 0.4, warm highlights.
+6. Film pass with `focus` on the subject, `aperture` 10 to 16 for macro depth of field, light `bloom` on the translucent pieces, `grain` 0.2, `vignette` 0.4, warm highlights.
 
 ## Motion and camera
 
@@ -45,7 +45,7 @@ A tabletop film of glossy plastic toy bricks, shot on a macro lens one exposure 
 
 ## Captions
 
-Default captions work. For a tighter fit, draw caption words as 1x1 tile pixel text on a dark plate (`renderPage`), still with the spoken word in yellow.
+Default captions work. For a tighter fit, draw caption words as 1x1 tile pixel text on a dark plate ([`page`](../references/kit.md#captions)), still with the spoken word in yellow.
 
 ## Score
 

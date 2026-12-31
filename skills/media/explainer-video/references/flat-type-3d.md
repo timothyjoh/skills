@@ -22,7 +22,7 @@ node <skill>/../narrate/scripts/narrate.mjs --script <project>/script.json --out
 node $T new --dir <project>/hyperframes/flat-type-3d --narration <project>/narration --aspect 16:9 --title "<title>"
 ```
 
-This replaces the `new-hyperframes.mjs` call. It adds three.js, the letters and the kit in `assets/`. Run it again when the narration changes or after you write `assets/bed.wav`: it brings in the new words and sound and leaves `film.mjs` alone. When the project also has a Remotion style, the narration folder is `<project>/.cache/narration`.
+This replaces the `new-hyperframes.mjs` call. It adds three.js, the letters and the kit in `assets/`. Run it again when the narration changes or after you write `assets/bed.wav`: it brings in the new words and sound and leaves `film.mjs` alone.
 
 The starter film already sets any script as plain posters with doors between them, and passes the audit. Take a few stills to see that the machine works, then replace its scenes one by one, following `shots.md`. Left as it is, the starter is dull: it has none of the ideas in depth that make the style.
 

@@ -4,8 +4,8 @@ A rain-soaked city at night: towers of lit rooms, signs in invented glyphs, wet 
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + a copied `FilmPass` with streaks and lens rain |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + a copied film pass with streaks and lens rain |
 | Techniques | [city tricks](../references/techniques.md#city-tricks-interior-mapping-reflections-rain), [instanced systems](../references/techniques.md#instanced-systems), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Tech, cities, surveillance and privacy, the future, "how many people, devices, homes" numbers |
 | Less good for | Nature, history before electricity, bright cheerful topics |
@@ -27,7 +27,7 @@ A rain-soaked city at night: towers of lit rooms, signs in invented glyphs, wet 
 3. Signs: one `CanvasTexture` atlas (2048 square) of glyph strings from `makeLayer`; planes with `toneMapped: false` and colour times 3 so they bloom. Flicker a few with `hash(signId, Math.floor(frame / 3))`.
 4. Planar reflection: a camera mirrored under y = 0 renders into a half-size target before the main render; the street samples it in screen space with a ripple offset from the splash rings.
 5. Rain: 6,000 instanced thin quads, `y = top - mod(speed * t + hash(i) * h, h)`, stretched along the fall direction and the camera's motion. Steam: soft canvas-noise billboards that rise and fade.
-6. Copy `FilmPass` beside the scene and add: anamorphic streaks (a 24-tap horizontal blur of pixels over threshold, tinted cyan), motion blur (8 taps along a screen-space camera velocity uniform), and 40 lens raindrops (hashed screen circles that refract the image with a sphere normal; a few slide down slowly). Settings: `bloom` 0.9, `bloomThreshold` 0.8, light `aberration`, `vignette` 0.45, `grain` 0.3, `saturation` 1.1, `shadowTint` teal `[0.02, 0.12, 0.14]`, `highlightTint` magenta `[1.0, 0.45, 0.8]`.
+6. Copy the film pass beside the scene ([how](../references/kit.md#3d-and-the-film-pass)) and add: anamorphic streaks (a 24-tap horizontal blur of pixels over threshold, tinted cyan), motion blur (8 taps along a screen-space camera velocity uniform), and 40 lens raindrops (hashed screen circles that refract the image with a sphere normal; a few slide down slowly). Settings: `bloom` 0.9, `bloomThreshold` 0.8, light `aberration`, `vignette` 0.45, `grain` 0.3, `saturation` 1.1, `shadowTint` teal `[0.02, 0.12, 0.14]`, `highlightTint` magenta `[1.0, 0.45, 0.8]`.
 
 ## Motion and camera
 
@@ -39,7 +39,7 @@ A rain-soaked city at night: towers of lit rooms, signs in invented glyphs, wet 
 
 - Hook number: a tower-high billboard shows the counter in segmented digits drawn into its sign canvas, magenta on black, climbing on the word.
 - Crowd or grid: the tower face is the grid. On the word, a block of 12 windows goes dark except one, which turns magenta and blooms.
-- Evidence: a glowing sign plate over the stall (cyan border, dark glass) in the SVG layer above the canvas, with the claim typed on word by word in Chakra Petch SemiBold.
+- Evidence: a glowing sign plate over the stall (cyan border, dark glass) in the SVG layer above the canvas, with the claim typed on word by word in Chakra Petch SemiBold (`--fonts "Chakra Petch:600"`).
 - Map or diagram: crest the roof into a top-down view; the street grid is the map. Towers light magenta outward from a point (per-instance colour by distance from the origin against time).
 - Comparison: three to five towers rise from the street to their values, rooms lighting floor by floor, a value on each rooftop sign.
 - Reversal: a blackout. Lit rooms drop to 10 percent for 4 frames, signs sputter out, the camera kicks, and fewer rooms come back.
@@ -47,7 +47,7 @@ A rain-soaked city at night: towers of lit rooms, signs in invented glyphs, wet 
 
 ## Captions
 
-Default captions with the spoken word in magenta: `<Captions highlight="#ff2e9a" />`. Keep the bottom quarter free of bright signs so the white text holds.
+Default captions with the spoken word in magenta: `captions({ highlight: "#ff2e9a" })`. Keep the bottom quarter free of bright signs so the white text holds.
 
 ## Score
 

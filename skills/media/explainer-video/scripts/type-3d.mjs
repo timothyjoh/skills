@@ -52,7 +52,7 @@ export async function fresh({ dir, narration, aspect = "16:9", title }, kit = { 
 }
 
 /** Turn the canvas page of new-hyperframes.mjs into one that waits for the three.js scene. */
-export function page(html) {
+export function page(html, fps = FPS) {
   const a = html.indexOf('    <script src="assets/scene.js"></script>'), b = html.indexOf("  </body>");
   if (a < 0 || b < a) throw new Error("index.html is not the page new-hyperframes.mjs makes");
   return html.slice(0, a) + `    <script>
@@ -62,7 +62,7 @@ export function page(html) {
       window.__hf.buildReady.set = new Promise((done) => { film.ready = done; });
       const tl = gsap.timeline({ paused: true });
       tl.set({}, {}, +document.getElementById("root").dataset.duration);
-      window.addEventListener("hf-seek", (e) => { film.t = Math.round(e.detail.time * ${FPS}) / ${FPS}; if (film.render) film.render(film.t); });
+      window.addEventListener("hf-seek", (e) => { film.t = Math.round(e.detail.time * ${fps}) / ${fps}; if (film.render) film.render(film.t); });
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
     </script>

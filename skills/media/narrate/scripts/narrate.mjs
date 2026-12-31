@@ -49,7 +49,7 @@ const fail = (msg, code = 2) => {
 
 // ---------- setup: install pinned packages into the runtime folder ----------
 function runtimeReady() {
-  return ["kokoro-js", "@remotion/install-whisper-cpp"].every((p) => fs.existsSync(path.join(RUNTIME, "node_modules", p, "package.json")));
+  return fs.existsSync(path.join(RUNTIME, "node_modules/kokoro-js/package.json"));
 }
 function setup() {
   fs.mkdirSync(RUNTIME, { recursive: true });
@@ -78,11 +78,8 @@ if (args[0] === "setup") {
   setup();
   let whisper;
   if (flag("whisper")) {
-    const w = await load("@remotion/install-whisper-cpp");
-    const to = process.env.NARRATE_WHISPER_DIR ?? WHISPER;
-    await w.installWhisperCpp({ to, version: "1.5.5", printOutput: false });
-    await w.downloadWhisperModel({ model: "base.en", folder: to, printOutput: false });
-    whisper = to;
+    const { installWhisper } = await import("./whisper-cpp.mjs");
+    whisper = await installWhisper(process.env.NARRATE_WHISPER_DIR ?? WHISPER);
   }
   console.log(JSON.stringify({ home: HOME, runtime: RUNTIME, ready: runtimeReady(), whisper }));
   process.exit(0);

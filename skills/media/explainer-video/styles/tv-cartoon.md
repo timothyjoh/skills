@@ -4,8 +4,8 @@ A prime-time TV cartoon: bold clean black outlines, flat cel colours, round-eyed
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | SVG (React) |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | SVG (`svg` layers) |
 | Techniques | [SVG motion graphics](../references/techniques.md#svg-motion-graphics), [2D puppets and cels](../references/techniques.md#2d-puppets-and-cels), [multiplane camera](../references/techniques.md#multiplane-camera), [explainer devices](../references/techniques.md#explainer-devices) |
 | Best for | Comic explainers, everyday science, "how does that work" stories, history told with jokes |
 | Less good for | Calm or sombre stories, fine texture, lush scenery |
@@ -18,14 +18,14 @@ A prime-time TV cartoon: bold clean black outlines, flat cel colours, round-eyed
 - Palette: sky `#58b8f5` to `#bfe8ff`, grass `#9ad86a`, sunny yellow `#ffe14d`, orange `#ff6b3d`, teal `#2fb7a8`, purple `#8a5cd6`, and natural, varied skin tones (`#f2c79a`, `#d9a06b`, `#a8683e`, `#6e4326`).
 - Characters: original designs with big round white eyes that touch, small black pupils, simple line mouths or an overbite, rounded noses, four-finger hands and readable hair silhouettes.
 - Retro sci-fi touches where they fit: boomerang and atom shapes, rounded chrome props, little starbursts on the walls, a flying saucer in the sky as a background gag.
-- Labels: Poppins ExtraBold in yellow `#ffe14d` with a 9 px `#1b1b1b` stroke (`paintOrder="stroke"`); accent `#ff6b3d`.
+- Labels: Poppins ExtraBold (`--fonts "Poppins:800"`) in yellow `#ffe14d` with a 9 px `#1b1b1b` stroke (`paint-order="stroke"`); accent `#ff6b3d`.
 
 ## Build
 
 1. One `<svg>` per beat, split into three groups for multiplane: sky and far set, mid set, characters and foreground.
 2. Characters are SVG puppets: parts as paths in nested `<g>` with pivots, a pose sheet (neutral, point, shrug, shock, cheer, smug, think), animated on twos (`onN(frame, 2)`), with blinks and mouths as swapped drawings.
 3. Outline each part by drawing it twice: a black stroke at double width underneath, then the fill on top, so overlapping parts stay clean.
-4. Sets (living rooms, labs, streets, hills, a crowd to the horizon) from flat perspective polygons; repeated items (windows, test tubes, heads in a crowd) from small components with seeded colour variation (`hash`).
+4. Sets (living rooms, labs, streets, hills, a crowd to the horizon) from flat perspective polygons; repeated items (windows, test tubes, heads in a crowd) from small functions with seeded colour variation (`hash`).
 5. No texture overlay, no grain and no boil: this look is crisp. The only filter is the blur behind panels.
 
 ## Motion and camera
@@ -48,7 +48,7 @@ Labels `pop` in over 8 frames on their words.
 
 ## Captions
 
-`<Captions highlight="#FFE14D" />`: Poppins Bold, white with a black outline, the spoken word in label yellow.
+`captions({ highlight: "#FFE14D" })`: Poppins Bold, white with a black outline, the spoken word in label yellow.
 
 ## Score
 

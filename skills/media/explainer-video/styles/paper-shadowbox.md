@@ -4,8 +4,8 @@ A layered cut-paper diorama: flat paper layers stacked in depth, with real soft 
 
 | | |
 |---|---|
-| Renders in | Remotion |
-| Drawn with | three.js: `ThreeCanvas` + `FilmPass` |
+| Renders in | HyperFrames, on the [scene kit](../references/kit.md) |
+| Drawn with | three.js: `three3D` + the film pass |
 | Techniques | [paper-piece systems](../references/techniques.md#paper-piece-systems), [multiplane camera](../references/techniques.md#multiplane-camera), [2D puppets](../references/techniques.md#2d-puppets-and-cels), [film pipeline](../references/techniques.md#the-film-pipeline) |
 | Best for | Science "inside the thing" explainers, anatomy, how a machine or organism works, sea and forest worlds |
 | Less good for | Fast data comparisons, many numbers in one beat, gritty or urban topics |
@@ -26,7 +26,7 @@ A layered cut-paper diorama: flat paper layers stacked in depth, with real soft 
 3. Puppet strips: segment i hangs from the end of segment i-1; its angle is `curl * (i / n) * sin(phase - i * lag)`, so curling travels down the strip with follow-through. Pose keys for curl, uncurl, droop and reach.
 4. Lanterns: stacked ring segments (or a `LatheGeometry`) in cream paper with an emissive yellow interior and a small `PointLight` inside, so they light the layers around them.
 5. Labels and numbers are canvas text on their own cut-paper planes inside the stack, so they cast shadows too.
-6. `FilmPass`: `focus` on the active layer, `aperture` 6 to 10, `bloom` 0.4 with a threshold that only catches lanterns, `grain` 0.15, `vignette` 0.35, warm `highlightTint`.
+6. Film pass: `focus` on the active layer, `aperture` 6 to 10, `bloom` 0.4 with a threshold that only catches lanterns, `grain` 0.15, `vignette` 0.35, warm `highlightTint`.
 
 ## Motion and camera
 
@@ -46,7 +46,7 @@ A layered cut-paper diorama: flat paper layers stacked in depth, with real soft 
 
 ## Captions
 
-Draw with `renderPage`: bold cream cut-paper letters (Poppins Black) with a soft drop shadow, two or three words a page, the spoken word in yellow `#E3E302`. On 9:16 keep them in the bottom quarter, clear of the puppet.
+Draw with [`page`](../references/kit.md#captions): bold cream cut-paper letters (Poppins Black, `--fonts "Poppins:900"`) with a soft drop shadow, two or three words a page, the spoken word in yellow `#E3E302`. On 9:16 keep them in the bottom quarter, clear of the puppet.
 
 ## Score
 
