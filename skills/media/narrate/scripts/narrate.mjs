@@ -12,6 +12,7 @@
 //   { "voice": "af_heart", "speed": 1.0, "gap": 0.25, "tail": 1.2, "captionWords": 3,
 //     "lines": [ { "say": "About twenty million men...", "show": "About 20 million men...", "pause": 0.4 } ] }
 // "say" is what the voice reads (numbers as words); "show" is what captions print (digits).
+// A line can have its own "voice" and "speed", for a second speaker or a quoted person.
 //
 // Writes <dir>/narration.wav (mono, levelled to -18 dBFS RMS), words.json, beats.json, captions.json
 // and narration.json (the summary). Times are in seconds.
@@ -97,7 +98,7 @@ const script = JSON.parse(fs.readFileSync(scriptPath, "utf8"));
 const lines = script.lines ?? [];
 if (!lines.length || lines.some((l) => !l.say)) fail("script needs lines: [{ say, show }], each with a non-empty say");
 const voice = script.voice ?? "af_heart";
-if (!VOICES.includes(voice)) fail(`unknown voice "${voice}"; run --list-voices`);
+for (const v of [voice, ...lines.map((l) => l.voice).filter(Boolean)]) if (!VOICES.includes(v)) fail(`unknown voice "${v}"; run --list-voices`);
 const speed = script.speed ?? 1.0;
 const gap = script.gap ?? 0.25;
 const TAIL = script.tail ?? 1.2;
@@ -146,14 +147,15 @@ tts.model = async (inputs) => {
 };
 const phonemes = () => heard.ids.slice(1, -1).map((id) => tts.tokenizer.decode([id])).join("");
 const alone = new Map();
-const phonemesOf = async (word) => {
-  if (!alone.has(word)) {
+const phonemesOf = async (word, voice) => {
+  const key = `${voice[0]} ${word}`; // American and British voices say a word differently
+  if (!alone.has(key)) {
     reading = true;
     await tts.generate(word, { voice });
     reading = false;
-    alone.set(word, phonemes());
+    alone.set(key, phonemes());
   }
-  return alone.get(word);
+  return alone.get(key);
 };
 const tokens = (s) => s.split(/\s+/).filter(Boolean);
 
@@ -175,7 +177,7 @@ const ranges = [];
 const words = [];
 let cursor = 0.15; // a breath before the first word
 for (const [i, line] of lines.entries()) {
-  const out = await tts.generate(line.say, { voice, speed });
+  const out = await tts.generate(line.say, { voice: line.voice ?? voice, speed: line.speed ?? speed });
   sr = out.sampling_rate;
   if (heard.ids.length >= 510) fail(`line ${i} is too long for the voice, which would cut it off: split it into shorter lines`);
   const { pcm, from } = trim(out.audio, sr);
@@ -183,7 +185,7 @@ for (const [i, line] of lines.entries()) {
   ranges.push({ start: cursor, end: cursor + dur });
   chunks.push({ at: cursor, pcm });
   const [sounds, durations, toks, parts] = [phonemes(), heard.durations, tokens(line.say), []];
-  for (const tok of toks) parts.push(await phonemesOf(tok));
+  for (const tok of toks) parts.push(await phonemesOf(tok, line.voice ?? voice));
   const inLine = (t) => +(cursor + Math.min(dur, Math.max(0, t - from / sr))).toFixed(3);
   wordTimes(sounds, durations, parts).forEach((w, k) => words.push({ text: toks[k], start: inLine(w.start), end: inLine(w.end), beat: i }));
   cursor += dur + (line.pause ?? gap);

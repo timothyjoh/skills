@@ -37,6 +37,7 @@ For a cloned or character voice, use the `tts-voice` skill instead (no word timi
 - `show` is what captions print (digits, symbols). Leave it out when it is the same as `say`.
 - One line is one beat: a sentence or a short pair of sentences that one picture holds.
 - Optional: `speed` (0.8 to 1.2), `gap` (seconds between lines), `pause` on a line (overrides `gap` after it), `tail` (silence at the end, default 1.2), `captionWords` (words per caption page, default 3).
+- A line can have its own `voice` and `speed`, for a second speaker or somebody being quoted.
 - Voices: `node <skill>/scripts/narrate.mjs --list-voices` (American `af_*`, `am_*`; British `bf_*`, `bm_*`).
 
 ## 2. Run it

@@ -13,6 +13,7 @@ Choices to pick from, with a test for each. They are not a checklist: most good 
 - [Characters and comedy](#characters-and-comedy)
 - [Lines that give it away](#lines-that-give-it-away)
 - [Worked example, a true story](#worked-example-a-true-story)
+- [Worked example, a climb and a crowd](#worked-example-a-climb-and-a-crowd)
 - [Sources](#sources)
 
 ## What is known, and what is only practice
@@ -114,6 +115,28 @@ Topic: Knight Capital, the trading firm, on 1 August 2012. It shows the method. 
 
 The film shows the missed server before the voice mentions any problem, so the viewer knows more than the people in it. The voice never says "the eighth server": the picture does. The lights and the hand are the film's own images, so they are listed as such in `story.md`, not as facts. The first line sounds dull on purpose, and the missing click makes it uneasy.
 
+## Worked example, a climb and a crowd
+
+Topic: Kyle MacDonald, who swapped a red paperclip for a house in 2005 and 2006, one trade at a time [8]. It shows what step 4 changes. Do not copy its lines.
+
+**Too thin (45 seconds):** he swaps the paperclip for a pen "and kept going", gets an afternoon with Alice Cooper, swaps that for a snow globe, and his readers are furious. The readers appear for the first time when they are angry, so their anger costs nothing. "Kept going" hides nine trades.
+
+**The mood line, from the comments under each trade:**
+
+| Stage | Who carries the hope | Mood |
+|---|---|---|
+| Paperclip, pen, doorknob, stove, generator | Nobody is watching yet | 0 |
+| A keg and a neon sign | His mother comments. A stranger is sure he will get a house. He tells them that he would be letting them down if he failed, and that they are all invited when he gets it | +1 |
+| Snowmobile, trip, van, recording contract | More of them, from more places | +2 |
+| A year's free rent, then Alice Cooper | "You're almost there." | +3 |
+| The snow globe | The same page turns: disbelief, then anger, then people leaving | -3 |
+| He tells them to stay tuned | Silence | -3 |
+| A reader finds out who collects snow globes | One, then all of them | +1 |
+| The film role, then the house | A reader apologises for having doubted him | +3 |
+| The party | They were invited, and thousands came | +3 |
+
+The fall is now something the viewer has lost too. The promise made at +1 gives the ending something to pay. All of it was in the comments, with dates. The first version had not looked.
+
 ## Sources
 
 1. Jonah Berger and Katherine Milkman, [What Makes Online Content Viral?](https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf), Journal of Marketing Research, 2012.
@@ -129,3 +152,5 @@ The film shows the missed server before the voice mentions any problem, so the v
    - He wants picture, words on screen and voice to show the same thing. This skill keeps them different, because a repeated idea wastes one of them. That is a choice, not a finding.
 5. Comparing a video with its own channel's median: Jake Schincariol's [youtube-agent-skill](https://github.com/jakeschincariol/youtube-agent-skill) (MIT), `yt-viral`. His `yt-script` has 21 hook formulas for channel and how-to videos, with a scoring script that he measured himself: it finds bad hooks, and barely separates a creator's hits from their misses.
 6. Knight Capital: US Securities and Exchange Commission, [order 34-70694](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf), paragraphs 10 and 13 to 17. The order says that the loss came from the positions built up in the 45 minutes, not that the money was gone by then.
+7. Changed after a test on 31 December 2026: a 45 second film of the paperclip story was better than the version before it, and still lost what kept the story going, because it had been cut to a length. Step 4 of the skill comes from that. One film, one viewer.
+8. Kyle MacDonald's blog, [one red paperclip](https://oneredpaperclip.blogspot.com/), with its comments, and his [TEDxVienna talk](https://www.youtube.com/watch?v=8s3bdVxuFBs).

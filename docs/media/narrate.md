@@ -18,6 +18,10 @@ Skills that check recorded speech, such as [storytime](./storytime.md) and [cut-
 
 Each line has `say`, what the voice reads ("twelve features"), and `show`, what the captions print ("12 features"). Numbers and symbols are written out for the voice and kept as digits on screen.
 
+## More than one speaker
+
+Give a line its own `voice` (and `speed`) and somebody else says it: a quoted reader, a character, a second presenter. The word times and captions work the same way.
+
 ## It's working if
 
 - The summary says `"timing": "voice model"`.

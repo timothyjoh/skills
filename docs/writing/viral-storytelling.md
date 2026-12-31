@@ -15,6 +15,12 @@ The agent reaches for it when you ask for a viral story, a short people will sha
 - To score one hook or script for a creator channel, use [illusion-of-novelty](./illusion-of-novelty.md).
 - For an article, a talk or a memo, use [story-coach](./story-coach.md).
 
+## How long the film gets
+
+The story decides. Before any beat is written, the skill lists every stage between the opening and the end, and gives each one a mood from "lost" to "it is going to work". It also asks who on screen carries that hope: a friend, a crowd, the people online. They appear while they are happy, so that it means something when they turn.
+
+Most stories come out at one to two minutes. If you need 30 seconds, say so, and it looks for a smaller story instead of squeezing a big one.
+
 ## True and invented stories
 
 A true story keeps to its sources. Every fact in the film is listed beside a link, and pictures made up to show a fact are listed as made up. When the story is about a private person who is alive, it asks you before production.
@@ -36,6 +42,7 @@ The `but` and `so` links between beats are Trey Parker and Matt Stone's rule. Wr
 - You see several one-sentence stories, and why one was picked, before any script.
 - You can say who the story is about and what they want.
 - No beat could change places with another.
+- Nobody is angry, sorry or proud before you have met them.
 - The words do not describe the picture.
 - The film ends on the last beat, with no moral or summary after it.
 - `story.md` lists what production may not change and what it may.

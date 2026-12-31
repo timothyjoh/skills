@@ -18,7 +18,7 @@ Nobody can promise that a video goes viral. This skill works on what a writer co
 - **Original characters.** No characters, logos or worlds that belong to somebody else, unless the user asks for them and knows it is a fan work.
 - **No stock lines.** Do not reuse the example lines in this skill or its reference.
 
-Read [references/craft.md](references/craft.md) once per session, before step 2. It has the story shapes, openings, endings, picture and sound choices, and a worked example.
+Read [references/craft.md](references/craft.md) once per session, before step 2. It has the story shapes, openings, endings, picture and sound choices, and two worked examples.
 
 ## 1. Settle the brief
 
@@ -28,7 +28,7 @@ Work out from the request, and ask only for what you cannot reasonably assume:
 |---|---|
 | Kind | true if the topic is a real thing, invented if it is a character or a situation |
 | Who watches, and where | someone scrolling who has never heard of it; vertical 9:16 |
-| Length | 30 to 45 seconds; up to 60 for an invented story with dialogue |
+| Length | decided in step 4, from the stages the story needs. Usually 60 to 120 seconds; 30 to 45 only when the whole story is one situation and one turn. If the user sets a length, pick a story that fits it whole |
 | Voice | a narrator for true stories, characters who speak for invented ones; none when the pictures can do it alone |
 | Folder | the user's project folder, else `<topic-slug>-story` under their projects folder |
 
@@ -71,7 +71,17 @@ Then settle two things around the opening:
 - **The next beat makes it believable.** It shows something real that backs the claim: the object, the date, the place, the face. It does not explain.
 - **Words on screen, only if they help.** Many people see the first second without sound. One or two short lines may name the subject. They do not give away the answer or repeat the voice.
 
-## 4. Write and direct the beats together
+## 4. Map the climb
+
+A turn hurts, or delights, only as much as the viewer had come to hope or fear before it. Build that before you write any beats.
+
+1. **Who carries the hope.** Name the person or group whose mood we watch: a friend, a rival, a crowd, the town, the people online. If somebody turns against the hero, forgives them, laughs or gives up, **we meet them early, while they feel the opposite**. A crowd that first appears angry is only noise. For a true story, look for what those people said at the time, in order and with dates: comments, letters, newspapers, interviews. Leave this out only when the story really has nobody but the hero.
+2. **List every stage** between the opening and the end, before you decide on a length: each step up, setback, promise, warning, fall and recovery. "And kept going", "after many tries" and "eventually" each hide stages. Write out what they hide.
+3. **Draw the mood.** Give each stage a number from -3 (lost) to +3 (it is going to work), for whoever carries the hope. Before a big fall, the mood rises in at least three stages, and each one shows it in a new way: one supporter, then many; a joke, then a promise; a small win, then nearly there. After the fall there is a low point that we stay in, then a way back. If the line is flat, or goes from 0 straight to -3, a stage is missing.
+4. **Tie them together.** The hero owes something to the people who hope: a promise, a debt, a dare. The ending pays it.
+5. **Now set the length.** Keep every stage that moves the mood or that a later stage needs. A run of similar steps can go fast, one short clause each, getting quicker, but the viewer sees every step. Cut a stage only when the line keeps its shape without it. Then add up the time. Too long for the brief means a smaller story, not a thinner one.
+
+## 5. Write and direct the beats together
 
 First list the two to four reveals: the moments when the viewer learns something that changes the story. For each, write what the viewer would guess just before it, and what they must already have seen or heard for it to make sense. Put those things in earlier rows.
 
@@ -83,7 +93,7 @@ First list the two to four reveals: the moments when the viewer learns something
 
 One exception: a disaster the viewer sees coming, and the character does not. Then the guess is the pleasure, and only how or when it happens has to surprise. Mark that reveal `dread` in the list.
 
-Fill this table one row at a time, all columns, before you go to the next row. Five to nine rows for a short.
+Fill this table one row at a time, all columns, before you go to the next row. Every stage from step 4 gets at least one row.
 
 | Column | What goes in it |
 |---|---|
@@ -92,25 +102,28 @@ Fill this table one row at a time, all columns, before you go to the next row. F
 | **Hear** | The exact words, with who speaks and how. "Nothing" is a choice |
 | **See** | One subject, one action, where the camera is and how it moves |
 | **Sound** | The one sound or silence that matters |
+| **Mood** | The number from step 4, and whose mood it is |
 | **Still open** | What the viewer is waiting for as this beat ends, and what they would guess |
 
-- **If a link is only `and then`, the beat is a list item.** Make it cause something, or cut it.
+- **If a link is only `and then`, the beat is a list item.** Make it cause something. In a climb, each step gets the hero the next one, or raises the hope; a step that does neither goes.
 - **Divide the work.** For each row ask what the picture already says, and take those words out. Ask what the words alone cannot carry, and give that to the picture. Let the two disagree when that is the joke or the threat.
 - **Raise it.** Each problem costs more than the last, or is stranger, or is closer to the person. Show what failing looks like before the attempt.
 - **Nearly.** Just before the biggest reveal, let the answer seem to arrive, then take it away, once. Only when it happened, or the story is invented.
 - **`Still open` is empty only in the last row.** Close one question as you open the next.
 - **Vary the pace.** Put a short beat beside a long one, and leave room before the turn. A picture that needs reading gets time with no words over it.
-- **Count.** Narration runs at about 2.5 words a second. If the words fill the time, there is no space to direct: cut words first. If the table runs over the length in the brief, cut a row, not the pauses.
+- **Count.** Narration runs at about 2.5 words a second. If the words fill the time, there is no space to direct: cut words first, never the pauses. If the table is still too long, go back to step 4 and see which stage the mood line can lose. Do not squeeze two stages into one line.
+
+- **Give the crowd its own words.** People who hope or give up are heard and seen themselves, in their own voices or on screen. The narrator does not sum them up.
 
 A film over about 90 seconds needs a rest after its first peak, then a second one that is higher.
 
 Write lines for the ear, as if you were telling one friend: said once, understood once. One idea in a sentence, the surprising word near its end, names and numbers only when they matter. Mix long and short sentences. If you can hear it read, by a person or a voice skill, fix every place that stumbles.
 
-## 5. Test it cold
+## 6. Test it cold
 
 The test finds confusion and boredom. It cannot tell you that people will share the film. Use two fresh readers (subagents, one each), give them only the text below and tell them to open no files. Without subagents, do it yourself after the rest is finished, and say so.
 
-1. **The film:** `Hear`, `See` and `Sound`, row by row in order, without your notes on the story. Ask them to write, after each row, what just happened and what they expect next; they can see the rows below, so trust a wrong guess more than a right one. Then ask whether they knew the story already, what it was about, who they cared about, the first row where they would swipe away and why, and what they would tell a friend in one sentence.
+1. **The film:** `Hear`, `See` and `Sound`, row by row in order, without your notes on the story. Ask them to write, after each row, what just happened and what they expect next; they can see the rows below, so trust a wrong guess more than a right one. Then ask whether they knew the story already, what it was about, who they cared about, the first row where they would swipe away and why, where they hoped most and where that hope fell, what felt skipped or rushed, and what they would tell a friend in one sentence.
 2. **Sound off:** `See` only, with any words on screen. When characters speak, include their lines as captions. Ask what happens, who wants what, and how it ends. For a narrated film they need the outline, not every fact.
 
 Compare the first reader's sentence with yours from step 2: the same person, the same turn, the same ending. Then find the cause, not the line:
@@ -119,10 +132,12 @@ Compare the first reader's sentence with yours from step 2: the same person, the
 |---|---|
 | Cared about nobody, or could not say what anybody wanted | Step 2. Take the runner-up, or the same story from the person inside it. Better lines will not save it |
 | Shrugged at the end, was confused by it, or felt that it had ended already | Step 3, the last beat. Often the cure is to stop one beat earlier |
-| Retold the story without its turn | Step 4. The turn is not visible: show what changes, and leave room before it |
+| Retold the story without its turn | Step 5. The turn is not visible: show what changes, and leave room before it |
+| Did not feel the fall, or was told that somebody was upset and did not mind | Step 4. The climb is too short, or that person was not met while they were happy |
+| Asked how we got from one thing to the next | Step 4. A stage is missing. Put it back, even if the film gets longer |
 | Would swipe in the first two rows | Step 3, the opening |
-| Guessed a reveal that is not marked `dread`, or could not say what had just happened | Step 4, the table of reveals |
-| Would swipe in the middle, or misread something | Step 4. Cut the row, or show what was missed |
+| Guessed a reveal that is not marked `dread`, or could not say what had just happened | Step 5, the table of reveals |
+| Would swipe in the middle, or misread something | Step 5. Look at what the row adds to the mood or the question. If nothing, cut it; if something, show it better |
 
 Readers report what they felt. They do not write the film: do not take their rewrites, and do not explain a thing in words because one reader missed it when the picture can show it. Keep a line that is odd and works.
 
@@ -130,12 +145,12 @@ Run both readers again after a change to the story, the opening, the turn or the
 
 Optional, for a true story on an old or dull topic: call the Skill tool with `illusion-of-novelty` for a Gut Check on the opening.
 
-## 6. Hand it over
+## 7. Hand it over
 
 Write `story.md` in the project folder:
 
 1. **Title**, kind (true or invented), length, aspect ratio, who watches.
-2. **The story** in the one-sentence form, the feeling, and the retold sentence.
+2. **The story** in the one-sentence form, the feeling, the retold sentence, and the mood line: every stage with its number.
 3. **The visual idea:** the one picture or rule that carries the film and belongs to this story only.
 4. **The beat table.**
 5. **Locked:** what production may not change. Always the first picture, the order, what is held back and until when, the turn, and the last picture. Add any line, silence or cut that the story depends on.
