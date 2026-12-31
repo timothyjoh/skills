@@ -1,0 +1,142 @@
+---
+name: viral-storytelling
+description: "Write and direct a story for a short video (TikTok, Reels, Shorts, or a few minutes on YouTube) that people watch to the end and send to someone, before anything is produced. Turns a topic, a true event or a loose idea into one story.md: who wants what, the turn, the ending, and a beat table where the words, the picture, the sound and the camera are written together, plus the parts production may not change. Works for true stories and invented ones (characters, comedy, POV adventures). Use when the user wants a viral story, a short people will share, a story idea or a stronger story for a video, a narrative hook, a twist or an ending, says a script is flat, boring or just a list of facts, or wants the writing and directing done apart from the production. It does not make audio, pictures or video. To make the video, use explainer-video, cinetic-studio or shot-prompts; to teach a subject accurately, use explainer-video; for articles, talks and memos, use story-coach."
+---
+
+# Viral Storytelling
+
+Write and direct a short video as one job, and hand it over finished on paper. The words and the pictures are decided in the same row of the same table, because each one changes what the other needs to do. How the film is drawn, voiced and rendered belongs to other skills.
+
+Nobody can promise that a video goes viral. This skill works on what a writer controls: whether people stop, stay, understand, feel something, and have something to pass on.
+
+## Rules
+
+- **True stories stay true.** Every name, number, date, quote and cause has a source. Do not merge events, invent a witness, or guess what somebody thought. If the true version has no turn, say so and offer another story from the same subject. Take a real person's want from what they did or said. A good tale that nobody can prove is told as a tale ("the story goes"). Pictures may illustrate a fact, but may not show an event the viewer would wrongly believe.
+- **Private people.** When the story is about a living person who is not a public figure, use only what they have told the press themselves, leave out what could hurt them, and ask the user before production.
+- **Say which kind it is.** An invented story is never presented as something that happened.
+- **Pay off what you open.** The opening may hold back an answer. It may not promise something the film does not deliver.
+- **Original characters.** No characters, logos or worlds that belong to somebody else, unless the user asks for them and knows it is a fan work.
+- **No stock lines.** Do not reuse the example lines in this skill or its reference.
+
+Read [references/craft.md](references/craft.md) once per session, before step 2. It has the story shapes, openings, endings, picture and sound choices, and a worked example.
+
+## 1. Settle the brief
+
+Work out from the request, and ask only for what you cannot reasonably assume:
+
+| | Default |
+|---|---|
+| Kind | true if the topic is a real thing, invented if it is a character or a situation |
+| Who watches, and where | someone scrolling who has never heard of it; vertical 9:16 |
+| Length | 30 to 45 seconds; up to 60 for an invented story with dialogue |
+| Voice | a narrator for true stories, characters who speak for invented ones; none when the pictures can do it alone |
+| Folder | the user's project folder, else `<topic-slug>-story` under their projects folder |
+
+For a true story, research now. Collect more than you will use, and look for people, objects, sums of money, exact times, mistakes and things said aloud. Keep each fact with its source.
+
+## 2. Find the story in the topic
+
+A topic is not a story. Write at least five candidates, from different people or moments, each in this form:
+
+> **Someone** wants **something**, but **something is in the way**, so **they do this**, and it ends with **this change**.
+
+The "someone" is a person wherever there is one: a name, or a role we can see on screen. An animal or an object works too if we can watch it want something. "The company wants to save money" is not a want anybody feels; find who in the company had something to lose.
+
+Include the version that everybody tells, because it is often famous for being good. Then look for the side of it they leave out: another person in it, what happened just before or after, the detail that makes it stranger. For each candidate, add two lines:
+
+- **Feeling:** the one feeling it should leave. Awe, laughter, anger, worry and surprise move people to share. Quiet sadness does so less, so give a sad story something else as well.
+- **Retold:** what one viewer would say to a friend, in one sentence of ordinary speech. If you cannot write it, or it needs a second sentence, drop the candidate.
+
+The topic has to be in the story: it changes what happens, or it is the thing the viewer will remember. When the best candidate is about people and the topic is only the object between them, that is allowed, but say so when you hand over and name the runner-up that is about the topic itself.
+
+Test the choice before you write anything. Give the candidate sentences, in mixed order and without your opinion, to one fresh reader (a subagent that has seen nothing else), and ask which one they would stop for, which they would tell a friend, in which they care about somebody, and which they have heard before. Without subagents, answer for yourself. Then pick, and say why in one line. Choose in this order:
+
+1. We care what happens to somebody.
+2. The change at the end is surprising, and still follows from what they did.
+3. It has not been told this way before.
+
+A strong story that some people know beats a new one with nobody in it. Keep the runner-up. When the user is there to choose and the candidates are close, show the best three and let them pick.
+
+## 3. Write the end first, then the opening
+
+1. **The last beat.** Write the final picture and the final line. It changes how the viewer sees the opening, or answers it in a way they did not guess. End there. No summary, no moral, no "follow for more" inside the story.
+2. **The turn.** The moment after which things cannot go back. Know which beat it is.
+3. **The opening.** Write three, each of a different kind (the reference has eight). An opening is a first picture, a first line and the question they leave. The picture and the line must not say the same thing. Something is already happening in the first second. Pick one and say why.
+
+Check the pair: after the opening, a stranger can say what they are waiting to find out, and the last beat gives it to them.
+
+## 4. Write and direct the beats together
+
+Fill this table one row at a time, all columns, before you go to the next row. Five to nine rows for a short.
+
+| Column | What goes in it |
+|---|---|
+| **Time** | From and to, in seconds |
+| **Link** | `but`, `so` or `meanwhile`: how this beat follows from the one before. Empty in the first row |
+| **Hear** | The exact words, with who speaks and how. "Nothing" is a choice |
+| **See** | One subject, one action, where the camera is and how it moves |
+| **Sound** | The one sound or silence that matters |
+| **Still open** | What the viewer is waiting for as this beat ends |
+
+- **If a link is only `and then`, the beat is a list item.** Make it cause something, or cut it.
+- **Divide the work.** For each row ask what the picture already says, and take those words out. Ask what the words alone cannot carry, and give that to the picture. Let the two disagree when that is the joke or the threat.
+- **Raise it.** Each problem costs more than the last, or is stranger, or is closer to the person.
+- **`Still open` is empty only in the last row.** Close one question as you open the next.
+- **Vary the pace.** Put a short beat beside a long one, and leave room before the turn. A picture that needs reading gets time with no words over it.
+- **Count.** Narration runs at about 2.5 words a second. If the words fill the time, there is no space to direct: cut words first.
+
+Write lines for the ear: said once, understood once. One idea in a sentence, the surprising word near its end, names and numbers only when they matter. Mix long and short sentences. If you can hear it read, by a person or a voice skill, fix every place that stumbles.
+
+## 5. Test it cold
+
+The test finds confusion and boredom. It cannot tell you that people will share the film. Use two fresh readers (subagents, one each), give them only the text below and tell them to open no files. Without subagents, do it yourself after the rest is finished, and say so.
+
+1. **The film:** `Hear`, `See` and `Sound`, row by row in order, without your notes on the story. Ask what it was about, who they cared about, the first row where they would swipe away and why, and what they would tell a friend in one sentence.
+2. **Sound off:** `See` only, with any words on screen. Ask what happens, who wants what, and how it ends. For a narrated film they need the outline, not every fact.
+
+Compare the first reader's sentence with yours from step 2: the same person, the same turn, the same ending. Then find the cause, not the line:
+
+| The reader | Go back to |
+|---|---|
+| Cared about nobody, or could not say what anybody wanted | Step 2. Take the runner-up, or the same story from the person inside it. Better lines will not save it |
+| Shrugged at the end, was confused by it, or felt that it had ended already | Step 3, the last beat. Often the cure is to stop one beat earlier |
+| Retold the story without its turn | Step 4. The turn is not visible: show what changes, and leave room before it |
+| Would swipe in the first two rows | Step 3, the opening |
+| Would swipe in the middle, or misread something | Step 4. Cut the row, or show what was missed |
+
+Readers report what they felt. They do not write the film: do not take their rewrites, and do not explain a thing in words because one reader missed it when the picture can show it. Keep a line that is odd and works.
+
+Run both readers again after a change to the story, the opening, the turn or the end. Use new readers each time, and stop after two rounds. If you change anything after the second, say that it has not been read, and report what is still weak.
+
+Optional, for a true story on an old or dull topic: call the Skill tool with `illusion-of-novelty` for a Gut Check on the opening.
+
+## 6. Hand it over
+
+Write `story.md` in the project folder:
+
+1. **Title**, kind (true or invented), length, aspect ratio, who watches.
+2. **The story** in the one-sentence form, the feeling, and the retold sentence.
+3. **The visual idea:** the one picture or rule that carries the film and belongs to this story only.
+4. **The beat table.**
+5. **Locked:** what production may not change. Always the first picture, the order, what is held back and until when, the turn, and the last picture. Add any line, silence or cut that the story depends on.
+6. **Free:** what production decides: style, drawing, exact framing, voice, music, and the times within a second or so.
+7. **Cast and places**, for invented stories: what each wants, how each talks, and the look in one line.
+8. **Sources**, for true stories: each fact in the film, beside a link you opened, marked when it is second-hand or in one source only. Then the pictures you made up to show it, so nobody takes them for facts.
+9. **Choices:** why this story and this opening, and the ones you did not use, one line each.
+
+If a narrator speaks, also write `script.json` in the format of the `narrate` skill, one entry for each spoken beat. Silence goes in as `pause` on the line before it (and `tail` at the end), so that the words and the pauses add up to the times in the table. When only characters speak, the beat table is the script.
+
+Show the user the story sentence, the beat table and what the cold readers said, and stop for their word. Writing is cheap to change and production is not. If they already asked for the finished video, go on without stopping. When nobody is there to answer, finish the files and mark `story.md` as not approved.
+
+Then name the route. Do not start production unless asked:
+
+| The film | Next skill | What it gets |
+|---|---|---|
+| Any story drawn in code | `explainer-video`, with no style named | `story.md` for the project's `BRIEF.md`, which must carry the locked list, and `script.json` if there is one |
+| The same, in a named style | `explainer-video` with that style | `script.json`, and the beat table as `shots.md` |
+| Characters filmed by a video model | `film-bible`, then `shot-prompts` | `story.md` as the idea: spine, cast and beats are already decided |
+| Someone talks to a camera | none | The `Hear` column as their script and the `See` column as the shot list |
+
+## When there are results
+
+After publishing, ask for how many viewers stayed instead of swiping, the point where the curve drops, and the shares. Find the beat at each drop, name one cause, and write it under the story in `story.md`. One video proves little. When comparing videos, divide each one's views by the median of its own channel, with at least four videos from each channel; raw views mostly measure the size of the channel.

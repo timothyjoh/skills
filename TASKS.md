@@ -439,3 +439,15 @@ Tim: Cinetic Studio is the default for new videos; motionmaxxing is better than 
 - [x] Live test of the default route in a fresh session (QWERTY film); six instruction problems found and fixed
 - [x] Commit
 - [ ] 15 of the 18 moved styles have not been rendered on the scene kit yet: check each one the first time it is used
+
+# viral-storytelling skill (2026-12-31)
+
+Tim: writing and directing belong together and control the film; audio and video production can be left to other skills. Start with a new skill for viral stories, and break nothing we have.
+
+- [x] Check the YouTube package (`yt-*`, gistschool): hooks, outlier research and retention; nothing on building a story or directing
+- [x] SKILL.md, references/craft.md, openai.yaml, docs page, READMEs, plugin.json, CLAUDE.md, changeset
+- [x] Test: bubble wrap, museum guard and shopping cart, beside versions made without the skill; first version lost on bubble wrap, rules changed, retested
+- [x] Routing check in fresh sessions: 6 of 6 when descriptions are visible; 5 of 8 in the normal setup, which shows 138 skills by name only
+- [ ] Tim: raise `skillListingBudgetFraction` or turn unused skills to name-only
+- [ ] Tim: judge the test stories in `~/wrk/viral-story-tests`
+- [ ] Tim: decide on a sister skill for writing and directing factual explainers, and whether explainer-video later becomes production only
