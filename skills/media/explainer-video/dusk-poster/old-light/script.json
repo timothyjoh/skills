@@ -1,0 +1,7 @@
+{ "voice": "bf_emma", "speed": 0.9, "gap": 0.45, "captionWords": 3,
+  "lines": [
+    { "say": "Every night, she rowed out to the old light.", "show": "Every night, she rowed out to the old light.", "pause": 0.7 },
+    { "say": "One night, it went dark.", "show": "One night, it went dark.", "pause": 1.0 },
+    { "say": "So she climbed all the way up,", "show": "So she climbed all the way up,", "pause": 0.5 },
+    { "say": "and lit it herself.", "show": "and lit it herself.", "pause": 3.2 }
+  ] }

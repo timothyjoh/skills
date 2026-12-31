@@ -31,6 +31,7 @@ node <skill>/scripts/new-scene.mjs --dir <project>/hyperframes/<id> --narration 
 | `--aspect`, `--short` | Any W:H, and the length of the short side in pixels (1080 by default). |
 | `--fps` | 24, 25, 30 (default), 50 or 60. Set it on the first run. |
 | `--fonts` | Google Fonts families with their weights; `700i` is italic. Poppins 700 is always there. |
+| `--look` | `dusk-poster` starts from that style's own files and a working scene in place of the stub. First run only. |
 
 You write `assets/scene.js`, and put any helpers beside it. The kit is in `assets/kit/`; `assets/story.js` holds the size, words, beats and caption pages. Run the command again, with the same options, when the narration, the fonts or `assets/bed.wav` change: it replaces everything except `scene.js` and your own files. It prints `middles`, the middle of every beat in seconds, ready for `./hf snapshot --at`.
 

@@ -1,3 +1,14 @@
+# Dusk poster and rendom (2026-12-31)
+
+Tim likes the look of a Domios short, liked our dark lighthouse film, and wants it as a skill here and running on Compy. Test film in `~/wrk/dusk-poster-test`, never in this repo.
+
+- [x] Tim: "looked good except the person movement looked odd". New jointed figure (knees, elbows, planted feet, coat that follows); the stair treads were also built sideways, fixed; film rendered again
+- [x] `dusk-poster` style in `explainer-video`: look, figure, starter (`new-scene.mjs --look dusk-poster`), The Old Light as the example, style file, tests, docs, changeset
+- [ ] `rendom` (the creator's engine, MIT, Windows) built on Compy, patched for its Radeon, first pictures
+- [ ] `rendom` skill in this repo from what worked
+- [ ] Compy: pull, link, and make a film with each from the skill alone
+- [ ] Tim: is the movement right now?
+
 # Drama 3 in tts-voice (2026-12-30)
 
 Tim: use Drama 3 in place of Chatterbox for voice-kit voices, with Chatterbox as the fallback. Environment at `~/wrk/opc/fish-drama-3`.

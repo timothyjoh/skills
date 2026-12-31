@@ -3,11 +3,13 @@
 //
 //   node new-scene.mjs --dir <project>/hyperframes/<id> --narration <narrate out dir> [--aspect 9:16] [--short 1080]
 //                      [--fps 30] [--fonts "Lora:700,Courier Prime:700"] [--title "T"]
+//                      [--look dusk-poster]
 //
 // First run: a HyperFrames project (new-hyperframes.mjs), a local three.js, the kit in assets/kit/ and a stub
 // assets/scene.js, which is yours. Run it again after the narration or the music (assets/bed.wav) changes: it
 // replaces the voice, the film's length, assets/story.js and the kit, and leaves scene.js alone.
 // --fonts takes Google Fonts families with their weights and can be given on any run. Poppins 700 is always there.
+// --look starts from a ready-made look in place of the stub: its files go in assets/ on the first run and are then yours.
 // The summary's "middles" are the seconds in the middle of each beat, for the first stills.
 
 import fs from "node:fs";
@@ -22,6 +24,9 @@ const KIT = path.resolve(HERE, "../kit");
 const THREE = "0.187.0";
 // three.module.min.js of this version imports "./three.core.js", so the small core file is saved under that name.
 const LIB = { "three.module.min.js": "build/three.module.min.js", "three.core.js": "build/three.core.min.js", "RoomEnvironment.js": "examples/jsm/environments/RoomEnvironment.js" };
+
+// Looks that come with their own files, beside kit/.
+export const LOOKS = { "dusk-poster": ["look.js", "figure.js", "scene.js"] };
 
 const STUB = `// STUB: replace with the look in styles/<id>.md. The kit is described in references/kit.md.
 // Everything on screen depends on the frame number alone: frames can render in any order.
@@ -85,13 +90,15 @@ async function main() {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
   if (!opt("dir") || !opt("narration")) {
-    console.error('usage: new-scene.mjs --dir <project>/hyperframes/<id> --narration <narrate out dir> [--aspect 9:16] [--short 1080] [--fps 30] [--fonts "Lora:700"] [--title "T"]');
+    console.error('usage: new-scene.mjs --dir <project>/hyperframes/<id> --narration <narrate out dir> [--aspect 9:16] [--short 1080] [--fps 30] [--fonts "Lora:700"] [--title "T"] [--look dusk-poster]');
     process.exit(2);
   }
   const dir = path.resolve(opt("dir"));
   const narration = path.resolve(opt("narration"));
   const fps = Number(opt("fps") ?? 30);
   if (![24, 25, 30, 50, 60].includes(fps)) throw new Error("--fps takes 24, 25, 30, 50 or 60");
+  const look = opt("look");
+  if (args.includes("--look") && !Object.hasOwn(LOOKS, look ?? "")) throw new Error(`--look takes ${Object.keys(LOOKS).join(", ")}`);
   const fonts = parseFonts(`Poppins:700,${opt("fonts") ?? ""}`);
   const [assets, index] = [path.join(dir, "assets"), path.join(dir, "index.html")];
   const first = !fs.existsSync(path.join(dir, "hf"));
@@ -103,7 +110,8 @@ async function main() {
   if (made.status !== 0) throw new Error((made.stderr || made.stdout).trim());
   if (first) {
     for (const [f, text] of lib) fs.writeFileSync(path.join(assets, f), text);
-    fs.writeFileSync(path.join(assets, "scene.js"), STUB);
+    if (look) for (const f of LOOKS[look]) fs.copyFileSync(path.resolve(HERE, "..", look, f), path.join(assets, f));
+    else fs.writeFileSync(path.join(assets, "scene.js"), STUB);
     fs.writeFileSync(index, kitPage(fs.readFileSync(index, "utf8"), fps));
   }
   fs.cpSync(KIT, path.join(assets, "kit"), { recursive: true });

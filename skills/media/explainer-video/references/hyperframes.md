@@ -26,6 +26,7 @@ If a **hyperframes** skill is installed, read it for motion, format and 3D advic
 | Style | Command | Guide |
 |---|---|---|
 | Any style whose row in the catalogue says "scene kit", a directed film, and any other look the user wants here | `new-scene.mjs` | [kit.md](kit.md) |
+| dusk-poster | `new-scene.mjs --look dusk-poster` | [its style file](../styles/dusk-poster.md) |
 | flat-vector-science, newsroom-chart | `new-hyperframes.mjs` | [One plain canvas](#one-plain-canvas) |
 | flat-type-3d | `flat-type-3d.mjs new` | [flat-type-3d.md](flat-type-3d.md) |
 | type-3d | `type-3d.mjs new` | [type-3d.md](type-3d.md) |

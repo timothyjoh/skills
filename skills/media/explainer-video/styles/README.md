@@ -1,6 +1,6 @@
 # Style catalogue
 
-28 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
+29 looks, every one drawn entirely in code. Each file has the look, how to build it, motion, how it draws the explainer devices, captions, a starting score and what to check in the stills.
 
 "Drawn with" is how the picture is made. "Renders in" is the one engine that builds that style, unless the user names another:
 
@@ -50,6 +50,7 @@ type-3d has a kit that draws one film file in either engine: three.js in HyperFr
 
 | Id | Look | Drawn with | Renders in | Best for |
 |---|---|---|---|---|
+| [dusk-poster](dusk-poster.md) | A dark travel poster in flat inks: a huge ringed sun, something enormous in shadow, one tiny figure in a bright coat, a palette that flips on the turn | three.js | HyperFrames, scene kit and its own files | One person against something huge, loss and return, short true stories with one turn |
 | [toy-brick](toy-brick.md) | Glossy toy bricks in tabletop stop motion, macro lens | three.js | HyperFrames, scene kit | How things are built, playful processes |
 | [tabletop-miniature](tabletop-miniature.md) | Photographed model set: plaster, enamel letters, polished gold, long lens, soft focus. Slowest to render: 9 to 18 minutes for 20 seconds | Path-traced 3D | Bloodshot | Money, products, objects that land and stack |
 | [pixel-diorama](pixel-diorama.md) | Pixel-art sprites stood up in a lit 3D miniature, tilt-shift | three.js | HyperFrames, scene kit | Games, journeys, retro tech |
@@ -77,11 +78,11 @@ A style file fixes the look: materials, light, palette, motion and type. The pla
 - History and place: woodblock-print, ink-scroll, map-desk, watercolour, cartoon-3d, painted.
 - How something works or is made: toy-brick, paper-shadowbox, flat-vector-science, holo-3d.
 - Comedy and absurd true stories: ink-toon, cartoon-3d, construction-paper, quirky-absurd, tv-cartoon.
-- Mood and spectacle: neon-megacity, raymarched-sci-fi, painted, painted-anime, pixel-diorama.
+- Mood and spectacle: dusk-poster, neon-megacity, raymarched-sci-fi, painted, painted-anime, pixel-diorama.
 - One object or idea made solid: tabletop-miniature, toy-brick.
 - Cosy and crafted: cut-paper-collage, paper-shadowbox, watercolour.
 - One character, told through quotes or chats: spot-colour, cartoon-3d.
 
 Several styles from different rows make the most useful comparison.
 
-Except spot-colour, newsroom-chart, ink-toon, painted, tabletop-miniature, flat-type-3d and type-3d, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel. ink-toon, painted, tabletop-miniature, flat-type-3d and type-3d are our own. Styles that used an image model there are rebuilt here to be drawn in code.
+Except spot-colour, dusk-poster, newsroom-chart, ink-toon, painted, tabletop-miniature, flat-type-3d and type-3d, these looks are adapted from the films in AI Samson's Claude Video Prompt Library. spot-colour is drawn from the look of a YouTube Short by the Unprompted channel, and dusk-poster from one by [Domios](https://www.youtube.com/@Domioss) (code, figure and places are our own). ink-toon, painted, tabletop-miniature, flat-type-3d and type-3d are our own. Styles that used an image model there are rebuilt here to be drawn in code.

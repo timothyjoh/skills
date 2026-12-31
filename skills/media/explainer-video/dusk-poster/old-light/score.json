@@ -1,0 +1,13 @@
+{ "seed": 11,
+  "music": { "bpm": 72, "key": "D", "scale": "minor", "chords": [1, 6, 1, 4],
+    "layers": [ { "inst": "drone", "part": "root", "octave": 2, "db": -8 },
+                { "inst": "strings", "part": "chord", "octave": 3, "db": -10 },
+                { "inst": "piano", "part": "melody", "octave": 5, "db": -9, "density": 0.35 } ],
+    "sections": [ { "from": 4.4, "to": 8.6, "level": 0.35 }, { "from": 8.7, "to": 13.7, "level": 1.25 } ], "fadeIn": 0.4, "fadeOut": 1.6, "reverb": 0.35 },
+  "sfx": [ { "type": "water", "at": 0, "dur": 5.6, "db": -14 },
+           { "type": "boom", "word": "dark", "beat": 1, "db": -3 },
+           { "type": "wind", "at": 4.5, "dur": 4.2, "db": -11 },
+           { "type": "riser", "at": 7.7, "dur": 0.95, "db": -10 },
+           { "type": "shimmer", "word": "lit", "beat": 3, "db": -4 },
+           { "type": "thud", "at": 10.55, "db": -3 }, { "type": "thud", "at": 10.8, "db": -6 },
+           { "type": "swell", "at": 8.7, "dur": 1.7, "db": -9 } ] }
