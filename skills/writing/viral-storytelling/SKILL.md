@@ -1,6 +1,6 @@
 ---
 name: viral-storytelling
-description: "Write and direct a story for a short video (TikTok, Reels, Shorts, or a few minutes on YouTube) that people watch to the end and send to someone, before anything is produced. Turns a topic, a true event or a loose idea into one story.md: who wants what, the turn, the ending, and a beat table where the words, the picture, the sound and the camera are written together, plus the parts production may not change. Works for true stories and invented ones (characters, comedy, POV adventures). Use when the user wants a viral story, a short people will share, a story idea or a stronger story for a video, a narrative hook, a twist or an ending, says a script is flat, boring or just a list of facts, or wants the writing and directing done apart from the production. It does not make audio, pictures or video. To make the video, use explainer-video, cinetic-studio or shot-prompts; to teach a subject accurately, use explainer-video; for articles, talks and memos, use story-coach."
+description: "Write and direct a story for a short video (TikTok, Reels, Shorts, or a few minutes on YouTube) that people watch to the end and send to someone, before anything is produced. Turns a topic, a true event or a loose idea into one story.md: who wants what, the turn, the ending, and a beat table where the words, the picture, the sound and the camera are written together, plus the parts production may not change. Works for true stories and invented ones (characters, comedy, POV adventures). Use when the user wants a viral story, a short people will share, a story idea or a stronger story for a video, a narrative hook, a twist or an ending, says a script is flat, boring or just a list of facts, or wants the writing and directing done apart from the production. It does not make audio, pictures or video. To make the video, use explainer-video, cinetic-studio or shot-prompts; to teach a subject accurately, use explainer-video; for a factual film of about 8 minutes or more, or a true story that needs chapters, use documentary-story; for articles, talks and memos, use story-coach."
 ---
 
 # Viral Storytelling
@@ -11,7 +11,7 @@ Nobody can promise that a video goes viral. This skill works on what a writer co
 
 ## Rules
 
-- **True stories stay true.** Every name, number, date, quote and cause has a source. Do not merge events, invent a witness, or guess what somebody thought. If the true version has no turn, say so and offer another story from the same subject. Take a real person's want from what they did or said. A good tale that nobody can prove is told as a tale ("the story goes"). Pictures may illustrate a fact, but may not show an event the viewer would wrongly believe.
+- **True stories stay true.** Every name, number, date, quote and cause has a source. Do not merge events, invent a witness, or guess what somebody thought. If the true version has no turn, say so and offer another story from the same subject. Take a real person's want from what they did or said. A good tale that nobody can prove is told as a tale ("the story goes"). Pictures may illustrate a fact, but may not show an event the viewer would wrongly believe. If the fact that the story turns on is disputed or unknown, the voice says so in the same sentence, in a word or two ("reportedly", "nobody knows why"). A note in the sources is not enough.
 - **Private people.** When the story is about a living person who is not a public figure, use only what they have told the press themselves, leave out what could hurt them, and ask the user before production.
 - **Say which kind it is.** An invented story is never presented as something that happened.
 - **Pay off what you open.** The opening may hold back an answer. It may not promise something the film does not deliver.
@@ -66,10 +66,11 @@ A strong story that some people know beats a new one with nobody in it. Keep the
 
 Check the pair: after the opening, a stranger can say what they are waiting to find out, and the last beat gives it to them. If a first question is answered early, a bigger one has already taken its place.
 
-Then settle two things around the opening:
+Then settle three things around the opening:
 
 - **The next beat makes it believable.** It shows something real that backs the claim: the object, the date, the place, the face. It does not explain.
 - **Words on screen, only if they help.** Many people see the first second without sound. One or two short lines may name the subject. They do not give away the answer or repeat the voice.
+- **Real and made pictures look different.** If a true story mixes them, give everything made one look and keep it for the whole film. If a viewer could still take it for footage, or an acted voice for a recording, add a short label.
 
 ## 4. Map the climb
 
@@ -93,6 +94,8 @@ First list the two to four reveals: the moments when the viewer learns something
 
 One exception: a disaster the viewer sees coming, and the character does not. Then the guess is the pleasure, and only how or when it happens has to surprise. Mark that reveal `dread` in the list.
 
+When the film itself leads the viewer to the wrong guess, let a person, a report or a picture do it. In a true story the narrator does not state it as fact. "The police called it an accident" can be true. "It was an accident" cannot.
+
 Fill this table one row at a time, all columns, before you go to the next row. Every stage from step 4 gets at least one row.
 
 | Column | What goes in it |
@@ -107,6 +110,7 @@ Fill this table one row at a time, all columns, before you go to the next row. E
 
 - **If a link is only `and then`, the beat is a list item.** Make it cause something. In a climb, each step gets the hero the next one, or raises the hope; a step that does neither goes.
 - **Divide the work.** For each row ask what the picture already says, and take those words out. Ask what the words alone cannot carry, and give that to the picture. Let the two disagree when that is the joke or the threat.
+- **Check the picture as a fact.** In a true story, read the `See` column alone, as a list of claims. Each date, number, vehicle and injury in it has to match the sources and the `Hear` column. A picture may not show an event that the story later takes back, or a disputed outcome as if it had happened. A symbol that nobody could take for the event is free.
 - **Raise it.** Each problem costs more than the last, or is stranger, or is closer to the person. Show what failing looks like before the attempt.
 - **Nearly.** Just before the biggest reveal, let the answer seem to arrive, then take it away, once. Only when it happened, or the story is invented.
 - **`Still open` is empty only in the last row.** Close one question as you open the next.
@@ -149,7 +153,7 @@ Optional, for a true story on an old or dull topic: call the Skill tool with `il
 
 Write `story.md` in the project folder:
 
-1. **Title**, kind (true or invented), length, aspect ratio, who watches.
+1. **Title** (or the caption, if there is no title) and the beat that pays it. If it says first, biggest or worst, that beat holds the measure. If no beat pays it, change the title. Then the kind (true or invented), length, aspect ratio, who watches.
 2. **The story** in the one-sentence form, the feeling, the retold sentence, and the mood line: every stage with its number.
 3. **The visual idea:** the one picture or rule that carries the film and belongs to this story only.
 4. **The beat table.**
@@ -170,6 +174,7 @@ Then name the route. Do not start production unless asked:
 | Any story drawn in code | `explainer-video`, with no style named | `story.md` for the project's `BRIEF.md`, which must carry the locked list, and `script.json` if there is one |
 | The same, in a named style | `explainer-video` with that style | `script.json`, and the beat table as `shots.md` |
 | Characters filmed by a video model | `film-bible`, then `shot-prompts` | `story.md` as the idea: spine, cast and beats are already decided |
+| A true story that turns out to need chapters | `documentary-story` | The story sentence, the sources and what the cold readers said |
 | Someone talks to a camera | none | The `Hear` column as their script and the `See` column as the shot list |
 
 ## When there are results

@@ -12,6 +12,7 @@ The agent reaches for it when you ask for a viral story, a short people will sha
 
 - To make the video, use [explainer-video](../media/explainer-video.md) or, for characters filmed by a video model, [film-bible](../media/film-bible.md). Both take its `story.md`.
 - To teach a subject accurately, use [explainer-video](../media/explainer-video.md).
+- For a factual film of about 8 minutes or more, use [documentary-story](./documentary-story.md).
 - To score one hook or script for a creator channel, use [illusion-of-novelty](./illusion-of-novelty.md).
 - For an article, a talk or a memo, use [story-coach](./story-coach.md).
 
@@ -23,7 +24,7 @@ Most stories come out at one to two minutes. If you need 30 seconds, say so, and
 
 ## True and invented stories
 
-A true story keeps to its sources. Every fact in the film is listed beside a link, and pictures made up to show a fact are listed as made up. When the story is about a private person who is alive, it asks you before production.
+A true story keeps to its sources. Every fact in the film is listed beside a link, and pictures made up to show a fact are listed as made up. If the fact the story turns on is disputed, the voice says so, and the narrator never states something false to set up a surprise. When the story is about a private person who is alive, it asks you before production.
 
 An invented story gets its own cast, with what each character wants and how each one talks. It never uses somebody else's characters unless you ask for a fan work.
 
@@ -35,7 +36,7 @@ The readers are AI models. They are good at finding what is confusing or dull. T
 
 ## Where it comes from
 
-The `but` and `so` links between beats are Trey Parker and Matt Stone's rule. Writing the end first, the unusual angle, testing each reveal against what the viewer would guess, and the beat that backs up the opening come from [Kallaway's](https://www.youtube.com/channel/UCg5WjzrwxRRUUDf7WHKPzsA) videos on storytelling and hooks. Comparing a video with its own channel's median comes from Jake Schincariol's [youtube-agent-skill](https://github.com/jakeschincariol/youtube-agent-skill). The skill's `references/craft.md` says which advice has been measured and which is only practice.
+The `but` and `so` links between beats are Trey Parker and Matt Stone's rule. Writing the end first, the unusual angle, testing each reveal against what the viewer would guess, and the beat that backs up the opening come from [Kallaway's](https://www.youtube.com/channel/UCg5WjzrwxRRUUDf7WHKPzsA) videos on storytelling and hooks. The rules on spoken doubt, made pictures and paying the title come from a study of 30 films by fern, Hoog, Abstract, Imperial and Cipher. Comparing a video with its own channel's median comes from Jake Schincariol's [youtube-agent-skill](https://github.com/jakeschincariol/youtube-agent-skill). The skill's `references/craft.md` says which advice has been measured and which is only practice.
 
 ## It's working if
 
