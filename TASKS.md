@@ -458,4 +458,17 @@ Tim: writing and directing belong together and control the film; audio and video
 - [ ] Tim: does the full paperclip film have the tug-of-war now, and old and new dragon's dentist in `~/wrk/viral-story-tests/round-2`
 - [ ] explainer-video: `hf render` finishes and reports success when the page throws, and the flash check passes black frames; add both checks to `references/directed-film.md` and `references/hyperframes.md`
 - [ ] Sister skill for explaining: his seven outlines, four checks for a first line and guess-before-reveal are the starting material (`_Z11mjFh2zY`)
-- [ ] Tim: decide on a sister skill for writing and directing factual explainers, and whether explainer-video later becomes production only
+- [ ] Tim: decide on a sister skill for short factual explainers, and whether explainer-video later becomes production only (long factual films: `documentary-story`, next section)
+
+# documentary-story skill (2026-12-31)
+
+Tim approved it after the study of five documentary channels (`~/wrk/documentary-research`): add truth rules to `viral-storytelling`, build a sister skill for films of about 8 to 40 minutes, then delete the raw data.
+
+- [x] SKILL.md, four references, checker with tests (plan, film, new times, reader texts, narrate export), openai.yaml, docs page, READMEs, plugin.json, CLAUDE.md, changeset
+- [x] Five truth rules in `viral-storytelling`, tested on one true story
+- [x] Fresh-agent runs: Halifax (script), traffic jams (plan, then script), claim check alone; faults fixed
+- [x] Routing: 11 of 12
+- [x] Raw research data deleted
+- [ ] Run the final version once from start to end (the claim check was added after the last full run)
+- [ ] Produce one chapter with explainer-video, as a trial for films of 8 minutes or more
+- [ ] viral-storytelling, from the test: what to do when readers already know a famous story, when they prefer a story outside the named subject, and how moods work in an event of twenty minutes
