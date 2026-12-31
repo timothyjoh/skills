@@ -455,7 +455,8 @@ Tim: writing and directing belong together and control the film; audio and video
 - [x] Tim's verdict on the two: the new one is better, but the story was squeezed. The trades were skipped and the fans online first appear when they are angry, so the snow globe costs nothing
 - [x] `viral-storytelling`: map the climb before the beats (who carries the hope, every stage, a mood line), and let the stages set the length. `narrate`: a voice and speed for each line
 - [x] Full paperclip film with the climb, the fans and the fall: `~/wrk/paperclip-films/full/out/paperclip-full.mp4` (2:38). Every comment in it checked against the blog's feed
-- [ ] Tim: does the full paperclip film have the tug-of-war now, and old and new dragon's dentist in `~/wrk/viral-story-tests/round-2`
+- [x] Tim on the full paperclip film: "This is so much better". On @gistvids since 2026-12-31: https://www.instagram.com/gistvids/reel/DhoB2nMBo2K/ (captions raised to clear Instagram's account name)
+- [ ] Tim: old and new dragon's dentist in `~/wrk/viral-story-tests/round-2`
 - [ ] explainer-video: `hf render` finishes and reports success when the page throws, and the flash check passes black frames; add both checks to `references/directed-film.md` and `references/hyperframes.md`
 - [ ] Sister skill for explaining: his seven outlines, four checks for a first line and guess-before-reveal are the starting material (`_Z11mjFh2zY`)
 - [ ] Tim: decide on a sister skill for short factual explainers, and whether explainer-video later becomes production only (long factual films: `documentary-story`, next section)
