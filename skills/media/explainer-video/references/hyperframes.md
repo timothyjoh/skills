@@ -94,6 +94,7 @@ Inside `<project>/hyperframes/<id>`:
 ```
 
 - `check` must report no errors. Its warnings about dense tracks, nested captions, captions outside the social safe area and "Only the audio advanced under seek" are expected with these layouts. It cannot see inside a canvas, so check labels, numbers and overlaps yourself in the stills.
+- `snapshot` saves the stills and a `contact-sheet.jpg` in a new folder under `.hyperframes/artifacts/snapshots/`; `ls -td .hyperframes/artifacts/snapshots/*/ | head -1` names the newest.
 - Check the stills as `SKILL.md` step 7 says, up to three rounds.
 - Only one render runs at a time per user account; a second one waits. Do not turn that off.
 - Verify the film with `ffprobe`: its duration matches `seconds` in `narration.json` within 0.1 s, and it has an audio stream.

@@ -107,6 +107,8 @@ Check each film for unsafe flashing, whatever drew it (needs the Bloodshot engin
 node <skill>/scripts/type-3d.mjs flash <project>/out/<id>.mp4
 ```
 
+`ok` must be true. `flashes` lists what fails, with its frames. `small_patches` are areas too small to count as unsafe: look at those frames, and slow them down only if they bother you.
+
 With two or more films, make the comparison after the last render:
 
 ```bash

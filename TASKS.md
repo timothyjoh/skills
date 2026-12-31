@@ -435,5 +435,7 @@ Tim: Cinetic Studio is the default for new videos; motionmaxxing is better than 
 - [x] synth.mjs and compare.mjs out of the Remotion template; delete the template and new-project.mjs
 - [x] narrate: build whisper.cpp from its own source, not through a Remotion package
 - [x] product-demo: HyperFrames only
-- [ ] Docs, READMEs, plugin.json, changeset, memory; tests; routing check in fresh sessions
-- [ ] Commit
+- [x] Docs, READMEs, plugin.json, changeset, memory; tests; routing check in fresh sessions (4 of 4 right)
+- [x] Live test of the default route in a fresh session (QWERTY film); six instruction problems found and fixed
+- [x] Commit
+- [ ] 15 of the 18 moved styles have not been rendered on the scene kit yet: check each one the first time it is used

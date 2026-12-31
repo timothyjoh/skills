@@ -171,7 +171,7 @@ export function captions({ font = "Poppins", weight = 700, size, color = "#fffff
   const px = size ?? Math.round(Math.min(width, height) * (tall ? 0.085 : 0.06));
   const line = outlineWidth ?? Math.max(2, Math.round(px / 11));
   const el = make("div", `width:${width}px;height:${height}px;`);
-  const style = `position:absolute;left:7%;right:7%;bottom:${height * (bottom ?? (tall ? 0.17 : 0.09))}px;text-align:center;font:${weight} ${px}px/1.1 '${font}',sans-serif;color:${color};-webkit-text-stroke:${line * 2}px ${outline};paint-order:stroke fill;text-shadow:0 ${Math.round(line / 2)}px ${line}px rgba(0,0,0,.45);font-variant-numeric:tabular-nums`;
+  const style = `position:absolute;left:7%;right:7%;bottom:${height * (bottom ?? (tall ? 0.17 : 0.09))}px;text-align:center;font:${weight} ${px}px/1.1 '${font}',sans-serif;color:${color};-webkit-text-stroke:${line * 2}px ${outline};paint-order:stroke fill;text-shadow:0 ${Math.round(line / 2)}px ${line}px rgba(0,0,0,.45)`;
   return {
     el,
     draw: (frame) => {
