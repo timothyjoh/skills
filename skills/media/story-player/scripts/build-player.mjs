@@ -4,7 +4,7 @@
 // Usage: node build-player.mjs <story-folder> --style cinematic [--out player]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -128,7 +128,7 @@ function main() {
   writeFileSync(join(out, "index.html"), indexPage(story, items));
   const skipped = chapters.length - voiced.length;
   console.log(`wrote ${voiced.length} chapter page(s) and index.html in ${out}${skipped ? `; ${skipped} chapter(s) have no audio yet` : ""}${missing ? `; ${missing} panel(s) not drawn yet, shown as text` : ""}`);
-  console.log(`open file://${join(out, "index.html")}`);
+  console.log(`open ${pathToFileURL(join(out, "index.html")).href}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

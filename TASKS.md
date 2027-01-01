@@ -6,7 +6,7 @@ Tim: "finish that work and commit" (it was uncommitted on Compy, from 24 Decembe
 - [x] `storytime.sh`: clips named by content, so a stop, an inserted line, a new voice or another engine are all safe; `--redo`
 - [x] Real render on the Mac (4 lines) and on Windows with Chatterbox on the CPU; changing one line renders one clip
 - [x] Compy's checkout in step, its old copies backed up in `rendom-tests\backup-before-e556f80`
-- [ ] Windows: 5 of 18 `render-story.test.mjs` tests fail there, from before this work (backslash paths, and `new URL().pathname` for the script path)
+- [x] Windows: 5 of 18 `render-story.test.mjs` tests failed there; fixed in the voice-kit work below
 
 # Dusk poster and rendom (2026-12-31)
 
@@ -514,6 +514,8 @@ Tim wants the `voice-kit` skill working on Compy, and the story-folder tests pas
 
 - [x] Survey: the voice library is already on Compy (86 Inworld entries); no Inworld key; plain `bash` is WSL's outside Git Bash; `python3` is the Store stub outside Git Bash
 - [x] `run-script.mjs` in voice-kit, storytime and casting; Python lookup in `inworld-tts.sh`; `npm run test:*` starts Python on Windows
-- [ ] All tests pass on Compy
-- [ ] A small story on Compy: voice kit from the library, then rendered by storytime and checked with whisper
+- [x] All tests pass on Compy from PowerShell; voice-kit and storytime from Git Bash too (skipped there: 3 in storytime, 19 in tts-voice)
+- [x] A small story on Compy: voice kit from the library (8 references, nothing billed), 8 lines rendered by storytime in 101 s, all heard as written by whisper; changing one line rendered one clip. Copy in `~/wrk/voice-kit-compy`
+- [x] Found there: `casting` and `story-player` wrote `\` in page links on Windows; fixed
+- [ ] Tim: listen to `C01.mp3` and `voices/index.html` (nobody has judged the sound)
 - [ ] Tim: set `INWORLD_API_KEY` on Compy (only for voices or moods the library lacks)
