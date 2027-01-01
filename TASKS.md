@@ -5,7 +5,8 @@ Tim: "finish that work and commit" (it was uncommitted on Compy, from 24 Decembe
 - [x] `review_script.py`: finished and tested. On 28 published novels with hand-marked speakers (Project Dialogism Novel Corpus), runs planted on an absent character: 394 of 840 found before, 822 now; on a character in the scene: 53 before, 277 now; false HIGH flags 681 before, 612 now, in 48,596 spoken lines
 - [x] `storytime.sh`: clips named by content, so a stop, an inserted line, a new voice or another engine are all safe; `--redo`
 - [x] Real render on the Mac (4 lines) and on Windows with Chatterbox on the CPU; changing one line renders one clip
-- [ ] Compy's checkout in step, its old copies backed up
+- [x] Compy's checkout in step, its old copies backed up in `rendom-tests\backup-before-e556f80`
+- [ ] Windows: 5 of 18 `render-story.test.mjs` tests fail there, from before this work (backslash paths, and `new URL().pathname` for the script path)
 
 # Dusk poster and rendom (2026-12-31)
 
