@@ -3,7 +3,7 @@
 // Usage: node build-bible.mjs <story-folder>/bible.json [--check]
 // Writes next to bible.json: bible.md, world.txt, constants.txt, playbook.txt,
 // treatment.md and story-characters.json. Writes nothing when there is an error.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -300,4 +300,4 @@ function main() {
   console.log(`Treatment: ${tw} words (${(tw / 150).toFixed(1)} min read aloud); tell screenplay the ${b.runtime_seconds} s target.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

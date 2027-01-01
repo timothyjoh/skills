@@ -4,8 +4,8 @@
 // Reads <story>/bible.json, <story>/story.json when present, and <story>/shots/shots.json.
 // Writes <story>/shots/prompts/<id>.frame.txt and <id>.video.txt, shots/manifest.json
 // and shots/shots.md. Writes nothing when there is an error.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SHOT_RE = /^SH\d{2}$/;
@@ -294,4 +294,4 @@ function main() {
   if (missing.length) console.log(`Reference sheets not made yet: ${[...new Set(missing)].join(", ")}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

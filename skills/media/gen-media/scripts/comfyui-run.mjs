@@ -9,8 +9,8 @@
 // "value"). --frames sets the LATENT node's "length" in a video workflow.
 // The server URL can also come from COMFYUI_URL.
 // It never interrupts or clears the server's queue.
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { appendFileSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 
@@ -135,7 +135,7 @@ export async function run(o, log = console.log) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let o;
   try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
   run(o).catch((e) => { console.error(e.message); process.exit(1); });

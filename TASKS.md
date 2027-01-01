@@ -517,5 +517,6 @@ Tim wants the `voice-kit` skill working on Compy, and the story-folder tests pas
 - [x] All tests pass on Compy from PowerShell; voice-kit and storytime from Git Bash too (skipped there: 3 in storytime, 19 in tts-voice)
 - [x] A small story on Compy: voice kit from the library (8 references, nothing billed), 8 lines rendered by storytime in 101 s, all heard as written by whisper; changing one line rendered one clip. Copy in `~/wrk/voice-kit-compy`
 - [x] Found there: `casting` and `story-player` wrote `\` in page links on Windows; fixed
+- [x] Found there: 13 scripts did nothing and exited 0 when started through `~/.claude/skills`, on every machine; fixed, with `npm run test:links`
 - [ ] Tim: listen to `C01.mp3` and `voices/index.html` (nobody has judged the sound)
 - [ ] Tim: set `INWORLD_API_KEY` on Compy (only for voices or moods the library lacks)

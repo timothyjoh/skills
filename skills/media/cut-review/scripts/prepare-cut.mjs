@@ -5,7 +5,7 @@
 // Usage: node prepare-cut.mjs <story-folder> <cut.mp4> --version v2 [--every 2] [--scene 0.3] [--no-audio]
 // Writes <story>/review/<version>/: frames/, sheets/, frames.json, cuts.json,
 // transcript.srt and lines.json (when transcribed).
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -232,4 +232,4 @@ function main() {
   console.log(`${frames.length} frames in ${sheets} contact sheet(s) at ${out}/sheets; ${lineReport}.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

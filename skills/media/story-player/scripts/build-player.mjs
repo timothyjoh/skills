@@ -2,7 +2,7 @@
 // Build the story player: one HTML page per chapter that plays the chapter's audio and scrolls the
 // panels and lines in step with it, plus an index page. Static files that open from disk (file://).
 // Usage: node build-player.mjs <story-folder> --style cinematic [--out player]
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -131,4 +131,4 @@ function main() {
   console.log(`open ${pathToFileURL(join(out, "index.html")).href}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

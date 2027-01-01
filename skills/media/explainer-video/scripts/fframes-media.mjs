@@ -85,7 +85,7 @@ function main() {
   console.log(JSON.stringify({ media: path.resolve(args.media), written, cues: track.cues.length }, null, 2));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   try {
     main();
   } catch (e) {

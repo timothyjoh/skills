@@ -4,8 +4,8 @@
 // Reads <story>/review/<version>/notes.json, <story>/review/versions.json and,
 // when present, <story>/shots/manifest.json. Writes review/<version>/fix-list.txt,
 // review/<version>/notes.md and review/versions.md. Writes nothing on an error.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseTc } from "./prepare-cut.mjs";
 
@@ -151,4 +151,4 @@ function main() {
   console.log(`\n${version}: ${notes.notes.length} notes this round, ${(notes.later || []).length} later, ${warnings.length} warning(s). Most important: ${top.time}${top.shot ? ` ${top.shot}` : ""}.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

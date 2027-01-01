@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Check story.json and write screenplay.fountain, story.script and chapters.json beside it.
 // Usage: node build-screenplay.mjs <story.json> [--check] [--chapter-minutes 5] [--plain-tags] [--renumber]
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -385,4 +385,4 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv);
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exitCode = main(process.argv);
