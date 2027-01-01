@@ -7,7 +7,7 @@ Tim likes the look of a Domios short, liked our dark lighthouse film, and wants 
 - [x] `rendom` (the creator's engine, MIT, Windows) built on Compy, patched for its Radeon, first pictures
 - [x] `rendom` skill in this repo from what worked, with our own person (the walk in the engine's guide jumps back every 0.7 s)
 - [x] Found in the lighthouse film and fixed in `figure.js`: thigh showed through the coat, boot tip dipped into the ground; film rendered again, all checks pass
-- [ ] Compy: pull, link, and make a film with each from the skill alone
+- [x] Compy: pulled, linked, and made a film with each from the skill alone; its fixes merged (flat poster shader, coat over the legs, `narrate` and the HyperFrames scaffold on Windows); both films pass the flash check
 - [ ] Tim: is the movement right now?
 
 # Drama 3 in tts-voice (2026-12-30)
