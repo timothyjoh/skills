@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { kitPage, parseFonts } from "../new-scene.mjs";
 
@@ -15,7 +15,7 @@ test.after(() => fs.rmSync(copies, { recursive: true, force: true }));
 const load = (name) => {
   const to = path.join(copies, `${name}.mjs`);
   fs.copyFileSync(path.join(SKILL, "kit", `${name}.js`), to);
-  return import(to);
+  return import(pathToFileURL(to));
 };
 
 const STORY = {

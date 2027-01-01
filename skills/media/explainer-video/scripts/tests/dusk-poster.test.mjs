@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { LOOKS } from "../new-scene.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SKILL = path.resolve(HERE, "../.."), LOOK = path.join(SKILL, "dusk-poster");
@@ -18,8 +18,8 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dusk-poster-"));
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 fs.writeFileSync(path.join(dir, "three.mjs"), VECTOR);
 fs.writeFileSync(path.join(dir, "figure.mjs"), fs.readFileSync(path.join(LOOK, "figure.js"), "utf8").replace('from "three"', 'from "./three.mjs"'));
-const { bend, gait, SIZE, stride } = await import(path.join(dir, "figure.mjs"));
-const { Vector3 } = await import(path.join(dir, "three.mjs"));
+const { bend, gait, SIZE, stride } = await import(pathToFileURL(path.join(dir, "figure.mjs")));
+const { Vector3 } = await import(pathToFileURL(path.join(dir, "three.mjs")));
 const V = (x, y, z) => new Vector3(x, y, z), far = (a, b) => a.clone().sub(b).length();
 
 test("a planted foot does not slide, and one foot is always down", () => {

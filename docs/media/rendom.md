@@ -10,7 +10,7 @@ The agent reaches for it when you name RENDOM or Domios, or ask for a film in th
 
 ## Prerequisites
 
-Windows 10 or 11, a graphics card with Vulkan 1.3 ray queries, Node 20 or newer, `git`, Python (`py`) and `ffmpeg`. Setup brings about 8 GB: the engine, Rust, a shader compiler, and Microsoft's C++ compiler in a private folder. No administrator is needed, but you have to agree to Microsoft's Build Tools licence, and the agent asks you first.
+Windows 10 or 11, a graphics card with Vulkan 1.3 ray queries, Node 20 or newer, `git`, Python (`py`) and `ffmpeg`. Setup brings about 5 GB: the engine with its build, Rust, a shader compiler, and Microsoft's C++ compiler in a private folder. No administrator is needed, but you have to agree to Microsoft's Build Tools licence, and the agent asks you first.
 
 The engine looks for a separate graphics card. The skill carries a small patch that also lets it use graphics built into the processor, which is what it was tested on (a Radeon 8060S).
 
@@ -18,13 +18,17 @@ The engine looks for a separate graphics card. The skill carries a small patch t
 
 The engine moves any skeleton you give it but leaves the walking to you, and stiff legs or sliding feet are the first thing a viewer sees. The skill writes the person from a short list: walk nine steps, look up, raise the right hand. Feet are placed first and the body follows, so a foot on the ground stays there to the millimetre. The coat swings with the legs.
 
+## The picture
+
+The starter draws with its own shader, a travel poster in flat inks: four tones for each surface, four bands of sky, a sun with rings, and shadows in plum. The engine's gouache is still there, but its full-quality version averages light over a wide brush, which loses a small figure's shadow.
+
 ## Speed
 
 | Quality | A second of film at 1080x1920 on a Radeon 8060S |
 |---|---|
 | Fast preview | under 1 second |
-| Draft, half size | 12 to 18 seconds |
-| Final | 50 to 80 seconds |
+| Draft, half size | about 15 seconds |
+| Final | 65 to 72 seconds |
 
 ## Common questions
 

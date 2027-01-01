@@ -137,7 +137,11 @@ export function refigure(folder) {
 
 function stills(folder, at, quality) {
   const { dir } = filmOf(folder), out = path.join(dir, "out", "stills"); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-  const files = at.map((t, i) => { const f = path.join(out, `${String(i + 1).padStart(2, "0")}_${t}.png`); rendom(dir, ["frame", "--scene", "scene.json", "--at", t, "--quality", quality, "--out", f], { quiet: true }); return f; });
+  // One start of the engine for all of them. It names each file by its frame: the first one at or after the time, where 1.0417 is frame 25 and not 26.
+  const [num, den] = JSON.parse(fs.readFileSync(path.join(dir, "time.json"), "utf8")).rate, frame = (t) => (/^\d+f$/.test(t) ? parseInt(t, 10) : Math.ceil(Number(t) * num / den - 0.05)), once = new Map(at.map((t) => [frame(t), t]));
+  for (const [f, t] of once) if (!Number.isFinite(f)) throw new Error(`--at ${t}: write seconds such as 1.5, or a frame such as 36f`);
+  rendom(dir, ["frame", "--scene", "scene.json", "--at", [...once.keys()].map((f) => `${f}f`).join(), "--quality", quality, "--out", path.join(out, "{frame}.png")], { quiet: true });
+  const files = [...once].map(([f, t], i) => { const to = path.join(out, `${String(i + 1).padStart(2, "0")}_${t}.png`); fs.renameSync(path.join(out, `${String(f).padStart(5, "0")}.png`), to); return to; });
   const sheet = path.join(dir, "out", "sheet.png"), across = Math.min(6, files.length), list = path.join(out, "list.txt");
   fs.writeFileSync(list, files.map((f) => `file '${path.basename(f)}'`).join("\n"));
   must("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", list, "-vf", `scale=360:-2,tile=${across}x${Math.ceil(files.length / across)}:padding=6`, "-frames:v", "1", sheet]); fs.rmSync(list);

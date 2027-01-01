@@ -82,12 +82,13 @@ export function pose(film, t) {
     const ankle = f.pitch > 0 ? add(spin(q, [0, SIZE.ankle, -0.185]), toe) : add(spin(q, [0, SIZE.ankle, 0.075]), heel);
     const root = add(hip, spin(pelvis, [s * SIZE.hip, -0.02, 0])), [knee, end] = bend(root, ankle, SIZE.thigh, SIZE.shin, [s * 0.08, 0, 1]);
     put(root, between(DOWN, unit(sub(knee, root)))); put(knee, between(DOWN, unit(sub(end, knee)))); put(end, q);
-    return Math.atan2(knee[2] - root[2], root[1] - knee[1]);
+    const back = blend(knee, end, 0.25); // a bent knee sends the shin further back than the thigh: the back of the coat follows that
+    return [knee, back].map((x) => Math.atan2(x[2] - root[2], root[1] - x[1]));
   });
   for (const i of [0, 1]) {
     const s = i ? 1 : -1, root = add(hip, spin(spine, [s * SIZE.shoulder, SIZE.spine - 0.09, 0])), w = clamp(ahead[1 - i] * 0.62, -0.3, 0.34);
-    const hang = add(hip, spin(pelvis, [s * 0.27, -0.1, 0.06])), swung = [s * (0.27 - 0.05 * Math.max(0, w)), hip[1] - 0.12 + 0.55 * w * w + 0.12 * Math.max(0, w), w + 0.07 + lean * 0.4];
-    let to = blend(hang, swung, go), pole = [s * 0.5, -0.5, -1];
+    const hang = add(hip, spin(pelvis, [s * 0.26, -0.135, 0.05])), swung = [s * (0.27 - 0.05 * Math.max(0, w)), hip[1] - 0.12 + 0.55 * w * w + 0.12 * Math.max(0, w), w + 0.07 + lean * 0.4];
+    let to = blend(hang, swung, go), pole = [s * mix(0.2, 0.5, go), -0.5, -1];
     if (raised[i]) { to = add(blend(to, raised[i].to, raised[i].w), [s * 0.10 * Math.sin(Math.PI * raised[i].w), 0, 0.12 * Math.sin(Math.PI * raised[i].w)]); pole = [s * 0.5, -0.5, mix(-1, -0.3, raised[i].w)]; }
     const [elbow, end] = bend(root, to, SIZE.upper, SIZE.fore, spin(pelvis, pole));
     put(root, between(DOWN, unit(sub(elbow, root)))); put(elbow, between(DOWN, unit(sub(end, elbow)))); put(end, between(DOWN, unit(sub(end, elbow))));
@@ -99,10 +100,10 @@ export function pose(film, t) {
 
 /** The coat below the belt: v down it, a round it (0 is the front). The front goes with the leading thigh, the back with the trailing one. */
 function cloth(v, a, swings, wind, t, fold = 1) {
-  const lead = Math.max(...swings), trail = Math.min(...swings, 0.12), sx = Math.sin(a), cz = Math.cos(a), side = swings[sx > 0 ? 1 : 0], own = Math.abs(sx) * 0.75;
-  const front = mix(lead, Math.max(side, 0), own), rear = mix(trail, Math.min(side, 0.12), own);
-  const angle = mix(rear, front, smooth(0.5 + 0.5 * cz)) * 0.82 * smooth(v * 1.6) + wind * v * v * (0.7 + 0.5 * Math.sin(t * 5.2 + a * 2 - v * 2.4));
-  const wide = mix(0.190, 0.266, v ** 0.7) * fold, deep = mix(0.140, 0.202, v ** 0.6) * fold, s = v * HEM - 0.05;
+  const least = swings.map((s) => Math.min(...s)), lead = Math.max(...swings.map((s) => s[0])), trail = Math.min(...least, 0.12), sx = Math.sin(a), cz = Math.cos(a), i = sx > 0 ? 1 : 0, own = Math.abs(sx) * 0.75;
+  const front = mix(lead, Math.max(swings[i][0], 0), own), rear = mix(trail, Math.min(least[i], 0.12), own);
+  const angle = mix(rear, front, smooth(0.5 + 0.5 * cz)) * 0.95 * smooth(v * 2.2) + wind * mix(0.3, 1, smooth(0.5 + 0.5 * cz)) * v * v * (0.7 + 0.5 * Math.sin(t * 5.2 + a * 2 - v * 2.4));
+  const wide = mix(0.179, 0.266, v ** 0.7) * fold, deep = mix(0.127, 0.175, v ** 0.6) * fold, s = v * HEM - 0.05;
   return [[sx * wide, -s * Math.cos(angle) + cz * deep * Math.sin(angle) * 0.8, cz * deep * (1 - 0.45 * clamp(Math.abs(angle))) + s * Math.sin(angle)], turnAbout([1, 0, 0], -angle)];
 }
 
@@ -112,10 +113,10 @@ export const names = () => ["torso", "head", ...["R", "L"].flatMap((s) => [`thig
 /** The parts of the body, each point in the space of its own bone. */
 function body() {
   const cap = (r0, r1, l) => { const p = []; for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; p.push([r1 * Math.sin(a), -l - r1 * Math.cos(a)]); } for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; p.push([i === 5 ? 0 : r0 * Math.cos(a), r0 * Math.sin(a)]); } return lathe(p, 14); };
-  const side = [[-0.075, -0.09], [0.185, -0.09], [0.19, -0.045], [0.10, 0.005], [0.055, 0.10], [-0.062, 0.10]], mid = [0.05, -0.02];
+  const side = [[-0.075, -0.09], [0.185, -0.09], [0.19, -0.045], [0.10, 0.005], [0.052, 0.07], [-0.056, 0.07]], mid = [0.05, -0.02];
   const boot = loft([[-0.06, 0.86], [-0.042, 1], [0.042, 1], [0.06, 0.86]].map(([x, k]) => side.map(([z, y]) => [x, y === -0.09 ? y : mix(mid[1], y, k), mix(mid[0], z, k)]).reverse()));
   const hat = lathe([[0, 0.12], [0.10, 0.12], [0.228, 0.062], [0.235, 0.075], [0.128, 0.145], [0.118, 0.2], [0.075, 0.275], [0, 0.29]], 28, [0.95, 1, 1.12]).map((t) => t.map((p) => add(p, [0, 0, -0.025])));
-  const torso = lathe([[0, -0.06], [0.165, -0.06], [0.16, 0.05], [0.175, 0.2], [0.205, 0.38], [0.19, 0.47], [0.12, 0.545], [0.112, 0.61], [0, 0.61]], 28, [1.06, 1, 0.74]);
+  const torso = lathe([[0, -0.06], [0.165, -0.06], [0.16, 0.05], [0.175, 0.2], [0.205, 0.38], [0.19, 0.47], [0.12, 0.545], [0.116, 0.64], [0, 0.64]], 28, [1.06, 1, 0.74]);
   const limb = (i, s) => [["dark", 2 + i * 3, cap(0.076, 0.072, SIZE.thigh)], ["dark", 3 + i * 3, cap(0.076, 0.05, SIZE.shin)], ["dark", 4 + i * 3, boot], ["coat", 8 + i * 3, cap(0.068, 0.055, SIZE.upper)], ["coat", 9 + i * 3, cap(0.055, 0.058, SIZE.fore - 0.04)], ["dark", 10 + i * 3, ball(0.047, [1, 1.25, 0.9], 14)]];
   return [["coat", 0, torso], ["dark", 1, move(ball(0.105, [0.92, 1.12, 1]), (p) => add(p, [0, 0.11, 0.01]))], ["coat", 1, hat], ...limb(0, -1), ...limb(1, 1)];
 }
@@ -151,7 +152,7 @@ export function figure(film) {
     for (const [m, bone, tris] of body().filter(([m]) => m === name)) take(surface(move(tris, (p) => add(spin(rest.turn[bone], p), rest.at[bone]))), () => [bone, 0, 0, 0], () => [1, 0, 0, 0]);
     if (name === "coat") {
       // The coat's cloth has an outside and an inside, 6 mm apart, so it is closed. Four bones carry every point.
-      const RINGS = 13, ROUND = 60, hip = [0, SIZE.stand, 0], grid = [], stand = [0, 1].map((i) => { const b = 2 + i * 3, d = spin(rest.turn[b], DOWN); return Math.atan2(d[2], -d[1]); });
+      const RINGS = 13, ROUND = 60, hip = [0, SIZE.stand, 0], grid = [], stand = [0, 1].map((i) => { const b = 2 + i * 3, d = spin(rest.turn[b], DOWN), swing = Math.atan2(d[2], -d[1]); return [swing, swing]; });
       for (const inner of [0, 1]) for (let r = 0; r < RINGS; r++) for (let k = 0; k < ROUND; k++) { const v = r / (RINGS - 1), a = k / ROUND * Math.PI * 2, [p] = cloth(v, a, stand, 0, 0, (1 + 0.045 * v * Math.sin(a * 5 + 0.6)) * (inner ? 0.965 : 1)); grid.push({ p: add(hip, p), v, a }); }
       const id = (n, r, k) => n * RINGS * ROUND + r * ROUND + k % ROUND, tris = [], face = (a, b, c, d) => tris.push([a, b, c], [a, c, d]);
       for (let k = 0; k < ROUND; k++) { for (let r = 0; r < RINGS - 1; r++) { face(id(0, r + 1, k), id(0, r + 1, k + 1), id(0, r, k + 1), id(0, r, k)); face(id(1, r, k), id(1, r, k + 1), id(1, r + 1, k + 1), id(1, r + 1, k)); } face(id(1, RINGS - 1, k), id(1, RINGS - 1, k + 1), id(0, RINGS - 1, k + 1), id(0, RINGS - 1, k)); face(id(0, 0, k), id(0, 0, k + 1), id(1, 0, k + 1), id(1, 0, k)); }

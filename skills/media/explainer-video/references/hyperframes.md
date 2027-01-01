@@ -98,6 +98,7 @@ Inside `<project>/hyperframes/<id>`:
 - `snapshot` saves the stills and a `contact-sheet.jpg` in a new folder under `.hyperframes/artifacts/snapshots/`; `ls -td .hyperframes/artifacts/snapshots/*/ | head -1` names the newest.
 - Check the stills as `SKILL.md` step 7 says, up to three rounds.
 - Only one render runs at a time per user account; a second one waits. Do not turn that off.
+- Windows is much slower. On a Ryzen AI Max+ 395, The Old Light (13.75 s, 330 frames) took 4 m 21 s to render, `check` about 2 minutes, and the log said "software gpu"; `--browser-gpu` was no faster (5 m 59 s). Send both to the background.
 - Verify the film with `ffprobe`: its duration matches `seconds` in `narration.json` within 0.1 s, and it has an audio stream.
 
 A project takes a few megabytes and has no build folder to delete.

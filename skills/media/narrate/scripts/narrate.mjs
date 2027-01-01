@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { showTimes } from "./show-times.mjs";
 import { wordTimes } from "./word-times.mjs";
@@ -60,7 +60,7 @@ function setup() {
   if (changed) fs.writeFileSync(pj, want);
   if (changed || !runtimeReady()) {
     console.log(`installing narrate packages into ${RUNTIME} (about 300 MB, once)...`);
-    execFileSync("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], { cwd: RUNTIME, stdio: "inherit" });
+    execSync("npm install --no-audit --no-fund --loglevel=error", { cwd: RUNTIME, stdio: "inherit" }); // through a shell: npm is npm.cmd on Windows
   }
   if (!runtimeReady()) fail(`setup did not finish: packages missing in ${RUNTIME}`, 1);
 }

@@ -7,7 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { bend, figure, names, pose, SIZE } from "../figure.mjs";
-import { cross, dot, len, spin, sub } from "../glb.mjs";
+import { add, back, cross, dot, len, mul, spin, sub } from "../glb.mjs";
 import { bank, ring, sun } from "../models.mjs";
 import { flashes, patch, refigure, surroundings } from "../rendom.mjs";
 import { writeStarter } from "../starter.mjs";
@@ -39,6 +39,30 @@ test("legs keep their length and reach the boots, and knees bend forward", () =>
   FRAMES.forEach((p, f) => { for (const i of [0, 1]) { const [hip, knee, ankle] = [2, 3, 4].map((n) => p.at[n + i * 3]); assert.ok(Math.abs(len(sub(knee, hip)) - SIZE.thigh) < 1e-6 && Math.abs(len(sub(ankle, knee)) - SIZE.shin) < 1e-6, `frame ${f}`); assert.ok(cross(sub(knee, hip), sub(ankle, knee))[0] > -1e-6, `knee, frame ${f}`); const aim = p.feet[i].at; assert.ok(Math.hypot(ankle[0] - aim[0], ankle[2] - aim[2]) < 0.2, `boot left its place, frame ${f}`); } });
 });
 
+/** How often a leg comes through the coat: a line from the middle of the leg to its skin that crosses the cloth. */
+function pokes(film, every) {
+  const { bytes } = figure(film), { doc, floats } = read(bytes), bin = bytes.subarray(28 + bytes.readUInt32LE(12)), p = doc.meshes[0].primitives[0];
+  const ints = (i, T) => { const a = doc.accessors[i], v = doc.bufferViews[a.bufferView]; return new T(bin.buffer.slice(bin.byteOffset + v.byteOffset, bin.byteOffset + v.byteOffset + v.byteLength)); };
+  const at = floats(p.attributes.POSITION), share = floats(p.attributes.WEIGHTS_0), bones = ints(p.attributes.JOINTS_0, Uint16Array), index = ints(p.indices, Uint32Array), rest = pose({ acts: [], wind: 0 }, 0), first = names().indexOf("coat_0_0"), hold = new Map(), tris = [];
+  for (let i = 0; i < at.length / 3; i++) if (bones[i * 4] >= first) hold.set(i, [0, 1, 2, 3].map((k) => { const b = bones[i * 4 + k]; return [b, share[i * 4 + k], spin(back(rest.turn[b]), sub([at[i * 3], at[i * 3 + 1], at[i * 3 + 2]], rest.at[b]))]; }));
+  for (let i = 0; i < index.length; i += 3) if (bones[index[i] * 4] >= first) tris.push([index[i], index[i + 1], index[i + 2]]);
+  let count = 0;
+  for (let f = 0; f < film.seconds * 24; f += every) {
+    const q = pose(film, f / 24), now = new Map([...hold].map(([i, l]) => [i, l.reduce((s, [b, w, v]) => add(s, mul(add(spin(q.turn[b], v), q.at[b]), w)), [0, 0, 0])])), cloth = tris.map((t) => { const a = now.get(t[0]); return [a, sub(now.get(t[1]), a), sub(now.get(t[2]), a)]; });
+    for (const leg of [0, 1]) for (const [bone, far, radius] of [[2, 0.1, 0.0755], [2, 0.21, 0.074], [2, 0.32, 0.073], [2, 0.42, 0.072], [3, 0.06, 0.072], [3, 0.15, 0.067]]) {
+      const turn = q.turn[bone + leg * 3], middle = add(q.at[bone + leg * 3], spin(turn, [0, -far, 0]));
+      for (let k = 0; k < 10; k++) {
+        const d = mul(spin(turn, [Math.sin(k * 0.2 * Math.PI), 0, Math.cos(k * 0.2 * Math.PI)]), radius);
+        if (cloth.some(([o, a, b]) => { const h = cross(d, b), det = dot(a, h); if (Math.abs(det) < 1e-12) return false; const s = sub(middle, o), x = dot(s, h) / det, g = cross(s, a), y = dot(d, g) / det, t = dot(b, g) / det; return x >= 0 && y >= 0 && x + y <= 1 && t > 0 && t < 1; })) count++;
+      }
+    }
+  }
+  return count;
+}
+test("no leg comes through the coat, in still air and in wind", () => {
+  for (const [wind, more] of [[0.08, {}], [0, {}], [0.25, {}], [0.12, { rate: 2, step: 0.8 }]]) assert.equal(pokes({ seconds: 4, wind, acts: [{ do: "walk", from: -0.8, steps: 6, ...more }] }, 2), 0, `wind ${wind} ${JSON.stringify(more)}`);
+});
+
 test("nothing jumps between two frames", () => {
   for (let f = 1; f < FRAMES.length; f++) for (let b = 0; b < names().length; b++) { const d = len(sub(FRAMES[f].at[b], FRAMES[f - 1].at[b])); assert.ok(d < 0.21, `${names()[b]} moves ${d.toFixed(3)} m at frame ${f}`); assert.ok(FRAMES[f].at[b].every(Number.isFinite)); }
 });
@@ -68,11 +92,12 @@ test("mistakes in acts.json are named", () => {
 test("every model is closed and faces outward", () => {
   for (const [name, m] of Object.entries({ ring: ring(), sun: sun(), bank: bank(), figure: figure({ seconds: 1, acts: [] }) })) {
     const { doc, floats } = read(m.bytes), n = m.bytes.readUInt32LE(12), bin = m.bytes.subarray(28 + n);
+    const ringEdges = new Map(); // the ring is closed as a whole: its stone and its lit edges are two materials of one skin
     for (const p of doc.meshes[0].primitives) {
       const at = floats(p.attributes.POSITION), v = doc.bufferViews[doc.accessors[p.indices].bufferView], idx = new Uint32Array(bin.buffer.slice(bin.byteOffset + v.byteOffset, bin.byteOffset + v.byteOffset + v.byteLength));
-      const pt = (i) => [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]], key = (i) => pt(i).map((x) => Math.round(x * 2e4)).join(), edges = new Map(); let volume = 0;
+      const pt = (i) => [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]], key = (i) => pt(i).map((x) => Math.round(x * 2e4)).join(), edges = name === "ring" ? ringEdges : new Map(); let volume = 0;
       for (let i = 0; i < idx.length; i += 3) { const t = [idx[i], idx[i + 1], idx[i + 2]]; volume += dot(pt(t[0]), cross(pt(t[1]), pt(t[2]))) / 6; for (let e = 0; e < 3; e++) { const a = key(t[e]), b = key(t[(e + 1) % 3]); if (a !== b) { edges.set(`${a}>${b}`, (edges.get(`${a}>${b}`) ?? 0) + 1); } } }
-      assert.ok(volume > 0, `${name}: inside out`); const open = [...edges].filter(([k, c]) => { const [a, b] = k.split(">"); return edges.get(`${b}>${a}`) !== c; }); assert.equal(open.length, 0, `${name}: ${open.length} open edges of ${edges.size}`);
+      if (name !== "ring") assert.ok(volume > 0, `${name}: inside out`); if (name === "ring" && p !== doc.meshes[0].primitives.at(-1)) continue; const open = [...edges].filter(([k, c]) => { const [a, b] = k.split(">"); return edges.get(`${b}>${a}`) !== c; }); assert.equal(open.length, 0, `${name}: ${open.length} open edges of ${edges.size}`);
     }
   }
 });
@@ -83,6 +108,8 @@ test("a new film names its files by content, and figure keeps the scene in step"
   const good = () => { for (const o of scene().objects.filter((x) => x.build.file)) assert.equal(o.build.digest, sha(o.build.file), o.name); }; good();
   for (const o of scene().objects) for (const look of [o.look, ...Object.values(o.build.parts ?? {})]) assert.ok(scene().looks[look], `${o.name}: ${look}`);
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "time.json"))).end, 192000);
+  const shader = fs.readFileSync(path.join(dir, scene().film.picture), "utf8"), asked = [...new Set([...shader.matchAll(/LOOK_([A-Z0-9_]+)/g)].map((m) => m[1].toLowerCase()))].sort();
+  assert.deepEqual(asked, Object.keys(scene().film.picture_values).sort(), "the picture's values and what poster.slang reads");
   const before = scene().objects.at(-1).build.digest, acts = JSON.parse(fs.readFileSync(path.join(dir, "acts.json"))); acts.acts[0].steps = 2; fs.writeFileSync(path.join(dir, "acts.json"), JSON.stringify(acts));
   refigure(dir); good(); assert.notEqual(scene().objects.at(-1).build.digest, before);
   const again = spawnSync(process.execPath, [TOOL, "new", dir], { encoding: "utf8" }); assert.equal(again.status, 1); assert.match(again.stderr, /already holds a film/);

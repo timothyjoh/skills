@@ -143,7 +143,7 @@ async function main() {
     const gsapText = await gsap.text();
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" };
-    execFileSync("npx", ["-y", `hyperframes@${VERSION}`, "init", dir, "--example", "blank", "--non-interactive", "--skip-skills"], { cwd: path.dirname(dir), env, stdio: ["ignore", "ignore", "inherit"], shell: process.platform === "win32" });
+    execFileSync("npx", ["-y", `hyperframes@${VERSION}`, "init", process.platform === "win32" ? `"${dir}"` : dir, "--example", "blank", "--non-interactive", "--skip-skills"], { cwd: path.dirname(dir), env, stdio: ["ignore", "ignore", "inherit"], shell: process.platform === "win32" });
     fs.mkdirSync(path.join(assets, "fonts"), { recursive: true });
     fs.writeFileSync(path.join(assets, "gsap.min.js"), gsapText);
     fs.writeFileSync(path.join(assets, "scene.js"), STUB);

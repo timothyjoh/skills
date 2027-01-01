@@ -101,11 +101,13 @@ Take one still per beat with the engine's still command, then tile them with ffm
 
 Render each film to `out/<id>.mp4` with its engine's command. A render that outlasts a foreground shell call goes to the background with completion notification and its output in a log. Check each film with `ffprobe`: its duration matches `seconds` in `narration.json` within 0.1 s, and it has an audio stream. Look at two frames from the final file.
 
-Check each film for unsafe flashing, whatever drew it (needs the Bloodshot engine; without it, say in the report that the film was not checked):
+Check each film for unsafe flashing, whatever drew it (needs the Bloodshot engine; with no check at all, say in the report that the film was not checked):
 
 ```bash
 node <skill>/scripts/type-3d.mjs flash <project>/out/<id>.mp4
 ```
+
+Bloodshot runs only on a Mac. Elsewhere, when the `rendom` skill is beside this one, use its check in its place (black stretches and large flashes, no small patches), and name it in the report: `node <skill>/../rendom/scripts/rendom.mjs check <project>/out/<id>.mp4`.
 
 `ok` must be true. `flashes` lists what fails, with its frames. `small_patches` are areas too small to count as unsafe: look at those frames, and slow them down only if they bother you.
 

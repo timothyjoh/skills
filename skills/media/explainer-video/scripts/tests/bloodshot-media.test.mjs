@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { bloodshotHome, times } from "../bloodshot-media.mjs";
@@ -18,7 +18,7 @@ test("times land on whole frames and the film is never shorter than the voice", 
 
 test("the skill beside this one is the default, and EXPLAINER_BLOODSHOT replaces it", () => {
   assert.ok(existsSync(join(bloodshotHome({}), "scripts/film.mjs")));
-  assert.equal(bloodshotHome({ EXPLAINER_BLOODSHOT: "/elsewhere/bloodshot" }), "/elsewhere/bloodshot");
+  assert.equal(bloodshotHome({ EXPLAINER_BLOODSHOT: "/elsewhere/bloodshot" }), resolve("/elsewhere/bloodshot"));
 });
 
 const project = (t, summary) => {
