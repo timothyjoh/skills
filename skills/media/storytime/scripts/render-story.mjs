@@ -6,8 +6,10 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runScript } from "./run-script.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RATE = 24000;
@@ -130,12 +132,6 @@ export function enginesUsed(jobs, isGood, lines) {
 // character does not change voice partway through a story.
 export function staysOnChatterbox(used) {
   return Object.keys(used).filter((s) => (used[s].chatterbox?.length ?? 0) > (used[s].drama3?.length ?? 0));
-}
-
-// Windows cannot exec a .sh directly; Git Bash can.
-function runScript(script, args, options) {
-  return process.platform === "win32" && /\.sh$/.test(script)
-    ? spawnSync("bash", [script, ...args], options) : spawnSync(script, args, options);
 }
 
 function readResults(file) {
@@ -446,7 +442,7 @@ function main() {
   console.log(`wrote ${timelineFile}`);
 
   if (a.verify) {
-    const whisper = process.env.STORYTIME_WHISPER || join(process.env.HOME, ".cache", "narrate", "whisper", "main");
+    const whisper = process.env.STORYTIME_WHISPER || join(homedir(), ".cache", "narrate", "whisper", process.platform === "win32" ? "main.exe" : "main");
     const model = process.env.STORYTIME_WHISPER_MODEL || join(dirname(whisper), "ggml-base.en.bin");
     if (!existsSync(whisper) || !existsSync(model)) { console.error(`--verify needs whisper.cpp at ${whisper} with ${model} (run the narrate skill's narrate.mjs setup --whisper, or set STORYTIME_WHISPER)`); process.exit(3); }
     const flagged = [];

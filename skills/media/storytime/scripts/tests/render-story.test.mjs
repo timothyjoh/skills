@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { settings, seedFor, jobsFor, layout, overlap, GAPS, isShort, inworldText, extraWords, isCurrent, settle, enginesUsed, staysOnChatterbox } from "../render-story.mjs";
 
+const TOOL = fileURLToPath(new URL("../render-story.mjs", import.meta.url));
 const story = () => ({
   characters: [{ id: "NARRATOR", slug: "narrator" }, { id: "ROSA", slug: "rosa" }],
   scenes: [
@@ -33,11 +36,11 @@ test("jobs pick the reference by emotion and fall back to neutral", () => {
   const { jobs, missing } = jobsFor(story(), kits, { audioDir: "/a" });
   assert.deepEqual(missing, []);
   const by = Object.fromEntries(jobs.map((j) => [j.id, j]));
-  assert.equal(by.L0020.ref, "/v/narrator/warm.wav");
-  assert.equal(by.L0030.ref, "/v/rosa/sad.wav");
-  assert.equal(by.L0050.ref, "/v/rosa/neutral.wav");
+  assert.equal(by.L0020.ref, join("/v/narrator", "warm.wav"));
+  assert.equal(by.L0030.ref, join("/v/rosa", "sad.wav"));
+  assert.equal(by.L0050.ref, join("/v/rosa", "neutral.wav"));
   assert.equal(by.L0050.emotion, "neutral");
-  assert.equal(by.L0030.out, "/a/lines/L0030.wav");
+  assert.equal(by.L0030.out, join("/a", "lines", "L0030.wav"));
   assert.equal(jobs.length, 4);
 });
 
@@ -85,7 +88,6 @@ test("a remade reference changes the hash of the lines that use it", () => {
 
 test("a render stopped partway keeps the clips it finished", async () => {
   const { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, chmodSync } = await import("node:fs");
-  const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
   const { spawnSync } = await import("node:child_process");
   const dir = mkdtempSync(join(tmpdir(), "storytime-stop-"));
@@ -101,7 +103,7 @@ if (process.env.WRITE_ONE) { fs.mkdirSync(require("node:path").dirname(jobs[0].o
 process.exit(1);
 `);
   chmodSync(tts, 0o755);
-  const run = (env) => spawnSync(process.execPath, [new URL("../render-story.mjs", import.meta.url).pathname, dir, "--fallback-voice", "default", "--cpu"],
+  const run = (env) => spawnSync(process.execPath, [TOOL, dir, "--fallback-voice", "default", "--cpu"],
     { env: { ...process.env, STORYTIME_TTS: tts, ...env }, encoding: "utf8" });
   run({ WRITE_ONE: "1" });
   const clips = readdirSync(join(dir, "audio", "lines"));
@@ -147,7 +149,6 @@ test("short lines carry their mode in the hash and an Inworld route when the kit
 
 test("a short line with no clean carrier cut goes to the cast Inworld voice", async () => {
   const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync } = await import("node:fs");
-  const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
   const { spawnSync } = await import("node:child_process");
   const dir = mkdtempSync(join(tmpdir(), "storytime-short-"));
@@ -185,7 +186,7 @@ ${tone("out", 500)}
 `);
   chmodSync(tts, 0o755);
   chmodSync(inworld, 0o755);
-  const r = spawnSync(process.execPath, [new URL("../render-story.mjs", import.meta.url).pathname, dir, "--cpu"],
+  const r = spawnSync(process.execPath, [TOOL, dir, "--cpu"],
     { env: { ...process.env, STORYTIME_TTS: tts, STORYTIME_INWORLD: inworld }, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   const calls = readFileSync(join(dir, "inworld.log"), "utf8").trim().split("\n").map((x) => JSON.parse(x));
@@ -199,8 +200,9 @@ ${tone("out", 500)}
 
 test("the hash of a Chatterbox clip is what it was before Drama 3, so old stories keep their clips", () => {
   const by = Object.fromEntries(jobsFor(story(), kits, { audioDir: "/a", stamp: () => "1:2" }).jobs.map((j) => [j.id, j]));
-  // Taken from the version before engines existed.
-  assert.deepEqual([by.L0020.hash, by.L0030.hash], ["ef5bd7b8cbc7", "4d2f7ab2b2bd"]);
+  // Taken from the version before engines existed. The reference's path counts, so Windows has its own.
+  const before = process.platform === "win32" ? ["de5c172a9905", "974591718c10"] : ["ef5bd7b8cbc7", "4d2f7ab2b2bd"];
+  assert.deepEqual([by.L0020.hash, by.L0030.hash], before);
   assert.ok(isCurrent(by.L0030, { hash: by.L0030.hash, take: 0 }));
 });
 
@@ -243,7 +245,6 @@ test("a speaker stays with the engine that made most of their clips", () => {
 
 test("a story moves between engines only when told, and says who is voiced by two", async () => {
   const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, existsSync, readdirSync } = await import("node:fs");
-  const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
   const { spawnSync } = await import("node:child_process");
   const dir = mkdtempSync(join(tmpdir(), "storytime-engine-"));
@@ -276,7 +277,7 @@ for (const j of fs.readFileSync(a[1], "utf8").trim().split("\\n").map((x) => JSO
 `);
   chmodSync(tts, 0o755);
   const run = (args = [], env = {}) => {
-    const r = spawnSync(process.execPath, [new URL("../render-story.mjs", import.meta.url).pathname, dir, ...args], { env: { ...process.env, STORYTIME_TTS: tts, DRAMA: "", ...env }, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [TOOL, dir, ...args], { env: { ...process.env, STORYTIME_TTS: tts, DRAMA: "", ...env }, encoding: "utf8" });
     const lines = JSON.parse(readFileSync(join(dir, "audio", "manifest.json"), "utf8")).lines;
     return { ...r, engines: Object.values(lines).map((l) => l.engine) };
   };

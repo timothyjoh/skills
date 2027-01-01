@@ -10,9 +10,12 @@ After a story has a screenplay and its characters have voices: the agent reaches
 
 ## Prerequisites
 
-Node 20 or newer, `ffmpeg`, the [inworld-tts](./inworld-tts.md) skill installed beside it, and an Inworld API key in `INWORLD_API_KEY`.
+Node 20 or newer, `ffmpeg`, the [inworld-tts](./inworld-tts.md) skill installed beside it, and an Inworld API key in `INWORLD_API_KEY`. The key is needed only for a voice or mood the library does not have yet. It runs on macOS, Linux and Windows; on Windows, Python 3 is also needed (the `py` launcher is enough).
 
 ## Common questions
+
+**Can I use voices I already have on another computer?**
+Yes. Copy `~/.config/voice-kit` to the same place on the other computer (`C:\Users\<name>\.config\voice-kit` on Windows). Every voice and mood in it then works there with no key and no cost.
 
 **What does it cost?**
 Nothing for references the library already has. A new one is about 200 characters of Inworld text; at about $25 per million characters, a new cast of five with four moods each costs about ten cents, once.

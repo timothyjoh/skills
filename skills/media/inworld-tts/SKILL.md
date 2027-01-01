@@ -18,7 +18,7 @@ For more than a few lines of English, the cheaper route is usually [Inworld refe
 | What | Notes |
 |---|---|
 | `INWORLD_API_KEY` | The Base64 credentials from the API Keys page of the [Inworld Portal](https://platform.inworld.ai/), used as is. Never write the key into a file in this skill or a project. |
-| `python3` | Standard library only. |
+| `python3` | Standard library only. On Windows the `py` launcher also works. |
 | `ffmpeg` | Optional. Joins MP3 chunks for text over about 1,800 characters; without it the script joins the bytes and warns. `ffprobe` checks durations. |
 
 Resolve `scripts/inworld-tts.sh` from this skill folder, not the caller's working directory. If the key is missing, the script stops with `INWORLD_API_KEY is not set`; a 401 means the key was deleted or disabled. Report either to the user and stop, since only they can make a key.

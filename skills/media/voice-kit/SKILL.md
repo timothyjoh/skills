@@ -14,6 +14,7 @@ The references themselves live in the shared voice library (`~/.config/voice-kit
 - Node 20 or newer and `ffmpeg` (with `ffprobe`).
 - The `inworld-tts` skill installed beside this one; `scripts/voice-kit.mjs` calls `../inworld-tts/scripts/inworld-tts.sh`. Set `VOICE_KIT_INWORLD` to use a copy elsewhere.
 - An Inworld API key in `INWORLD_API_KEY`, only when the library lacks a reference. The script reports that name when it is missing, and still copies everything the library has; never write the key to a file.
+- On Windows it starts from PowerShell, cmd or Git Bash. It runs the Inworld script with Python directly (`python3`, else the `py` launcher), so no bash is needed for this skill.
 
 Resolve `scripts/voice-kit.mjs` from this skill folder.
 

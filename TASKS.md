@@ -507,3 +507,13 @@ Tim saw it in a YouTube Short and asked for it here, then for a scan of the whim
 - [x] Scan whimlabs (20 projects, read-only); report kept on this Mac in `~/wrk/reviews/`
 - [x] Tim: which whimlabs findings to fix. Phone Ichi only (done, merged into whimlabs `mobile/android-godot-builds` as 18c6483); the other findings are not to be started without asking him
 - [ ] Run a full `review` once on a running app (only the detector and a code read have been tried)
+
+# voice-kit on Compy (2027-01-01)
+
+Tim wants the `voice-kit` skill working on Compy, and the story-folder tests passing there.
+
+- [x] Survey: the voice library is already on Compy (86 Inworld entries); no Inworld key; plain `bash` is WSL's outside Git Bash; `python3` is the Store stub outside Git Bash
+- [x] `run-script.mjs` in voice-kit, storytime and casting; Python lookup in `inworld-tts.sh`; `npm run test:*` starts Python on Windows
+- [ ] All tests pass on Compy
+- [ ] A small story on Compy: voice kit from the library, then rendered by storytime and checked with whisper
+- [ ] Tim: set `INWORLD_API_KEY` on Compy (only for voices or moods the library lacks)

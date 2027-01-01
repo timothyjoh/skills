@@ -12,6 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runScript } from "./run-script.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ACTORS = 5;
@@ -350,7 +351,7 @@ function main() {
     for (const { slug, x } of voices) {
       const out = join(folder, x.audio);
       mkdirSync(dirname(out), { recursive: true });
-      const r = spawnSync(inworld, [x.text, "--voice", x.voice, "--model", x.model, "--format", "mp3", "-o", out], { encoding: "utf8" });
+      const r = runScript(inworld, [x.text, "--voice", x.voice, "--model", x.model, "--format", "mp3", "-o", out], { encoding: "utf8" });
       if (r.status !== 0 || !existsSync(out)) { failed++; console.error(`  failed ${slug} voice ${x.label} (${x.voice}): ${(r.stderr || r.stdout || "").trim().split("\n").slice(-2).join(" ")}`); }
       else console.log(`  voiced ${x.audio}`);
     }

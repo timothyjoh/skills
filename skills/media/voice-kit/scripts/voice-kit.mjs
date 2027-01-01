@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runScript } from "./run-script.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -79,9 +80,7 @@ function library(inworld, voice, emotions, { model, script, force, dryRun }) {
   if (script) args.push("--script", script);
   if (force) args.push("--force");
   if (dryRun) args.push("--dry-run");
-  // Windows cannot exec a .sh directly; Git Bash can.
-  const [cmd, argv] = process.platform === "win32" ? ["bash", [inworld, ...args]] : [inworld, args];
-  const r = spawnSync(cmd, argv, { encoding: "utf8" });
+  const r = runScript(inworld, args, { encoding: "utf8" });
   // It prints one JSON line per reference as it goes, library hits first, so a failed call
   // still hands back the references it already had.
   const results = (r.stdout || "").split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));

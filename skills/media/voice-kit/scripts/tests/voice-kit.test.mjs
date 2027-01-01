@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { emotionsBySpeaker, castVoices, plan, needsCopy, mergeKit, transcriptOf } from "../voice-kit.mjs";
 
 const story = () => ({
@@ -78,7 +79,7 @@ test("a kit keeps the words its references read, from the library card", async (
 console.log(JSON.stringify({ emotion: "neutral", path: ${JSON.stringify(join(lib, "neutral.wav"))}, status: "library", seconds: 10, steering: null, delivery: "stable", chars: 0 }));
 `);
   chmodSync(inworld, 0o755);
-  const r = spawnSync(process.execPath, [new URL("../voice-kit.mjs", import.meta.url).pathname, join(dir, "story"), "--voice", "ann=Luna", "--emotions", "neutral"],
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../voice-kit.mjs", import.meta.url)), join(dir, "story"), "--voice", "ann=Luna", "--emotions", "neutral"],
     { env: { ...process.env, VOICE_KIT_INWORLD: inworld }, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   const kit = JSON.parse(readFileSync(join(dir, "story", "voices", "ann", "voice-kit.json"), "utf8"));
