@@ -3,10 +3,13 @@
 // panels and lines in step with it, plus an index page. Static files that open from disk (file://).
 // Usage: node build-player.mjs <story-folder> --style cinematic [--out player]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// A link for the page: / between folders on Windows too.
+const link = (from, to) => relative(from, to).split(sep).join("/");
 
 // The chapter's blocks in story order: scene headings, panels and spoken lines, with times.
 export function chapterBlocks(story, chapter, timing) {
@@ -107,7 +110,7 @@ function main() {
   mkdirSync(out, { recursive: true });
   const panelDir = style ? join(folder, "panels", style) : null;
   if (style && !existsSync(panelDir)) console.error(`warning: no panels in ${panelDir}; pages show each panel's text instead`);
-  const panelSrc = (id) => (panelDir && existsSync(join(panelDir, `${id}.png`)) ? relative(out, join(panelDir, `${id}.png`)) : null);
+  const panelSrc = (id) => (panelDir && existsSync(join(panelDir, `${id}.png`)) ? link(out, join(panelDir, `${id}.png`)) : null);
   const voiced = chapters.filter((c) => timeline.chapters.some((t) => t.id === c.id));
   const items = [];
   let missing = 0;
@@ -115,7 +118,7 @@ function main() {
     const timing = timeline.chapters.find((t) => t.id === c.id);
     const blocks = chapterBlocks(story, c, timing);
     missing += blocks.filter((b) => b.kind === "panel" && !panelSrc(b.id)).length;
-    const html = chapterPage({ story, chapter: c, timing, blocks, panelSrc, audioSrc: relative(out, join(folder, timing.file)),
+    const html = chapterPage({ story, chapter: c, timing, blocks, panelSrc, audioSrc: link(out, join(folder, timing.file)),
       prev: voiced[i - 1]?.id, next: voiced[i + 1]?.id });
     writeFileSync(join(out, `${c.id}.html`), html);
     const firstPanel = blocks.find((b) => b.kind === "panel");

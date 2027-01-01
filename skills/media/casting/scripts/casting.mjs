@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runScript } from "./run-script.mjs";
 
@@ -183,6 +183,9 @@ export function pick(options, slug, { actor = null, voice = null } = {}) {
 
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// A link for the page: / between folders on Windows too.
+const link = (from, to) => relative(from, to).split(sep).join("/");
+
 export function pickerPage(story, options) {
   const title = story.title || "Casting";
   const sections = story.characters.map((ch) => {
@@ -194,9 +197,9 @@ export function pickerPage(story, options) {
     const latest = c.rounds.reduce((m, r) => Math.max(m, r.round), 0);
     const roundHtml = (r) => {
       const actors = (r.actors || []).map((a) => `<button class="card actor${a.status === "chosen" ? " chosen" : ""}" data-char="${esc(who)}" data-kind="image" data-label="${esc(a.label)}">
-<span class="label">${esc(a.label)}</span><img loading="lazy" src="${esc(relative("casting", a.image))}" alt="${esc(a.label)}: ${esc(a.summary)}"><span class="note">${esc(a.summary)}</span><a class="full" href="${esc(relative("casting", a.image))}" target="_blank">full size</a></button>`).join("\n");
+<span class="label">${esc(a.label)}</span><img loading="lazy" src="${esc(link("casting", a.image))}" alt="${esc(a.label)}: ${esc(a.summary)}"><span class="note">${esc(a.summary)}</span><a class="full" href="${esc(link("casting", a.image))}" target="_blank">full size</a></button>`).join("\n");
       const voices = (r.voices || []).map((v) => `<div class="card voice${v.status === "chosen" ? " chosen" : ""}" data-char="${esc(who)}" data-kind="voice" data-label="${esc(v.label)}" role="button" tabindex="0">
-<span class="label">${esc(v.label)}</span><audio controls preload="none" src="${esc(relative("casting", v.audio))}"></audio><span class="note">${esc(v.voice)}${v.why ? `: ${esc(v.why)}` : ""}</span></div>`).join("\n");
+<span class="label">${esc(v.label)}</span><audio controls preload="none" src="${esc(link("casting", v.audio))}"></audio><span class="note">${esc(v.voice)}${v.why ? `: ${esc(v.why)}` : ""}</span></div>`).join("\n");
       return `${r.line ? `<p class="line">Line ${esc(r.line.id)}: &ldquo;${esc(r.line.text)}&rdquo;</p>` : ""}
 ${actors ? `<div class="actors">${actors}</div>` : ""}
 ${voices ? `<div class="voices">${voices}</div>` : ""}`;

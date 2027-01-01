@@ -335,7 +335,7 @@ function main() {
       console.log(drama ? `  engine: Drama 3 for ${[...new Set(open.map((j) => j.speaker))].join(", ")} (Chatterbox for any clip it cannot render)` : `  engine: Chatterbox${why ? ` (${why})` : ""}`);
     }
     if (kept.some((s) => cloned.some((j) => j.speaker === s))) {
-      console.log(`  engine: Chatterbox for ${kept.filter((s) => cloned.some((j) => j.speaker === s)).join(", ")}, to match the clips it already made; --engine drama3 renders every line again with Drama 3`);
+      console.log(`  engine: Chatterbox for ${kept.filter((s) => cloned.some((j) => j.speaker === s)).join(", ")}, to match the clips it already made${process.platform === "darwin" ? "; --engine drama3 renders every line again with Drama 3" : ""}`);
     }
   }
   if (named === "drama3" && todo.some((j) => !j.ref && j.short !== "inworld")) {

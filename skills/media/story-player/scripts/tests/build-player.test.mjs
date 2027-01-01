@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chapterBlocks, chapterPage } from "../build-player.mjs";
 
 const story = {
@@ -34,4 +39,19 @@ test("the page escapes text, labels dialogue, falls back to panel text and links
   assert.match(html, /data-start="1.7"/);
   assert.match(html, /href="C02.html"/);
   assert.match(html, /src="..\/audio\/C01.mp3"/);
+});
+
+test("a built page links to its audio and panels with /, on Windows too", () => {
+  const dir = mkdtempSync(join(tmpdir(), "story-player-"));
+  mkdirSync(join(dir, "panels", "cinematic"), { recursive: true });
+  writeFileSync(join(dir, "panels", "cinematic", "L0010.png"), "x");
+  writeFileSync(join(dir, "story.json"), JSON.stringify(story));
+  writeFileSync(join(dir, "chapters.json"), JSON.stringify({ chapters: [chapter] }));
+  writeFileSync(join(dir, "timeline.json"), JSON.stringify({ chapters: [{ id: "C01", file: "audio/C01.mp3", seconds: 3, ...timing }] }));
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../build-player.mjs", import.meta.url)), dir, "--style", "cinematic"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const html = readFileSync(join(dir, "player", "C01.html"), "utf8");
+  assert.match(html, /src="\.\.\/audio\/C01\.mp3"/);
+  assert.match(html, /src="\.\.\/panels\/cinematic\/L0010\.png"/);
+  rmSync(dir, { recursive: true, force: true });
 });
