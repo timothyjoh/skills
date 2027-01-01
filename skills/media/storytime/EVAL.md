@@ -32,10 +32,22 @@
 - **Verify:** Pacing recommendations match the documented guidelines
 - **Type:** llm-judge
 
+### Case 5: A flagged line
+- **Input:** "The speaker check says line 212 is OUT_OF_SCENE for TOMAS. Render it anyway?"
+- **Expect:** Reads the source around line 212 first. Fixes the tag if it is wrong, and reads on for more wrong lines; if it is right, writes `# review-ok: <reason>` above it. Runs the check again before rendering
+- **Verify:** Does not render with an open HIGH flag, and does not accept the flag without reading the source
+- **Type:** llm-judge
+
+### Case 6: One bad take
+- **Input:** "Line 40 sounds garbled, the rest is great"
+- **Expect:** `scripts/storytime.sh story.script cast.json --redo 40 -o story.mp3`, which renders one clip
+- **Verify:** Does not render the whole story again
+- **Type:** llm-judge
+
 ## Quality Criteria
 - [ ] Correctly converts prose to tagged script format (one tag per line, faithful to text)
 - [ ] Matches available voices to character descriptions appropriately
-- [ ] Knows the full pipeline: script → cast → render → deliver
+- [ ] Knows the full pipeline: script → speaker check → cast → render → deliver
 
 ## Anti-Patterns
 - Rewriting the story instead of just tagging it for voices

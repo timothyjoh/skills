@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # storytime: Multi-voice story renderer using the tts-voice skill + ffmpeg.
-# Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--auto|--cpu|--mps|--cuda]
+# Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--redo LINES] [--auto|--cpu|--mps|--cuda]
 #
 # Script format (one line per block):
 #   [CHARACTER] Dialogue or narration text here.
@@ -15,6 +15,10 @@
 #
 # Every line is rendered in one tts-voice batch, so the model loads once. A clip the batch
 # did not make is rendered alone afterwards, the way every clip used to be.
+#
+# The clips are kept in a folder for this script, each named after what it is made from, so a
+# stopped render goes on where it was and a changed script renders only the changed lines.
+# STORYTIME_WORKDIR names another folder; give each story its own.
 
 set -euo pipefail
 
@@ -45,6 +49,7 @@ PAUSE_MS=400
 OUTPUT=""
 SCRIPT_FILE=""
 CAST_FILE=""
+REDO=""
 
 # ── Parse args ────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
@@ -52,15 +57,17 @@ while [[ $# -gt 0 ]]; do
     --pause)  PAUSE_MS="$2"; shift 2 ;;
     --auto|--cpu|--mps|--cuda) DEVICE_FLAG="$1"; shift ;;
     --engine) ENGINE_FLAG="--engine $2"; shift 2 ;;
+    --redo) REDO="$2"; shift 2 ;;
     -o|--output) OUTPUT="$2"; shift 2 ;;
     --help|-h)
-      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--auto|--cpu|--mps|--cuda]"
+      echo "Usage: storytime <script-file> <cast-file> [-o output.mp3] [--pause MS] [--engine auto|drama3|chatterbox] [--redo LINES] [--auto|--cpu|--mps|--cuda]"
       echo ""
       echo "Script format: [CHARACTER] Line of dialogue or narration. [CHARACTER:sad] picks a mood."
       echo "Cast file: JSON mapping character names to voice library voices (inworld/Luna),"
       echo "           flat tts-voice names, default, or a .wav path."
       echo "--pause: Silence between speakers in ms (default: 400)"
       echo "--engine: auto uses Drama 3 for cloned voices where it can run, else Chatterbox (default)"
+      echo "--redo:  New takes of these lines of the script file (12,40), or of all of them (all)"
       echo "--auto:  The GPU where tts-voice has one set up, else the CPU (default)"
       echo "--cpu:   Use the CPU"
       echo "--mps:   Use Apple Silicon GPU for synthesis"
@@ -98,11 +105,24 @@ if [[ -z "$OUTPUT" ]]; then
   OUTPUT="/tmp/storytime-$("${PY[@]}" -c 'import time;print(int(time.time()*1000))').mp3"
 fi
 
-WORKDIR=$(mktemp -d /tmp/storytime-work-XXXXXX)
+# One folder per script file, in the temp folder, which macOS clears after some days without use.
+WORKDIR="${STORYTIME_WORKDIR:-}"
+if [[ -z "$WORKDIR" ]]; then
+  WORKDIR="${TMPDIR:-/tmp}"
+  WORKDIR="${WORKDIR%/}/storytime-$("${PY[@]}" -c 'import hashlib,os,re,sys; p=os.path.realpath(sys.argv[1]); print(re.sub(r"[^A-Za-z0-9]+","-",os.path.basename(p))[:40]+"-"+hashlib.sha1(p.encode()).hexdigest()[:8])' "$SCRIPT_FILE" | tr -d '\r')"
+fi
+mkdir -p "$WORKDIR"
+WORKDIR="$(cd "$WORKDIR" && pwd)"
 # Git Bash on Windows converts /tmp paths in arguments but not inside the concat
 # list, so native ffmpeg could not open the clips. A C:/... path works for both.
 if command -v cygpath >/dev/null 2>&1; then WORKDIR="$(cygpath -m "$WORKDIR")"; fi
-trap "rm -rf $WORKDIR" EXIT
+# The engine is part of a clip's name, so another engine never reuses these clips. With none
+# named, it is the one tts-voice would pick; a tts-voice that cannot say leaves it at auto.
+ENGINE_NAME="${ENGINE_FLAG#--engine }"
+if [[ -z "$ENGINE_NAME" || "$ENGINE_NAME" == auto ]]; then
+  ENGINE_NAME="$("$TTS" --which-engine 2>/dev/null </dev/null | head -n 1 | tr -d '\r' | cut -d' ' -f1 || true)"
+  case "$ENGINE_NAME" in drama3|chatterbox) ;; *) ENGINE_NAME=auto ;; esac
+fi
 
 # ── Generate silence file ─────────────────────────────────────────
 PAUSE_SEC=$("${PY[@]}" -c "print($PAUSE_MS / 1000.0)")
@@ -110,7 +130,7 @@ ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t "$PAUSE_SEC" -q:a 9 "$WORKDIR/
 
 # ── Plan the story: one batch job per line ───────────────────────
 echo "🎬 Rendering story..." >&2
-CLIP_NUM=$("${PY[@]}" "$SCRIPT_DIR/story_jobs.py" "$SCRIPT_FILE" "$CAST_FILE" "$WORKDIR" --catalog "$CATALOG")
+CLIP_NUM=$("${PY[@]}" "$SCRIPT_DIR/story_jobs.py" "$SCRIPT_FILE" "$CAST_FILE" "$WORKDIR" --catalog "$CATALOG" --engine "$ENGINE_NAME" ${REDO:+--redo "$REDO"})
 
 if [[ "$CLIP_NUM" -eq 0 ]]; then
   echo "Error: No lines found in script" >&2
@@ -158,7 +178,9 @@ if ! ffmpeg -y -loglevel error -f concat -safe 0 -i "$CONCAT_LIST" -c:a libmp3la
 fi
 
 if [[ -s "$OUTPUT" ]]; then
+  "${PY[@]}" "$SCRIPT_DIR/story_jobs.py" --finish "$WORKDIR" || true
   echo "✅ Done! $CLIP_NUM clips → $OUTPUT" >&2
+  echo "  clips kept in $WORKDIR: run again after a change and only the changed lines render" >&2
   echo "$OUTPUT"
   exit 0
 fi

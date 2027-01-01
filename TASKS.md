@@ -1,3 +1,12 @@
+# storytime: speaker check and cheap re-rendering (2026-12-31)
+
+Tim: "finish that work and commit" (it was uncommitted on Compy, from 24 December).
+
+- [x] `review_script.py`: finished and tested. On 28 published novels with hand-marked speakers (Project Dialogism Novel Corpus), runs planted on an absent character: 394 of 840 found before, 822 now; on a character in the scene: 53 before, 277 now; false HIGH flags 681 before, 612 now, in 48,596 spoken lines
+- [x] `storytime.sh`: clips named by content, so a stop, an inserted line, a new voice or another engine are all safe; `--redo`
+- [x] Real render on the Mac (4 lines) and on Windows with Chatterbox on the CPU; changing one line renders one clip
+- [ ] Compy's checkout in step, its old copies backed up
+
 # Dusk poster and rendom (2026-12-31)
 
 Tim likes the look of a Domios short, liked our dark lighthouse film, and wants it as a skill here and running on Compy. Test film in `~/wrk/dusk-poster-test`, never in this repo.

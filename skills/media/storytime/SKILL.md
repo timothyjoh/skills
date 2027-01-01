@@ -22,6 +22,8 @@ Story input (URL / paste / generate)
     v
 Script conversion (prose to tagged script)
     v
+Speaker check (review_script.py finds lines given to the wrong character)
+    v
 Voice casting (one voice library voice per character)
     v
 Render (storytime.sh generates and stitches audio)
@@ -63,7 +65,39 @@ Rules:
 
 Save as a `.script` file (plain text).
 
-## Step 2: Cast from the voice library
+## Step 2: Check who speaks
+
+Conversion gives some lines to the wrong character: somebody who is not in the scene, the wrong "he", a short reply cut out of another speech. A listener hears each one. Check before rendering, for every script with three or more speakers or more than about 50 lines:
+
+```bash
+python3 scripts/review_script.py story.script --cast story.cast.json --config story.review-config.json
+```
+
+Leave out `--cast` and `--config` when the files do not exist yet. It writes `story.script.review.md` (and `.review.json`), with the lines around each flag:
+
+| Flag | Meaning |
+|---|---|
+| HIGH `OUT_OF_SCENE` | Nobody has named or heard the speaker for 60 lines (`--recent`) |
+| HIGH `FIRST_SPEAK` | The speaker's first line comes deep in the story with no mention of them, or long before anybody names them. MED when they are only unnamed so far |
+| HIGH `NAME_CLASH` | The narration beside the line says somebody else is speaking |
+| MED `GENDER_CLASH` | "He said" beside a woman's line, or "she said" beside a man's |
+| MED `SHORT_INTERJECTION` | A short line splits another speaker's unfinished sentence |
+| LOW `LONG_SAME_RUN`, `QUOTE_UNPAIRED` | Five or more lines in a row from one speaker; a quotation mark with no partner |
+
+Read each HIGH flag against the source, not only against the script. A wrong line is rarely alone, so read on from it until the speakers are right again. Then either fix the tag, or, when the script is right, put the reason in the line above, which accepts that line's flags and is never spoken:
+
+```
+# review-ok: the stranger is named in the next chapter
+[TOMAS] Is anybody there?
+```
+
+Run it again until it exits 0: no HIGH flag is left open. Look through the MED flags too. Never accept a flag only to get past the check. Two characters swapped inside one scene mostly pass: measured on 28 novels with lines given away on purpose, it found 98% of the runs given to somebody who was away, and 33% of those given to somebody in the scene, with about one false HIGH flag for each 80 spoken lines. So for every scene with two or more speakers, also read the tags against the source yourself.
+
+`story.review-config.json` is for names the text writes differently from the tag, or that are also words, and it turns on the he/she check: `{"names": {"WILL": [{"p": "\\bWill\\b", "f": ""}]}, "genders": {"WILL": "m", "RITA": "f"}}`. Without it, `[MR_FOX]` is found as "Mr Fox" or "Fox".
+
+When a converter program of your own wrote the script, put the fixes and the `# review-ok` lines in the converter, so the next conversion keeps them.
+
+## Step 3: Cast from the voice library
 
 Pick each character's voice from the library first. Search it by language, gender, age, tags and the moods a voice already has:
 
@@ -92,13 +126,14 @@ Other values still work: a flat `tts-voice` name from `tts-voice.sh --list-voice
 
 Before synthesis, check that every speaker tag maps to a library voice (`voice_library.py path <voice>` prints its file), a readable WAV, or `default`, or explicitly uses the narrator fallback. Keep casting and pacing flexible; preserve the source wording and tagged-script format.
 
-## Step 3: Render
+## Step 4: Render
 
 ```bash
 scripts/storytime.sh story.script cast.json -o story.mp3
 scripts/storytime.sh story.script cast.json --pause 500   # longer pauses
 scripts/storytime.sh story.script cast.json --engine chatterbox   # name the engine (auto, drama3, chatterbox)
 scripts/storytime.sh story.script cast.json --cpu         # Chatterbox on the CPU (also --mps, --cuda)
+scripts/storytime.sh story.script cast.json --redo 12,40  # new takes of lines 12 and 40 of the script file (or: all)
 ```
 
 The script:
@@ -110,9 +145,11 @@ The script:
 
 A missing reference or unknown voice stops it before anything renders, naming the line. A clip the batch did not make (a batch that stopped partway, or a `STORYTIME_TTS` script with no `--batch`) is rendered alone afterwards; if that fails too, the script stops with the error and writes no MP3.
 
-## Step 4: Verify and deliver
+**Only what changed renders.** The clips stay in a folder for that script file, which the last line of output names (`STORYTIME_WORKDIR` chooses another; give each story its own). Each clip is named after its words, mood, engine and the voice's recording. So the same command goes on after a stop, and after a fix to a speaker, a line or a voice it renders only those clips. A line that came out badly has not changed, so name it with `--redo`. The folder is in the temp folder: macOS clears it after some days without use, and on Windows delete it when the user is happy with the story.
 
-After rendering, run `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <output.mp3>` and require a positive duration. When playback is available, listen to the opening and final line for truncation and the intended voices. Split an overlong line or correct the cast, render again, and repeat the failed check. Stop after two unsuccessful repairs with the error and input paths. If playback is unavailable, report that listening was not verified.
+## Step 5: Verify and deliver
+
+After rendering, run `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <output.mp3>` and require a positive duration. When playback is available, listen to the opening and final line for truncation and the intended voices. Split an overlong line, correct the cast, or ask for a new take with `--redo`, render again, and repeat the failed check. Stop after two unsuccessful repairs with the error and input paths. If playback is unavailable, report that listening was not verified.
 
 Hand the MP3 to the user by whatever the host supports: `SendUserFile` in Claude Code, a file attachment on a chat platform, or the path on disk.
 
@@ -147,6 +184,7 @@ Chatterbox takes about 11 seconds per one- or two-sentence line on `--mps` (what
 ## Tips
 
 - Short lines (one or two sentences) per tag produce better pacing and keep each synthesis call fast
+- Convert and check a long source chapter by chapter: wrong speakers start when too much is converted at once
 - Split long narration into multiple `[NARRATOR]` lines
 - Use `--pause 600` for bedtime stories (slower pace)
 - Use `--pause 250` for rapid dialogue scenes
